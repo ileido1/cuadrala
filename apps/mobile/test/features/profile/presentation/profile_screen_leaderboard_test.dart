@@ -338,7 +338,10 @@ void main() {
     );
 
     expect(find.text('Forma reciente'), findsOneWidget);
-    expect(find.text('Resultados detallados no disponibles'), findsOneWidget);
+    expect(
+      find.text('Juega una partida ranked para ver tu racha'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('Logros'),
       500,

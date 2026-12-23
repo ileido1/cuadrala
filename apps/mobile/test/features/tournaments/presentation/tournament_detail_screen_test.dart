@@ -2750,4 +2750,36 @@ void main() {
       },
     );
   });
+
+  group('Single-tab polish and neutral tuteo (S7)', () {
+    testWidgets(
+      'oculta SegmentedControl cuando solo hay una pestaña y usa tuteo neutro en el footer',
+      (tester) async {
+        when(() => registrationsCubit.state).thenReturn(
+          const TournamentRegistrationsLoaded(
+            items: [],
+            total: 0,
+            invitations: [],
+          ),
+        );
+        when(() => registrationsCubit.currentUserId).thenReturn('user-1');
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            registrationsCubit: registrationsCubit,
+            scheduleCubit: scheduleCubit,
+            scoreboardCubit: scoreboardCubit,
+            tournament: _tournament(organizerUserId: null, status: 'OPEN'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SegmentedControl<int>), findsNothing);
+        expect(
+          find.textContaining('Entras como pendiente', findRichText: true),
+          findsOneWidget,
+        );
+      },
+    );
+  });
 }

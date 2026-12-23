@@ -224,7 +224,7 @@ void _playerMatrix() {
     ),
     _PlayerCase(
       'live_spectator',
-      'No participás en este torneo',
+      'No participas en este torneo',
       status: 'IN_PROGRESS',
     ),
     _PlayerCase('completed', 'Inscripción cerrada', status: 'COMPLETED'),

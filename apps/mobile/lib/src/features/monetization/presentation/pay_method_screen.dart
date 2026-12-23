@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -148,7 +149,23 @@ final class _PayMethodView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       key: const Key('pay.method.screen'),
-      appBar: AppBar(title: const Text('Elegir método de pago')),
+      appBar: AppBar(
+        automaticallyImplyLeading: true,
+        leading: IconButton(
+          icon: const Icon(AppIcons.arrowBack),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            final router = GoRouter.maybeOf(context);
+            if (router != null && router.canPop()) {
+              router.pop();
+            } else {
+              Navigator.of(context).maybePop();
+            }
+          },
+        ),
+        title: const Text('Elegir método de pago'),
+      ),
       body: BlocBuilder<PayMethodCubit, PayMethodState>(
         builder: (context, state) {
           final cubit = context.read<PayMethodCubit>();
@@ -161,7 +178,7 @@ final class _PayMethodView extends StatelessWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               _MatchHeaderCard(
                 title: matchTitle,
@@ -183,7 +200,7 @@ final class _PayMethodView extends StatelessWidget {
               const SizedBox(height: 10),
               if (state.methods.isNotEmpty)
                 ...state.methods.map((m) {
-                  //? Mostrar banco si hay múltiples transferencias bancarias
+                  // Mostrar banco si hay múltiples transferencias bancarias.
                   final sameTypeCount =
                       state.methods.where((x) => x.type == m.type).length;
                   final bank = m.type == 'BANK_TRANSFER' && sameTypeCount > 1
@@ -202,7 +219,10 @@ final class _PayMethodView extends StatelessWidget {
                       selected: state.selectedMethodId == m.id,
                       title: m.displayLabel,
                       subtitle: subtitle,
-                      onTap: () => cubit.selectMethod(m.id),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        cubit.selectMethod(m.id);
+                      },
                     ),
                   );
                 })
@@ -211,31 +231,43 @@ final class _PayMethodView extends StatelessWidget {
                   selected: state.selectedMethodId == 'TRANSFER',
                   title: 'Transferencia bancaria',
                   subtitle: 'Recomendado',
-                  onTap: () => cubit.selectMethod('TRANSFER'),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    cubit.selectMethod('TRANSFER');
+                  },
                 ),
                 const SizedBox(height: 10),
                 _MethodOption(
                   selected: state.selectedMethodId == 'CASH',
                   title: 'Efectivo',
                   subtitle: 'Coordina con el organizador',
-                  onTap: () => cubit.selectMethod('CASH'),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    cubit.selectMethod('CASH');
+                  },
                 ),
               ],
-              if (state.selectedMethod != null)
-                _PaymentMethodDetailsCard(
-                  method: state.selectedMethod!,
-                  amountMinor: state.currentAmountMinor,
-                  amountCurrency: state.currentAmountCurrency,
-                  obligationMinor: state.obligationMinorForFx,
-                  obligationCurrency: state.currentObligationCurrency,
-                )
-              else if (state.selectedMethodId == 'TRANSFER' &&
-                  state.legacyPaymentInfo != null)
-                _BankInfoCard(
-                  paymentInfo: state.legacyPaymentInfo!,
-                  amountMinor: state.currentAmountMinor,
-                  amountCurrency: state.currentAmountCurrency,
-                ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: state.selectedMethod != null
+                    ? _PaymentMethodDetailsCard(
+                        method: state.selectedMethod!,
+                        amountMinor: state.currentAmountMinor,
+                        amountCurrency: state.currentAmountCurrency,
+                        obligationMinor: state.obligationMinorForFx,
+                        obligationCurrency: state.currentObligationCurrency,
+                      )
+                    : (state.selectedMethodId == 'TRANSFER' &&
+                            state.legacyPaymentInfo != null)
+                        ? _BankInfoCard(
+                            paymentInfo: state.legacyPaymentInfo!,
+                            amountMinor: state.currentAmountMinor,
+                            amountCurrency: state.currentAmountCurrency,
+                          )
+                        : const SizedBox.shrink(),
+              ),
               if (!state.isCash && state.fxMissingRate)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -260,41 +292,63 @@ final class _PayMethodView extends StatelessWidget {
                     ),
                   ),
                 ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: FilledButton(
-                  onPressed:
-                      (state.submitting || (!state.isCash && state.fxMissingRate))
-                          ? null
-                          : cubit.continue_,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.primary,
-                    elevation: 8,
-                    shadowColor: scheme.primary.withValues(alpha: 0.4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+            ],
+          );
+        },
+      ),
+      bottomNavigationBar: BlocBuilder<PayMethodCubit, PayMethodState>(
+        builder: (context, state) {
+          if (state.loading || state.error != null) {
+            return const SizedBox.shrink();
+          }
+          final cubit = context.read<PayMethodCubit>();
+          return Container(
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: Border(top: BorderSide(color: scheme.outlineVariant)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton(
+                    onPressed: (state.submitting ||
+                            (!state.isCash && state.fxMissingRate))
+                        ? null
+                        : () {
+                            HapticFeedback.lightImpact();
+                            cubit.continue_();
+                          },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.primary,
+                      elevation: 8,
+                      shadowColor: scheme.primary.withValues(alpha: 0.4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                  ),
-                  child: state.submitting
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(
-                          state.isCash
-                              ? 'Confirmar inscripción'
-                              : 'Ya pagué · Enviar comprobante',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
+                    child: state.submitting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            state.isCash
+                                ? 'Confirmar inscripción'
+                                : 'Ya pagué · Enviar comprobante',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
-            ],
+            ),
           );
         },
       ),
@@ -410,7 +464,7 @@ final class _PaymentMethodDetailsCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _InfoRow(
+            _AmountRow(
               label: 'Monto a pagar',
               value: formatMoneyCents(amountMinor, amountCurrency),
             ),
@@ -496,7 +550,7 @@ final class _BankInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _InfoRow(
+            _AmountRow(
               label: 'Monto a pagar',
               value: formatMoneyCents(amountMinor, amountCurrency),
             ),
@@ -607,6 +661,50 @@ final class _Radio extends StatelessWidget {
   }
 }
 
+final class _AmountRow extends StatelessWidget {
+  const _AmountRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SelectableText(
+          value,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            Clipboard.setData(ClipboardData(text: value));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('$label copiado')),
+            );
+          },
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w900,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 final class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
 
@@ -632,6 +730,13 @@ final class _InfoRow extends StatelessWidget {
         Expanded(
           child: SelectableText(
             value,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              Clipboard.setData(ClipboardData(text: value));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$label copiado')),
+              );
+            },
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),

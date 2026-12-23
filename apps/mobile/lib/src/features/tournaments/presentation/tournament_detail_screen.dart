@@ -416,8 +416,28 @@ final class TournamentDetailBody extends StatelessWidget {
     // below; without it, mounting this screen throws
     // "No TabController for TabBarView" (pre-existing gap fixed here since
     // it blocks every tab, including the invitations/schedule work below).
+    // Mejora el contraste de acentos verdes ("Abierta", check de NIVEL) en
+    // superficies oscuras sin alterar el fondo de los botones primarios.
+    final baseTournamentTheme = TournamentTheme.apply(Theme.of(context));
+    final isDark = baseTournamentTheme.brightness == Brightness.dark;
+    final detailTheme = isDark
+        ? baseTournamentTheme.copyWith(
+            colorScheme: baseTournamentTheme.colorScheme.copyWith(
+              primary: BrandColors.successGreen,
+            ),
+            extensions: [
+              ...baseTournamentTheme.extensions.values.where(
+                (e) => e is! TournamentTheme,
+              ),
+              (baseTournamentTheme.extension<TournamentTheme>() ??
+                      const TournamentTheme(muted2: BrandColors.darkMuted2))
+                  .copyWith(green: BrandColors.successGreen),
+            ],
+          )
+        : baseTournamentTheme;
+
     return Theme(
-      data: TournamentTheme.apply(Theme.of(context)),
+      data: detailTheme,
       child: DefaultTabController(
         key: ValueKey(tabs.join('|')),
         length: tabs.length,
@@ -465,67 +485,65 @@ final class TournamentDetailBody extends StatelessWidget {
                 ),
               ),
 
-              // Tab switcher (M5b): replaces the Material `TabBar` with the
-              // shared `SegmentedControl`, matching the handoff's tap-only
-              // `Segmented` (`cuadrala-torneos.jsx:220`) instead of a
-              // swipeable strip. `AnimatedBuilder` rebuilds it whenever the
-              // (still shared) `TabController` index changes.
-              Container(
-                color: Theme.of(context).colorScheme.surface,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                //? `Builder` para obtener el `TabController` desde un contexto
-                //? descendiente del `DefaultTabController` de más abajo: el
-                //? `context` del `build()` de este widget es ancestro del
-                //? `DefaultTabController` que retorna, no descendiente.
-                child: Builder(
-                  builder: (context) {
-                    final tabController = DefaultTabController.of(context);
-                    return AnimatedBuilder(
-                      animation: tabController,
-                      builder: (context, _) => SegmentedControl<int>(
-                        options: [
-                          for (var i = 0; i < tabs.length; i++)
-                            SegmentedOption(value: i, label: tabs[i]),
-                        ],
-                        value: tabController.index,
-                        //? Salto directo de índice (sin animar): igual al
-                        //? `Segmented` del handoff, que sólo cambia de estado
-                        //? al tocar, sin swipe.
-                        onChanged: (index) {
-                          tabController.index = index;
-                          final organizer = isOrganizer;
-                          if (organizer && index == 1) {
-                            if (context.read<TournamentScheduleCubit>().state
-                                is TournamentScheduleInitial) {
+              // Oculta la barra segmentada cuando solo existe una pestaña para
+              // liberar espacio vertical en la parte superior.
+              if (tabs.length > 1)
+                Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  // `Builder` obtiene el `TabController` desde un contexto
+                  // descendiente del `DefaultTabController` superior.
+                  child: Builder(
+                    builder: (context) {
+                      final tabController = DefaultTabController.of(context);
+                      return AnimatedBuilder(
+                        animation: tabController,
+                        builder: (context, _) => SegmentedControl<int>(
+                          options: [
+                            for (var i = 0; i < tabs.length; i++)
+                              SegmentedOption(value: i, label: tabs[i]),
+                          ],
+                          value: tabController.index,
+                          // Salto directo de índice al tocar cada segmento.
+                          onChanged: (index) {
+                            tabController.index = index;
+                            final organizer = isOrganizer;
+                            if (organizer && index == 1) {
+                              if (context.read<TournamentScheduleCubit>().state
+                                  is TournamentScheduleInitial) {
+                                context.read<TournamentScheduleCubit>().load();
+                              }
+                              if (context
+                                      .read<TournamentScoreboardCubit>()
+                                      .state
+                                  is TournamentScoreboardInitial) {
+                                context
+                                    .read<TournamentScoreboardCubit>()
+                                    .load();
+                              }
+                            } else if (!organizer &&
+                                index == 1 &&
+                                currentRegistration?.status != 'CONFIRMED' &&
+                                context.read<TournamentScheduleCubit>().state
+                                    is TournamentScheduleInitial) {
                               context.read<TournamentScheduleCubit>().load();
-                            }
-                            if (context.read<TournamentScoreboardCubit>().state
-                                is TournamentScoreboardInitial) {
+                            } else if (index == 2 &&
+                                context.read<TournamentScoreboardCubit>().state
+                                    is TournamentScoreboardInitial) {
                               context.read<TournamentScoreboardCubit>().load();
                             }
-                          } else if (!organizer &&
-                              index == 1 &&
-                              currentRegistration?.status != 'CONFIRMED' &&
-                              context.read<TournamentScheduleCubit>().state
-                                  is TournamentScheduleInitial) {
-                            context.read<TournamentScheduleCubit>().load();
-                          } else if (index == 2 &&
-                              context.read<TournamentScoreboardCubit>().state
-                                  is TournamentScoreboardInitial) {
-                            context.read<TournamentScoreboardCubit>().load();
-                          }
-                          if (!organizer &&
-                              index == 2 &&
-                              context.read<TournamentScheduleCubit>().state
-                                  is TournamentScheduleInitial) {
-                            context.read<TournamentScheduleCubit>().load();
-                          }
-                        },
-                      ),
-                    );
-                  },
+                            if (!organizer &&
+                                index == 2 &&
+                                context.read<TournamentScheduleCubit>().state
+                                    is TournamentScheduleInitial) {
+                              context.read<TournamentScheduleCubit>().load();
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
 
               Expanded(
                 child: TabBarView(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -231,40 +233,6 @@ final class _Identity extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 8),
-              Semantics(
-                button: true,
-                label: 'Ver como me ven',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => context.push(Routes.publicProfile),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: .15),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(AppIcons.eyeOn, size: 14, color: scheme.primary),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Ver como me ven',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -353,6 +321,9 @@ final class _EloCard extends StatelessWidget {
     final delta = recentHistory.isEmpty
         ? null
         : recentHistory.first.newRating - recentHistory.last.previousRating;
+    final trendColor = (delta != null && delta < 0)
+        ? scheme.error
+        : scheme.primary;
     final rank = vm.leaderboard
         .where((entry) => entry.userId == vm.me.id)
         .map((entry) => entry.rank)
@@ -408,8 +379,8 @@ final class _EloCard extends StatelessWidget {
                     ? CustomPaint(
                         painter: _Sparkline(
                           values: values,
-                          lineColor: scheme.primary,
-                          fillColor: scheme.primary.withValues(alpha: .14),
+                          lineColor: trendColor,
+                          fillColor: trendColor.withValues(alpha: .14),
                         ),
                       )
                     : Center(
@@ -565,7 +536,7 @@ final class _RecentForm extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             vm.history.isEmpty
-                                ? 'Resultados detallados no disponibles'
+                                ? 'Juega una partida ranked para ver tu racha'
                                 : '${vm.history.length} cambios de ELO recientes',
                             style: TextStyle(
                               fontSize: 12.5,
@@ -575,14 +546,17 @@ final class _RecentForm extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    ...List.generate(
-                      5,
-                      (_) => Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: _FormPill(result: null),
+                    if (vm.history.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      ...List.generate(
+                        5,
+                        (_) => Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: _FormPill(result: null),
+                        ),
                       ),
-                    ),
+                    ],
+                    const SizedBox(width: 4),
                     AnimatedRotation(
                       turns: open ? .5 : 0,
                       duration: const Duration(milliseconds: 180),
@@ -1122,10 +1096,9 @@ final class _DeltaPill extends StatelessWidget {
   final double delta;
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final positive = delta >= 0;
-    final color = positive
-        ? Theme.of(context).colorScheme.primary
-        : const Color(0xffef4444);
+    final color = positive ? scheme.primary : scheme.error;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -1135,8 +1108,8 @@ final class _DeltaPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Transform.flip(
-            flipY: !positive,
+          Transform.rotate(
+            angle: positive ? -math.pi / 4 : math.pi / 4,
             child: Icon(AppIcons.arrowForward, size: 13, color: color),
           ),
           const SizedBox(width: 3),

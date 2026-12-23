@@ -248,7 +248,7 @@ final class _TournamentFooter extends StatelessWidget {
                   children: [
                     Text.rich(
                       TextSpan(
-                        text: 'Entrás como ',
+                        text: 'Entras como ',
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 12.5,

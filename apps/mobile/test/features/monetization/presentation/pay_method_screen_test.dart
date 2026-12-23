@@ -318,4 +318,28 @@ void main() {
       expect(find.text('upload-receipt route'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'muestra botón volver en AppBar y ancla el CTA principal en bottomNavigationBar con SafeArea',
+    (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.leading, isNotNull);
+
+      final scaffold = tester.widget<Scaffold>(
+        find.byKey(const Key('pay.method.screen')),
+      );
+      expect(scaffold.bottomNavigationBar, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byType(SafeArea),
+          matching: find.text('Ya pagué · Enviar comprobante'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(AnimatedSize), findsOneWidget);
+    },
+  );
 }

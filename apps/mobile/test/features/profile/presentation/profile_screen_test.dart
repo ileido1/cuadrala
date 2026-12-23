@@ -184,4 +184,31 @@ void main() {
       expect(find.byKey(_onboardingDestinationKey), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'oculta la pill duplicada "Ver como me ven" y muestra el mensaje guía en Forma reciente sin historial',
+    (tester) async {
+      final router = _buildRouter(
+        sessionCubit: sessionCubit,
+        profileCubit: profileCubit,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      // Solo permanece el botón del ícono de ojo en el encabezado.
+      expect(find.text('Ver como me ven'), findsNothing);
+      expect(find.bySemanticsLabel('Ver como me ven'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Forma reciente'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('Juega una partida ranked para ver tu racha'),
+        findsOneWidget,
+      );
+    },
+  );
 }

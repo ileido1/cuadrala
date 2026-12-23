@@ -170,9 +170,9 @@ final class _InfoTab extends StatelessWidget {
               }.contains(tournament!.status)) ...[
             const _StatusBanner(
               tone: _BannerTone.success,
-              title: 'No participás en este torneo',
+              title: 'No participas en este torneo',
               body:
-                  'Ya está en juego: podés seguir el calendario y la tabla, pero no inscribirte.',
+                  'Ya está en juego: puedes seguir el calendario y la tabla, pero no inscribirte.',
             ),
             const SizedBox(height: 16),
           ],
