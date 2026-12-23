@@ -162,5 +162,31 @@ void main() {
         expect(find.text('Próximamente'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'valida email y contraseña localmente antes de invocar submit',
+      (tester) async {
+        when(() => loginCubit.submit(any())).thenAnswer((_) async {});
+
+        await tester.pumpWidget(wrap());
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.byKey(const Key('login.submit')));
+        await tester.tap(find.byKey(const Key('login.submit')));
+        await tester.pump();
+
+        expect(find.text('Ingresa tu correo electrónico'), findsOneWidget);
+        expect(find.text('Ingresa tu contraseña'), findsOneWidget);
+        verifyNever(() => loginCubit.submit(any()));
+
+        await tester.enterText(
+          find.byKey(const Key('login.email')),
+          'correo-invalido',
+        );
+        await tester.pump();
+        expect(find.text('Ingresa un correo electrónico válido'), findsOneWidget);
+        verifyNever(() => loginCubit.submit(any()));
+      },
+    );
   });
 }

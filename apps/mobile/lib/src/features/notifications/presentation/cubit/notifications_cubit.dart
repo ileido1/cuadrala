@@ -14,23 +14,82 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   final NotificationsRepository _repository;
 
   Future<void> load({bool? onlyUnread}) async {
+    final targetOnlyUnread = onlyUnread ?? state.onlyUnread;
     emit(
       state.copyWith(
         status: NotificationsStatus.loading,
-        onlyUnread: onlyUnread ?? state.onlyUnread,
+        onlyUnread: targetOnlyUnread,
+        isLoadingMore: false,
         clearError: true,
       ),
     );
     try {
-      final result = await _repository.listMyNotifications(onlyUnread: onlyUnread ?? state.onlyUnread);
-      emit(state.copyWith(status: NotificationsStatus.loaded, items: result.items));
+      final result = await _repository.listMyNotifications(
+        onlyUnread: targetOnlyUnread,
+      );
+      final hasMore =
+          result.items.isNotEmpty &&
+          result.items.length < result.pageInfo.total;
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.loaded,
+          items: result.items,
+          currentPage: result.pageInfo.page,
+          hasMore: hasMore,
+          isLoadingMore: false,
+        ),
+      );
     } on AppFailure catch (e) {
-      emit(state.copyWith(status: NotificationsStatus.error, errorMessage: e.message));
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.error,
+          errorMessage: e.message,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: NotificationsStatus.error,
-        errorMessage: 'No pudimos cargar las notificaciones. Reintentar.',
-      ));
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.error,
+          errorMessage: 'No pudimos cargar las notificaciones. Reintentar.',
+        ),
+      );
+    }
+  }
+
+  /// Carga la siguiente página de notificaciones usando `pageInfo`.
+  Future<void> loadMore() async {
+    if (state.isLoadingMore ||
+        !state.hasMore ||
+        state.status != NotificationsStatus.loaded) {
+      return;
+    }
+    emit(state.copyWith(isLoadingMore: true, clearError: true));
+    final nextPage = state.currentPage + 1;
+    try {
+      final result = await _repository.listMyNotifications(
+        onlyUnread: state.onlyUnread,
+        page: nextPage,
+      );
+      final combined = [...state.items, ...result.items];
+      final hasMore =
+          result.items.isNotEmpty && combined.length < result.pageInfo.total;
+      emit(
+        state.copyWith(
+          items: combined,
+          currentPage: result.pageInfo.page,
+          hasMore: hasMore,
+          isLoadingMore: false,
+        ),
+      );
+    } on AppFailure catch (e) {
+      emit(state.copyWith(isLoadingMore: false, errorMessage: e.message));
+    } catch (_) {
+      emit(
+        state.copyWith(
+          isLoadingMore: false,
+          errorMessage: 'No pudimos cargar más notificaciones. Reintentar.',
+        ),
+      );
     }
   }
 

@@ -115,7 +115,12 @@ class _OnboardingIdentityPageState extends State<OnboardingIdentityPage> {
       builder: (context, child) => MediaQuery(data: viewport, child: child!),
     );
     if (!mounted) return;
-    if (picked != null) setState(() => _birthDate = picked);
+    if (picked != null) {
+      setState(() {
+        _birthDate = picked;
+        _birthError = null;
+      });
+    }
   }
 
   String get _initials {
@@ -357,86 +362,103 @@ class _BirthDatePickerCard extends StatelessWidget {
         : 'Selecciona tu fecha de nacimiento';
     final age = isSelected ? DateTime.now().year - birthDate!.year : null;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(18),
-          color: isSelected
-              ? scheme.primary.withValues(alpha: .1)
-              : scheme.surfaceContainerHigh,
-          border: Border.all(
-            color: errorText != null
-                ? scheme.error
-                : isSelected
-                    ? scheme.primary
-                    : scheme.outlineVariant,
-            width: 1.5,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              color: isSelected
+                  ? scheme.primary.withValues(alpha: .1)
+                  : scheme.surfaceContainerHigh,
+              border: Border.all(
+                color: errorText != null
+                    ? scheme.error
+                    : isSelected
+                        ? scheme.primary
+                        : scheme.outlineVariant,
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: scheme.primary.withValues(alpha: .2),
+                  ),
+                  child: Icon(
+                    AppIcons.cake,
+                    color: scheme.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Fecha de nacimiento',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurfaceVariant,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        displayDate,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (age != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          '$age años',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(
+                  AppIcons.chevronRight,
+                  color: scheme.onSurfaceVariant,
+                  size: 24,
+                ),
+              ],
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: scheme.primary.withValues(alpha: .2),
-              ),
-              child: Icon(
-                AppIcons.cake,
-                color: scheme.primary,
-                size: 24,
-              ),
+        if (errorText != null) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Text(
+              errorText!,
+              style: TextStyle(color: scheme.error, fontSize: 12),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Fecha de nacimiento',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    displayDate,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? scheme.onSurface : scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (age != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '$age años',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Icon(
-              AppIcons.chevronRight,
-              color: scheme.onSurfaceVariant,
-              size: 24,
-            ),
-          ],
-        ),
-      ),
+          ),
+        ],
+      ],
     );
   }
 }

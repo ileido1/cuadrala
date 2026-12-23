@@ -106,6 +106,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _submit() {
+    // Evitar doble envío si ya hay un registro en curso (por ejemplo desde el teclado).
+    if (context.read<RegisterCubit>().state is RegisterLoading) return;
     final email = _emailController.text.trim();
     final pw = _passwordController.text;
     final cf = _confirmController.text;
@@ -184,6 +186,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 key: const Key('register.email'),
                 controller: _emailController,
+                enabled: !isLoading,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
@@ -199,6 +202,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 key: const Key('register.password'),
                 controller: _passwordController,
+                enabled: !isLoading,
                 obscureText: _obscurePassword,
                 textInputAction: TextInputAction.next,
                 inputFormatters: [LengthLimitingTextInputFormatter(128)],
@@ -209,8 +213,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     tooltip: _obscurePassword
                         ? 'Mostrar contraseña'
                         : 'Ocultar contraseña',
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
+                    onPressed: isLoading
+                        ? null
+                        : () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
                     icon: Icon(
                       _obscurePassword ? AppIcons.eyeOn : AppIcons.eyeOff,
                     ),
@@ -223,6 +230,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 key: const Key('register.confirm_password'),
                 controller: _confirmController,
+                enabled: !isLoading,
                 obscureText: _obscureConfirm,
                 textInputAction: TextInputAction.done,
                 inputFormatters: [LengthLimitingTextInputFormatter(128)],
@@ -233,15 +241,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     tooltip: _obscureConfirm
                         ? 'Mostrar contraseña'
                         : 'Ocultar contraseña',
-                    onPressed: () =>
-                        setState(() => _obscureConfirm = !_obscureConfirm),
+                    onPressed: isLoading
+                        ? null
+                        : () => setState(
+                            () => _obscureConfirm = !_obscureConfirm,
+                          ),
                     icon: Icon(
                       _obscureConfirm ? AppIcons.eyeOn : AppIcons.eyeOff,
                     ),
                   ),
                   errorText: _confirmError,
                 ),
-                onSubmitted: (_) => _submit(),
+                onSubmitted: isLoading ? null : (_) => _submit(),
               ),
               const SizedBox(height: 24),
               PrimaryButton(
@@ -249,7 +260,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: AppIcons.arrowForward,
                 height: 52,
                 isLoading: isLoading,
-                onPressed: _submit,
+                onPressed: isLoading ? null : _submit,
               ),
               const SizedBox(height: 14),
               Wrap(

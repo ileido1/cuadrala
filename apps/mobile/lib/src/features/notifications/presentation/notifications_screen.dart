@@ -33,7 +33,21 @@ final class _NotificationsScreenState extends State<NotificationsScreen> {
       key: const Key('notifications.screen'),
       body: SafeArea(
         bottom: false,
-        child: BlocBuilder<NotificationsCubit, NotificationsState>(
+        child: BlocConsumer<NotificationsCubit, NotificationsState>(
+          listenWhen: (previous, current) =>
+              current.status == NotificationsStatus.loaded &&
+              current.errorMessage != null &&
+              current.errorMessage != previous.errorMessage,
+          listener: (context, state) {
+            final messenger = ScaffoldMessenger.of(context);
+            messenger.hideCurrentSnackBar();
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(state.errorMessage!),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+            );
+          },
           builder: (context, state) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,17 +134,62 @@ final class _Body extends StatelessWidget {
       );
     }
     if (state.items.isEmpty) {
-      return const _EmptyState();
+      return RefreshIndicator(
+        onRefresh: () => context.read<NotificationsCubit>().load(),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: const _EmptyState(),
+            ),
+          ),
+        ),
+      );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      itemCount: state.items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final n = state.items[index];
-        return _NotificationTile(notification: n);
-      },
+    final showFooter = state.hasMore || state.isLoadingMore;
+    final itemCount = state.items.length + (showFooter ? 1 : 0);
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<NotificationsCubit>().load(),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          // Disparar la carga incremental al acercarse al final de la lista.
+          if (state.hasMore &&
+              !state.isLoadingMore &&
+              notification.metrics.pixels >=
+                  notification.metrics.maxScrollExtent - 200) {
+            context.read<NotificationsCubit>().loadMore();
+          }
+          return false;
+        },
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          itemCount: itemCount,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            if (index >= state.items.length) {
+              if (state.isLoadingMore) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return Center(
+                child: TextButton(
+                  onPressed: () =>
+                      context.read<NotificationsCubit>().loadMore(),
+                  child: const Text('Cargar más'),
+                ),
+              );
+            }
+            final n = state.items[index];
+            return _NotificationTile(notification: n);
+          },
+        ),
+      ),
     );
   }
 }

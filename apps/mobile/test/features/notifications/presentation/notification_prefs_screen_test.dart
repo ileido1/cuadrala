@@ -86,4 +86,16 @@ void main() {
     final dynamic dynamicPushService = pushService;
     verifyNever(() => dynamicPushService.enableWebPush());
   });
+
+  testWidgets('muestra AppBar y SafeArea cuando falla la carga de preferencias', (
+    tester,
+  ) async {
+    when(() => repository.listMySubscriptions()).thenThrow(Exception('boom'));
+
+    await pumpScreen(tester);
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(SafeArea), findsWidgets);
+    expect(find.text('Reintentar'), findsOneWidget);
+  });
 }

@@ -24,32 +24,42 @@ final class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: BlocBuilder<ProfileCubit, ProfileState>(
-      bloc: _cubit,
-      builder: (context, state) {
-        if (state is ProfileInitial || state is ProfileLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is ProfileFailure) {
-          return ErrorState(message: state.message, onRetry: _cubit.load);
-        }
-        final vm = state as ProfileLoaded;
-        final category =
-            vm.me.primaryRating?.categoryName ??
-            vm.ratings.firstOrNull?.categoryName ??
-            vm.sportProfiles.firstOrNull?.categoryLabel;
-        final side =
-            switch ((vm.sportProfiles.firstOrNull?.sidePreference.name ??
-                    vm.playerProfile.sidePreference)
-                ?.toUpperCase()) {
-              'LEFT' => 'Revés',
-              'ANY' => 'Ambos lados',
-              _ => 'Drive',
-            };
-        final rating =
-            vm.me.primaryRating?.rating ?? vm.ratings.firstOrNull?.rating;
-        return Column(
+  Widget build(BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
+    bloc: _cubit,
+    builder: (context, state) {
+      if (state is ProfileInitial || state is ProfileLoading) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Vista pública')),
+          body: const SafeArea(
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        );
+      }
+      if (state is ProfileFailure) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Vista pública')),
+          body: SafeArea(
+            child: ErrorState(message: state.message, onRetry: _cubit.load),
+          ),
+        );
+      }
+      final vm = state as ProfileLoaded;
+      final category =
+          vm.me.primaryRating?.categoryName ??
+          vm.ratings.firstOrNull?.categoryName ??
+          vm.sportProfiles.firstOrNull?.categoryLabel;
+      final side =
+          switch ((vm.sportProfiles.firstOrNull?.sidePreference.name ??
+                  vm.playerProfile.sidePreference)
+              ?.toUpperCase()) {
+            'LEFT' => 'Revés',
+            'ANY' => 'Ambos lados',
+            _ => 'Drive',
+          };
+      final rating =
+          vm.me.primaryRating?.rating ?? vm.ratings.firstOrNull?.rating;
+      return Scaffold(
+        body: Column(
           children: [
             SafeArea(
               bottom: false,
@@ -222,9 +232,9 @@ final class _PublicProfileScreenState extends State<PublicProfileScreen> {
               ),
             ),
           ],
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
 

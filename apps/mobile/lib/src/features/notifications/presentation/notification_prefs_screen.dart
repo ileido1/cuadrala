@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/push/push_token_sync_service.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../data/notifications_repository.dart';
 import 'cubit/notification_prefs_cubit.dart';
@@ -61,90 +60,92 @@ final class _NotificationPrefsViewState extends State<_NotificationPrefsView> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('notification.prefs'),
-      body: BlocBuilder<NotificationPrefsCubit, NotificationPrefsState>(
-        builder: (context, state) {
-          if (state is NotificationPrefsLoading ||
-              state is NotificationPrefsInitial) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state is NotificationPrefsFailure) {
-            return ErrorState(
-              message: state.message,
-              onRetry: () => context.read<NotificationPrefsCubit>().load(),
-            );
-          }
+      appBar: AppBar(title: const Text('Preferencias')),
+      body: SafeArea(
+        child: BlocBuilder<NotificationPrefsCubit, NotificationPrefsState>(
+          builder: (context, state) {
+            if (state is NotificationPrefsLoading ||
+                state is NotificationPrefsInitial) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state is NotificationPrefsFailure) {
+              return ErrorState(
+                message: state.message,
+                onRetry: () => context.read<NotificationPrefsCubit>().load(),
+              );
+            }
 
-          final loaded = state as NotificationPrefsLoaded;
-          return CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(child: AppHeader(title: 'Preferencias')),
-              if (loaded.saveError != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(
-                      loaded.saveError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+            final loaded = state as NotificationPrefsLoaded;
+            return CustomScrollView(
+              slivers: [
+                if (loaded.saveError != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Text(
+                        loaded.saveError!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      _SectionHeader(title: 'Notificaciones push'),
+                      _WebPushControl(
+                        visible:
+                            kIsWeb ||
+                            getIt<PushTokenSyncService>().isWebPushAvailable,
+                        result: _webPushResult,
+                        enabled: _webPushEnabled,
+                        onEnable: _enableWebPush,
+                      ),
+                      _TypeToggleTile(
+                        icon: AppIcons.bolt,
+                        title: 'Encontrar partida',
+                        subtitle:
+                            'Cuando haya una propuesta lista para confirmar',
+                        type: 'QUICK_MATCH_PROPOSAL',
+                        value: loaded.isTypeEnabled('QUICK_MATCH_PROPOSAL'),
+                      ),
+                      _TypeToggleTile(
+                        icon: AppIcons.people,
+                        title: 'Cupos disponibles',
+                        subtitle: 'Cuando se abre un cupo en una partida',
+                        type: 'MATCH_SLOT_OPENED',
+                        value: loaded.isTypeEnabled('MATCH_SLOT_OPENED'),
+                      ),
+                      _TypeToggleTile(
+                        icon: AppIcons.closeCircle,
+                        title: 'Partidas canceladas',
+                        subtitle: 'Cuando se cancela una partida',
+                        type: 'MATCH_CANCELLED',
+                        value: loaded.isTypeEnabled('MATCH_CANCELLED'),
+                      ),
+                      _TypeToggleTile(
+                        icon: AppIcons.chat,
+                        title: 'Mensajes de chat',
+                        subtitle: 'Cuando alguien escribe en el chat',
+                        type: 'CHAT_MESSAGE',
+                        value: loaded.isTypeEnabled('CHAT_MESSAGE'),
+                      ),
+                      _TypeToggleTile(
+                        icon: AppIcons.payments,
+                        title: 'Pagos pendientes',
+                        subtitle: 'Recordatorios de pago',
+                        type: 'PAYMENT_PENDING',
+                        value: loaded.isTypeEnabled('PAYMENT_PENDING'),
+                      ),
+                    ]),
+                  ),
                 ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    _SectionHeader(title: 'Notificaciones push'),
-                    _WebPushControl(
-                      visible:
-                          kIsWeb ||
-                          getIt<PushTokenSyncService>().isWebPushAvailable,
-                      result: _webPushResult,
-                      enabled: _webPushEnabled,
-                      onEnable: _enableWebPush,
-                    ),
-                    _TypeToggleTile(
-                      icon: AppIcons.bolt,
-                      title: 'Encontrar partida',
-                      subtitle:
-                          'Cuando haya una propuesta lista para confirmar',
-                      type: 'QUICK_MATCH_PROPOSAL',
-                      value: loaded.isTypeEnabled('QUICK_MATCH_PROPOSAL'),
-                    ),
-                    _TypeToggleTile(
-                      icon: AppIcons.people,
-                      title: 'Cupos disponibles',
-                      subtitle: 'Cuando se abre un cupo en una partida',
-                      type: 'MATCH_SLOT_OPENED',
-                      value: loaded.isTypeEnabled('MATCH_SLOT_OPENED'),
-                    ),
-                    _TypeToggleTile(
-                      icon: AppIcons.closeCircle,
-                      title: 'Partidas canceladas',
-                      subtitle: 'Cuando se cancela una partida',
-                      type: 'MATCH_CANCELLED',
-                      value: loaded.isTypeEnabled('MATCH_CANCELLED'),
-                    ),
-                    _TypeToggleTile(
-                      icon: AppIcons.chat,
-                      title: 'Mensajes de chat',
-                      subtitle: 'Cuando alguien escribe en el chat',
-                      type: 'CHAT_MESSAGE',
-                      value: loaded.isTypeEnabled('CHAT_MESSAGE'),
-                    ),
-                    _TypeToggleTile(
-                      icon: AppIcons.payments,
-                      title: 'Pagos pendientes',
-                      subtitle: 'Recordatorios de pago',
-                      type: 'PAYMENT_PENDING',
-                      value: loaded.isTypeEnabled('PAYMENT_PENDING'),
-                    ),
-                  ]),
-                ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:cuadrala_mobile/src/core/di/service_locator.dart';
+import 'package:cuadrala_mobile/src/core/theme/app_icons.dart';
 import 'package:cuadrala_mobile/src/core/theme/app_theme.dart';
 import 'package:cuadrala_mobile/src/features/auth/presentation/cubit/session_cubit.dart';
 import 'package:cuadrala_mobile/src/features/auth/presentation/cubit/session_state.dart';
@@ -198,5 +199,66 @@ void main() {
 
     expect(find.byKey(const ValueKey('profile-avatar-image')), findsNothing);
     expect(find.text('TU'), findsOneWidget);
+  });
+
+  testWidgets(
+    'settings pide confirmación antes de cerrar sesión y oculta chevrons en filas sin acción',
+    (tester) async {
+      when(() => sessionCubit.logout()).thenAnswer((_) async {});
+      getIt.registerSingleton<SessionCubit>(sessionCubit);
+
+      final router = AppRouter(sessionCubit: sessionCubit).router;
+      router.go(Routes.settings);
+
+      await tester.pumpWidget(
+        MaterialApp.router(theme: AppTheme.dark(), routerConfig: router),
+      );
+      await tester.pumpAndSettle();
+
+      // Solo las 2 filas activas ('Editar perfil' y 'Notificaciones') muestran chevron derecho.
+      expect(find.byIcon(AppIcons.chevronRight), findsNWidgets(2));
+
+      await tester.fling(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -1200),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('¿Seguro que quieres cerrar tu sesión?'),
+        findsOneWidget,
+      );
+      verifyNever(() => sessionCubit.logout());
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      verifyNever(() => sessionCubit.logout());
+    },
+  );
+
+  testWidgets('public profile error state muestra AppBar y SafeArea', (
+    tester,
+  ) async {
+    const failure = ProfileFailure(message: 'Error de red');
+    when(() => profileCubit.state).thenReturn(failure);
+    whenListen(
+      profileCubit,
+      Stream<ProfileState>.value(failure),
+      initialState: failure,
+    );
+
+    final router = AppRouter(sessionCubit: sessionCubit).router;
+    router.go(Routes.publicProfile);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(SafeArea), findsWidgets);
+    expect(find.text('Error de red'), findsOneWidget);
   });
 }

@@ -147,4 +147,35 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'deshabilita los campos durante RegisterLoading y bloquea doble envío desde teclado',
+    (tester) async {
+      when(() => registerCubit.submit(any())).thenAnswer((_) async {});
+      whenListen(
+        registerCubit,
+        Stream<RegisterState>.value(const RegisterState.loading()),
+        initialState: const RegisterState.loading(),
+      );
+
+      await tester.pumpWidget(wrap());
+      await tester.pump();
+
+      final emailField = tester.widget<TextField>(
+        find.byKey(const Key('register.email')),
+      );
+      final passwordField = tester.widget<TextField>(
+        find.byKey(const Key('register.password')),
+      );
+      final confirmField = tester.widget<TextField>(
+        find.byKey(const Key('register.confirm_password')),
+      );
+
+      expect(emailField.enabled, isFalse);
+      expect(passwordField.enabled, isFalse);
+      expect(confirmField.enabled, isFalse);
+      expect(confirmField.onSubmitted, isNull);
+      verifyNever(() => registerCubit.submit(any()));
+    },
+  );
 }

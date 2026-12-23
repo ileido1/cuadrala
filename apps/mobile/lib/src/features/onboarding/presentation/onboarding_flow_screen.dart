@@ -65,54 +65,56 @@ class _OnboardingFlowViewState extends State<_OnboardingFlowView> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('onboarding.flow.screen'),
-      body: BlocBuilder<OnboardingCubit, OnboardingState>(
-        builder: (context, state) {
-          if (state.type == OnboardingStatusType.loading ||
-              state.type == OnboardingStatusType.initial) {
-            return const SkeletonList();
-          }
-          if (state.type == OnboardingStatusType.error) {
-            return ErrorState(
-              icon: AppIcons.warning,
-              message: state.errorMessage ?? 'No se pudo cargar el onboarding.',
-              onRetry: () => context.read<OnboardingCubit>().load(),
-            );
-          }
+      body: SafeArea(
+        child: BlocBuilder<OnboardingCubit, OnboardingState>(
+          builder: (context, state) {
+            if (state.type == OnboardingStatusType.loading ||
+                state.type == OnboardingStatusType.initial) {
+              return const SkeletonList();
+            }
+            if (state.type == OnboardingStatusType.error) {
+              return ErrorState(
+                icon: AppIcons.warning,
+                message: state.errorMessage ?? 'No se pudo cargar el onboarding.',
+                onRetry: () => context.read<OnboardingCubit>().load(),
+              );
+            }
 
-          return Column(
-            children: [
-              _OnboardingHeader(
-                currentPage: _currentPage,
-                total: 4,
-                onBack: _currentPage > 0
-                    ? () => _pageController.previousPage(
-                        duration: const Duration(milliseconds: 240),
-                        curve: Curves.easeOut,
-                      )
-                    : () => context.go(Routes.register),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: (i) => setState(() => _currentPage = i),
-                  children: [
-                    OnboardingIdentityPage(onContinue: _next),
-                    OnboardingSportProfilesPage(
-                      onContinue: _next,
-                      isActive: _currentPage == 1,
-                    ),
-                    OnboardingLocationPage(
-                      onContinue: _next,
-                      isActive: _currentPage == 2,
-                    ),
-                    OnboardingAvailabilityPage(onContinue: _next),
-                  ],
+            return Column(
+              children: [
+                _OnboardingHeader(
+                  currentPage: _currentPage,
+                  total: 4,
+                  onBack: _currentPage > 0
+                      ? () => _pageController.previousPage(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOut,
+                        )
+                      : () => context.go(Routes.register),
                 ),
-              ),
-            ],
-          );
-        },
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onPageChanged: (i) => setState(() => _currentPage = i),
+                    children: [
+                      OnboardingIdentityPage(onContinue: _next),
+                      OnboardingSportProfilesPage(
+                        onContinue: _next,
+                        isActive: _currentPage == 1,
+                      ),
+                      OnboardingLocationPage(
+                        onContinue: _next,
+                        isActive: _currentPage == 2,
+                      ),
+                      OnboardingAvailabilityPage(onContinue: _next),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -41,11 +41,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _socialLoading = false;
+  bool _showLocalErrors = false;
+  String? _emailError;
+  String? _passwordError;
   StreamSubscription<GoogleSignInAuthenticationEvent>? _googleAuthSub;
 
   @override
   void initState() {
     super.initState();
+    _emailController.addListener(_validateEmail);
+    _passwordController.addListener(_validatePassword);
     // Web can't use .authenticate() (see _socialLoginGoogle) — it must
     // listen for sign-in events fired by the rendered GIS button instead.
     if (kIsWeb) {
@@ -252,12 +257,48 @@ class _LoginScreenState extends State<LoginScreen> {
   //   }
   // }
 
+  void _validateEmail() {
+    if (!_showLocalErrors) return;
+    setState(
+      () => _emailError = _emailValidationError(_emailController.text.trim()),
+    );
+  }
+
+  void _validatePassword() {
+    if (!_showLocalErrors) return;
+    setState(
+      () => _passwordError = _passwordValidationError(_passwordController.text),
+    );
+  }
+
+  static String? _emailValidationError(String email) {
+    if (email.isEmpty) return 'Ingresa tu correo electrónico';
+    final valid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    return valid ? null : 'Ingresa un correo electrónico válido';
+  }
+
+  static String? _passwordValidationError(String password) {
+    if (password.isEmpty) return 'Ingresa tu contraseña';
+    return null;
+  }
+
   void _submit() {
+    // Evitar doble envío mientras una solicitud ya está en curso.
+    if (_socialLoading || context.read<LoginCubit>().state is LoginLoading) {
+      return;
+    }
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final emailError = _emailValidationError(email);
+    final passwordError = _passwordValidationError(password);
+    setState(() {
+      _showLocalErrors = true;
+      _emailError = emailError;
+      _passwordError = passwordError;
+    });
+    if (emailError != null || passwordError != null) return;
     context.read<LoginCubit>().submit(
-      LoginRequest(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      ),
+      LoginRequest(email: email, password: password),
     );
   }
 
@@ -354,10 +395,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Correo electrónico',
                   hintText: 'tu@email.com',
-                  prefixIcon: Icon(AppIcons.mail),
+                  prefixIcon: const Icon(AppIcons.mail),
+                  errorText: _emailError,
                 ),
               ),
               const SizedBox(height: 16),
@@ -375,6 +417,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: InputDecoration(
                   labelText: 'Contraseña',
                   prefixIcon: const Icon(AppIcons.lock),
+                  errorText: _passwordError,
                   suffixIcon: IconButton(
                     tooltip: _obscurePassword
                         ? 'Mostrar contraseña'

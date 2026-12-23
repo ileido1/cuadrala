@@ -10,6 +10,9 @@ final class NotificationsState extends Equatable {
     required this.onlyUnread,
     required this.items,
     required this.isMutating,
+    this.currentPage = 1,
+    this.hasMore = false,
+    this.isLoadingMore = false,
     this.errorMessage,
   });
 
@@ -18,12 +21,18 @@ final class NotificationsState extends Equatable {
         onlyUnread: false,
         items: [],
         isMutating: false,
+        currentPage: 1,
+        hasMore: false,
+        isLoadingMore: false,
       );
 
   final NotificationsStatus status;
   final bool onlyUnread;
   final List<NotificationDeliveryDto> items;
   final bool isMutating;
+  final int currentPage;
+  final bool hasMore;
+  final bool isLoadingMore;
   final String? errorMessage;
 
   NotificationsState copyWith({
@@ -31,6 +40,9 @@ final class NotificationsState extends Equatable {
     bool? onlyUnread,
     List<NotificationDeliveryDto>? items,
     bool? isMutating,
+    int? currentPage,
+    bool? hasMore,
+    bool? isLoadingMore,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -39,11 +51,23 @@ final class NotificationsState extends Equatable {
       onlyUnread: onlyUnread ?? this.onlyUnread,
       items: items ?? this.items,
       isMutating: isMutating ?? this.isMutating,
+      currentPage: currentPage ?? this.currentPage,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
-  List<Object?> get props => [status, onlyUnread, items, isMutating, errorMessage];
+  List<Object?> get props => [
+        status,
+        onlyUnread,
+        items,
+        isMutating,
+        currentPage,
+        hasMore,
+        isLoadingMore,
+        errorMessage,
+      ];
 }
 

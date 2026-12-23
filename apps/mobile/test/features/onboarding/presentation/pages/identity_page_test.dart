@@ -208,4 +208,20 @@ void main() {
     expect(body['birthYear'], year);
     expect(body['birthDate'], '$year-01-15');
   });
+
+  testWidgets(
+    'muestra el mensaje de error bajo la tarjeta de fecha de nacimiento cuando falta',
+    (tester) async {
+      await pumpPage(tester);
+
+      await tester.ensureVisible(find.text('Continuar'));
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Selecciona tu fecha de nacimiento.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

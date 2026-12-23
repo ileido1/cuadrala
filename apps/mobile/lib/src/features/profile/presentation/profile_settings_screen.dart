@@ -6,8 +6,51 @@ import '../../../core/theme/app_icons.dart';
 import '../../../router/routes.dart';
 import '../../auth/presentation/cubit/session_cubit.dart';
 
-final class ProfileSettingsScreen extends StatelessWidget {
+final class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
+
+  @override
+  State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
+}
+
+final class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
+  bool _loggingOut = false;
+
+  Future<void> _confirmLogout() async {
+    if (_loggingOut) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        return AlertDialog(
+          title: const Text('Cerrar sesión'),
+          content: const Text('¿Seguro que quieres cerrar tu sesión?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
+              ),
+              child: const Text('Cerrar sesión'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _loggingOut = true);
+    try {
+      await getIt<SessionCubit>().logout();
+      if (mounted) context.go(Routes.home);
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -105,24 +148,27 @@ final class ProfileSettingsScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
-                      onPressed: () async {
-                        await getIt<SessionCubit>().logout();
-                        if (context.mounted) context.go(Routes.home);
-                      },
+                      onPressed: _loggingOut ? null : _confirmLogout,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xfff87171),
+                        foregroundColor: Theme.of(context).colorScheme.error,
                         minimumSize: const Size.fromHeight(48),
                         side: BorderSide(
                           color: Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
-                      child: const Text(
-                        'Cerrar sesión',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      child: _loggingOut
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text(
+                              'Cerrar sesión',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -216,11 +262,12 @@ final class _SettingsRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              AppIcons.chevronRight,
-              size: 17,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            if (item.onTap != null)
+              Icon(
+                AppIcons.chevronRight,
+                size: 17,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
           ],
         ),
       ),

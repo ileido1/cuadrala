@@ -240,4 +240,56 @@ void main() {
           ),
     ],
   );
+
+  // ── loadMore() ───────────────────────────────────────────────────────────
+
+  blocTest<NotificationsCubit, NotificationsState>(
+    'loadMore() carga la siguiente página usando pageInfo y concatena ítems',
+    setUp: () {
+      when(() => repo.listMyNotifications(onlyUnread: false)).thenAnswer(
+        (_) async => ListNotificationsResult(
+          items: [_kNotification],
+          pageInfo: const PageInfo(page: 1, limit: 1, total: 2),
+        ),
+      );
+      when(() => repo.listMyNotifications(onlyUnread: false, page: 2))
+          .thenAnswer(
+        (_) async => ListNotificationsResult(
+          items: [
+            NotificationDeliveryDto(
+              id: 'delivery-2',
+              type: NotificationType.chatMessage,
+              title: 'Nuevo mensaje',
+              body: 'Te escribieron en el chat.',
+              createdAt: DateTime(2026, 1, 2),
+              readAt: null,
+              deepLink: null,
+            ),
+          ],
+          pageInfo: const PageInfo(page: 2, limit: 1, total: 2),
+        ),
+      );
+    },
+    build: makeCubit,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.loadMore();
+    },
+    expect: () => [
+      isA<NotificationsState>()
+          .having((s) => s.status, 'status', NotificationsStatus.loading),
+      isA<NotificationsState>()
+          .having((s) => s.status, 'status', NotificationsStatus.loaded)
+          .having((s) => s.items.length, 'items.length', 1)
+          .having((s) => s.hasMore, 'hasMore', true)
+          .having((s) => s.currentPage, 'currentPage', 1),
+      isA<NotificationsState>()
+          .having((s) => s.isLoadingMore, 'isLoadingMore', true),
+      isA<NotificationsState>()
+          .having((s) => s.isLoadingMore, 'isLoadingMore', false)
+          .having((s) => s.items.length, 'items.length', 2)
+          .having((s) => s.hasMore, 'hasMore', false)
+          .having((s) => s.currentPage, 'currentPage', 2),
+    ],
+  );
 }

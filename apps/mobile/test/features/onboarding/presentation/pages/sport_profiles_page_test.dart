@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:cuadrala_mobile/src/core/di/service_locator.dart';
+import 'package:cuadrala_mobile/src/core/sport/sport_classification.dart';
 import 'package:cuadrala_mobile/src/features/catalog/data/catalog_repository.dart';
 import 'package:cuadrala_mobile/src/features/catalog/data/models/sport_dto.dart';
 import 'package:cuadrala_mobile/src/features/onboarding/data/onboarding_repository.dart';
@@ -90,4 +91,56 @@ void main() {
 
     verify(() => catalogRepository.listSports()).called(1);
   });
+
+  testWidgets('muestra estado de error con Reintentar cuando falla listSports', (
+    tester,
+  ) async {
+    var calls = 0;
+    when(() => catalogRepository.listSports()).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw Exception('network error');
+      return const [SportDto(id: 'sport-1', code: 'PADEL', name: 'Pádel')];
+    });
+
+    await pumpPage(tester);
+
+    expect(
+      find.text('No pudimos cargar los deportes. Intenta nuevamente.'),
+      findsOneWidget,
+    );
+    expect(find.text('Reintentar'), findsOneWidget);
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pádel'), findsOneWidget);
+    verify(() => catalogRepository.listSports()).called(2);
+  });
+
+  testWidgets(
+    'muestra error con Reintentar cuando falla listCategories sin copy de desarrollo',
+    (tester) async {
+      when(
+        () => catalogRepository.listCategories(sportId: 'sport-1'),
+      ).thenThrow(Exception('boom'));
+
+      await pumpPage(tester);
+      await tester.tap(find.text('Pádel'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(skillBandLabel(SkillBand.values.first)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No pudimos cargar las categorías.'), findsOneWidget);
+      expect(find.textContaining('Ejecuta el seed'), findsNothing);
+      expect(find.text('Reintentar'), findsOneWidget);
+
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => catalogRepository.listCategories(sportId: 'sport-1'),
+      ).called(2);
+    },
+  );
 }

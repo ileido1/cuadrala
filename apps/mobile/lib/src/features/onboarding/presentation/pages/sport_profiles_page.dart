@@ -5,6 +5,7 @@ import '../../../../core/di/service_locator.dart';
 import '../../../../core/sport/sport_classification.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/brand_colors.dart';
+import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/skeleton_list.dart';
 import '../../../../shared/widgets/segmented_control.dart';
@@ -91,10 +92,12 @@ class OnboardingSportProfilesPage extends StatefulWidget {
 
 class _OnboardingSportProfilesPageState extends State<OnboardingSportProfilesPage> {
   bool _loading = true;
+  String? _loadError;
   List<SportDto> _sports = const [];
   final Set<String> _selected = {};
   final Map<String, _PerSportSelection> _configBySportId = {};
   final Map<String, List<CategoryDto>> _categoriesBySportId = {};
+  final Set<String> _categoryErrors = {};
   _DominantHandChoice _dominantHand = _DominantHandChoice.right;
 
   bool get _needsDominantHand =>
@@ -120,13 +123,23 @@ class _OnboardingSportProfilesPageState extends State<OnboardingSportProfilesPag
   }
 
   Future<void> _loadSports() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+      });
+    }
     try {
       final list = await getIt<CatalogRepository>().listSports();
       if (!mounted) return;
       setState(() => _sports = list);
       await _hydrateExistingProfiles(list);
     } catch (_) {
-      // Catálogo o perfiles caídos: se sigue con la pantalla vacía.
+      // Informar el fallo con opción de reintentar en lugar de dejar la vista vacía.
+      if (!mounted) return;
+      setState(
+        () => _loadError = 'No pudimos cargar los deportes. Intenta nuevamente.',
+      );
     }
     if (!mounted) return;
     setState(() => _loading = false);
@@ -173,13 +186,20 @@ class _OnboardingSportProfilesPageState extends State<OnboardingSportProfilesPag
 
   Future<void> _loadCategoriesForSport(String sportId) async {
     if (_categoriesBySportId.containsKey(sportId)) return;
+    if (mounted && _categoryErrors.contains(sportId)) {
+      setState(() => _categoryErrors.remove(sportId));
+    }
     try {
       final list = await getIt<CatalogRepository>().listCategories(sportId: sportId);
       if (!mounted) return;
-      setState(() => _categoriesBySportId[sportId] = list);
+      setState(() {
+        _categoriesBySportId[sportId] = list;
+        _categoryErrors.remove(sportId);
+      });
     } catch (_) {
+      // No guardar lista vacía en caché para permitir reintentar la carga.
       if (!mounted) return;
-      setState(() => _categoriesBySportId[sportId] = const []);
+      setState(() => _categoryErrors.add(sportId));
     }
   }
 
@@ -279,8 +299,23 @@ class _OnboardingSportProfilesPageState extends State<OnboardingSportProfilesPag
         if (_loading) {
           return const SkeletonList();
         }
+        if (_loadError != null) {
+          return SafeArea(
+            child: ErrorState(
+              icon: AppIcons.warning,
+              message: _loadError!,
+              onRetry: _loadSports,
+            ),
+          );
+        }
         if (_sports.isEmpty) {
-          return const Center(child: Text('No hay deportes configurados.'));
+          return SafeArea(
+            child: ErrorState(
+              icon: AppIcons.warning,
+              message: 'No hay deportes disponibles en este momento.',
+              onRetry: _loadSports,
+            ),
+          );
         }
 
         return SafeArea(
@@ -340,6 +375,8 @@ class _OnboardingSportProfilesPageState extends State<OnboardingSportProfilesPag
                             sport: sport,
                             config: _configFor(sport.id),
                             categories: _categoriesBySportId[sport.id],
+                            hasCategoryError: _categoryErrors.contains(sport.id),
+                            onRetryCategories: () => _loadCategoriesForSport(sport.id),
                             onBandChanged: (b) => setState(() {
                               _configFor(sport.id).band = b;
                               _configFor(sport.id).categoryId = null;
@@ -400,6 +437,8 @@ class _SportClassificationCard extends StatelessWidget {
     required this.sport,
     required this.config,
     required this.categories,
+    required this.hasCategoryError,
+    required this.onRetryCategories,
     required this.onBandChanged,
     required this.onCategoryChanged,
     required this.onCourtSideChanged,
@@ -409,6 +448,8 @@ class _SportClassificationCard extends StatelessWidget {
   final SportDto sport;
   final _PerSportSelection config;
   final List<CategoryDto>? categories;
+  final bool hasCategoryError;
+  final VoidCallback onRetryCategories;
   final ValueChanged<SkillBand> onBandChanged;
   final ValueChanged<String> onCategoryChanged;
   final ValueChanged<SidePreference> onCourtSideChanged;
@@ -467,12 +508,27 @@ class _SportClassificationCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               const SizedBox(height: 6),
-              if (categories == null)
+              if (hasCategoryError)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'No pudimos cargar las categorías.',
+                        style: TextStyle(color: scheme.error, fontSize: 12),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onRetryCategories,
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                )
+              else if (categories == null)
                 const LinearProgressIndicator()
               else if (categoriesForBand(sport, config.band!).isEmpty)
                 Text(
-                  'Sin categorías para este deporte. Ejecuta el seed de la API.',
-                  style: TextStyle(color: scheme.error, fontSize: 12),
+                  'No hay categorías disponibles para este nivel.',
+                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
                 )
               else
                 Wrap(
