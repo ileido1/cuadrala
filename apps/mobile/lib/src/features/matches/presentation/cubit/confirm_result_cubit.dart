@@ -52,12 +52,13 @@ class ConfirmResultCubit extends Cubit<ConfirmResultState> {
   }
 
   Future<void> confirmResult() async {
-    if (state is! ConfirmResultStateLoaded) return;
+    final current = state;
+    if (current is! ConfirmResultStateLoaded || current.submitting) return;
 
     try {
-      emit((state as ConfirmResultStateLoaded).copyWith(submitting: true));
+      emit(current.copyWith(submitting: true));
 
-      final draft = (state as ConfirmResultStateLoaded).draft;
+      final draft = current.draft;
 
       //? Confirmar el resultado (POST a match/:id/result/confirm)
       await matchesRepository.confirmMatchResult(
@@ -81,12 +82,13 @@ class ConfirmResultCubit extends Cubit<ConfirmResultState> {
   }
 
   Future<void> rejectResult() async {
-    if (state is! ConfirmResultStateLoaded) return;
+    final current = state;
+    if (current is! ConfirmResultStateLoaded || current.submitting) return;
 
     try {
-      emit((state as ConfirmResultStateLoaded).copyWith(submitting: true));
+      emit(current.copyWith(submitting: true));
 
-      final draft = (state as ConfirmResultStateLoaded).draft;
+      final draft = current.draft;
 
       //? Rechazar el resultado (DELETE /match/:id/result/draft/:draftId)
       await matchesRepository.rejectMatchResult(

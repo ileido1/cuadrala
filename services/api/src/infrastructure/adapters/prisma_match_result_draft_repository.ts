@@ -166,31 +166,40 @@ export class PrismaMatchResultDraftRepository implements MatchResultDraftReposit
     scores: Array<{ userId: string; points: number }>;
     payload?: unknown;
   }): Promise<{ resultId: string }> {
-    const CREATED = await PRISMA.$transaction(async (_tx) => {
-      const RESULT = await _tx.matchResult.create({
-        data: {
-          matchId: _input.matchId,
-          ...(_input.payload !== undefined ? { payload: _input.payload as never } : {}),
-          scores: {
-            create: _input.scores.map((_s) => ({
-              userId: _s.userId,
-              points: _s.points,
-            })),
+    try {
+      const CREATED = await PRISMA.$transaction(async (_tx) => {
+        // Reclama el borrador de forma atómica; solo una confirmación concurrente puede finalizarlo.
+        const CLAIMED = await _tx.matchResultDraft.updateMany({
+          where: { id: _input.draftId, status: 'DRAFT' },
+          data: { status: 'FINALIZED' },
+        });
+        if (CLAIMED.count === 0) {
+          throw new AppError('RESULTADO_YA_FINALIZADO', 'El resultado ya fue finalizado.', 409);
+        }
+
+        return _tx.matchResult.create({
+          data: {
+            matchId: _input.matchId,
+            ...(_input.payload !== undefined ? { payload: _input.payload as never } : {}),
+            scores: {
+              create: _input.scores.map((_s) => ({
+                userId: _s.userId,
+                points: _s.points,
+              })),
+            },
           },
-        },
-        select: { id: true, matchId: true },
+          select: { id: true, matchId: true },
+        });
       });
 
-      await _tx.matchResultDraft.update({
-        where: { id: _input.draftId },
-        data: { status: 'FINALIZED' },
-        select: { id: true },
-      });
-
-      return RESULT;
-    });
-
-    return { resultId: CREATED.id };
+      return { resultId: CREATED.id };
+    } catch (_error) {
+      const CODE = (_error as { code?: unknown } | null)?.code;
+      if (CODE === 'P2002') {
+        throw new AppError('RESULTADO_YA_FINALIZADO', 'El resultado ya fue finalizado.', 409);
+      }
+      throw _error;
+    }
   }
 }
 
