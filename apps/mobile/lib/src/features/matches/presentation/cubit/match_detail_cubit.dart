@@ -54,33 +54,17 @@ final class MatchDetailCubit extends Cubit<MatchDetailState> {
     }
   }
 
-  /// Pago confirmado real de cada participante que NO es el viewer. El
-  /// layout de cancha (`_CourtSection` en match_detail_screen.dart) asumía
-  /// "pagado" para cualquiera que no fuera el viewer sin consultar nada —
-  /// por eso se veía invertido según quién mirara la partida.
+  /// Pago confirmado real de cada participante distinto del viewer,
+  /// obtenido directamente del detalle de la partida sin consultar transacciones ajenas.
   Future<Map<String, bool>> _otherParticipantsConfirmedPayment(
     MatchDetailDto match,
     String viewerUserId,
   ) async {
     if (match.pricePerPlayerCents <= 0) return const {};
-    final others = match.participants.where((p) => p.userId != viewerUserId);
-    final entries = await Future.wait(
-      others.map((p) async {
-        try {
-          final txs = await _monetizationRepository.listUserTransactions(
-            userId: p.userId,
-            limit: 100,
-          );
-          final confirmed = txs.transactions.any(
-            (t) => t.matchId == _matchId && t.status == 'CONFIRMED',
-          );
-          return MapEntry(p.userId, confirmed);
-        } catch (_) {
-          return MapEntry(p.userId, false);
-        }
-      }),
-    );
-    return Map.fromEntries(entries);
+    return {
+      for (final p in match.participants)
+        if (p.userId != viewerUserId) p.userId: p.paymentConfirmed,
+    };
   }
 
   /// Cambio de ELO del viewer para este match (issue #129): el resultado se

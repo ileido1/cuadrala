@@ -80,6 +80,17 @@ export class UploadTransactionReceiptUseCase {
       throw new AppError('NO_AUTORIZADO', 'No tienes permisos para adjuntar comprobantes a esta transacción.', 403);
     }
 
+    if (this._receiptAccessRepository.getTransactionStatusSV !== undefined) {
+      const TX_STATUS = await this._receiptAccessRepository.getTransactionStatusSV(_input.transactionId);
+      if (TX_STATUS !== null && TX_STATUS !== 'PENDING') {
+        throw new AppError(
+          'TRANSACCION_NO_PENDIENTE',
+          'Solo se pueden adjuntar comprobantes a transacciones pendientes.',
+          409,
+        );
+      }
+    }
+
     const METHOD_TYPE = await this._receiptAccessRepository.getPlayerPaymentMethodTypeSV(
       _input.transactionId,
     );

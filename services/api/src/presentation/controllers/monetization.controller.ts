@@ -121,8 +121,13 @@ export async function patchConfirmTransactionManualCON(
 }
 
 export async function getMatchTransactionsSummaryCON(_req: Request, _res: Response): Promise<void> {
+  const ACTOR_USER_ID = _req.authUser?.id;
+  if (ACTOR_USER_ID === undefined) {
+    throw new AppError('NO_AUTORIZADO', 'Sesion no disponible.', 401);
+  }
+
   const PARAMS = MATCH_ID_PARAM_SCHEMA.parse(_req.params);
-  const RESULT = await GET_MATCH_TRANSACTIONS_SUMMARY_UC.executeSV(PARAMS.matchId);
+  const RESULT = await GET_MATCH_TRANSACTIONS_SUMMARY_UC.executeSV(PARAMS.matchId, ACTOR_USER_ID);
 
   _res.status(200).json({
     success: true,
@@ -148,7 +153,16 @@ export async function patchUserSubscriptionCON(_req: Request, _res: Response): P
 }
 
 export async function getUserTransactionsCON(_req: Request, _res: Response): Promise<void> {
+  const ACTOR_USER_ID = _req.authUser?.id;
+  if (ACTOR_USER_ID === undefined) {
+    throw new AppError('NO_AUTORIZADO', 'Sesion no disponible.', 401);
+  }
+
   const PARAMS = USER_ID_PARAM_SCHEMA.parse(_req.params);
+  if (ACTOR_USER_ID !== PARAMS.userId) {
+    throw new AppError('NO_AUTORIZADO', 'No tienes permisos para ver las transacciones de otro usuario.', 403);
+  }
+
   const QUERY = USER_TRANSACTIONS_QUERY_SCHEMA.parse(_req.query);
 
   const RESULT = await LIST_USER_TRANSACTIONS_UC.executeSV(PARAMS.userId, QUERY.limit);

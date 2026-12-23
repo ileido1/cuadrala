@@ -3,6 +3,7 @@ import type { PaymentMatchReadRepository } from '../../domain/ports/payment_matc
 import type { PaymentTransactionRepository } from '../../domain/ports/payment_transaction_repository.js';
 import { moneyAmountDtoFromMinorSV, type MoneyAmountDTO } from '../dto/money.dto.js';
 import { parseCurrencyCode } from '../../domain/money/currency_code.js';
+import type { AssertTournamentOrganizerAccessUseCase } from './assert_tournament_organizer_access.use_case.js';
 
 function majorUnitsToMinorSV(_value: number): bigint {
   return BigInt(Math.round(_value * 100));
@@ -12,9 +13,10 @@ export class GetMatchTransactionsSummaryUseCase {
   constructor(
     private readonly _matchReadRepository: PaymentMatchReadRepository,
     private readonly _transactionRepository: PaymentTransactionRepository,
+    private readonly _assertOrganizerAccess: AssertTournamentOrganizerAccessUseCase | null = null,
   ) {}
 
-  async executeSV(_matchId: string): Promise<{
+  async executeSV(_matchId: string, _actorUserId?: string): Promise<{
     matchId: string;
     transactionCount: number;
     totalAmountBase: string;
@@ -31,6 +33,31 @@ export class GetMatchTransactionsSummaryUseCase {
     const MATCH = await this._matchReadRepository.findByIdSV(_matchId);
     if (MATCH === null) {
       throw new AppError('PARTIDO_NO_ENCONTRADO', 'El partido indicado no existe.', 404);
+    }
+
+    // Verifica que el actor sea participante, organizador o staff de la sede.
+    if (_actorUserId !== undefined) {
+      const MATCH_ACCESS = await this._matchReadRepository.findWithParticipantsSV(_matchId);
+      if (MATCH_ACCESS === null) {
+        throw new AppError('PARTIDO_NO_ENCONTRADO', 'El partido indicado no existe.', 404);
+      }
+      const IS_PARTICIPANT = MATCH_ACCESS.participants.some((_p) => _p.userId === _actorUserId);
+      if (!IS_PARTICIPANT) {
+        if (this._assertOrganizerAccess !== null) {
+          await this._assertOrganizerAccess.executeSV({
+            actorUserId: _actorUserId,
+            organizerUserId: MATCH_ACCESS.organizerUserId,
+            venueId: MATCH_ACCESS.venueId,
+            forbiddenMessage: 'No tienes permisos para ver el resumen de pagos de este partido.',
+          });
+        } else if (MATCH_ACCESS.organizerUserId !== _actorUserId) {
+          throw new AppError(
+            'NO_AUTORIZADO',
+            'No tienes permisos para ver el resumen de pagos de este partido.',
+            403,
+          );
+        }
+      }
     }
 
     const PRICING = parseCurrencyCode(MATCH.pricingCurrency);

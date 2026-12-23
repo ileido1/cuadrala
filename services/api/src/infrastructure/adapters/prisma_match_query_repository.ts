@@ -168,6 +168,10 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
           },
           orderBy: [{ createdAt: 'asc' }],
         },
+        transactions: {
+          where: { status: 'CONFIRMED' },
+          select: { userId: true },
+        },
         resultDrafts: {
           orderBy: [{ version: 'desc' }],
           take: 1,
@@ -195,6 +199,8 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
       ROW.court?.venue?.addressCity ??
       undefined;
 
+    const CONFIRMED_PAYMENT_USER_IDS = new Set(ROW.transactions.map((_t) => _t.userId));
+
     return {
       ...BASE,
       organizerUserId: ROW.organizerUserId,
@@ -212,6 +218,7 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
         userId: _p.userId,
         displayName: _p.user?.name ?? null,
         joinedAt: _p.createdAt,
+        paymentConfirmed: _p.userId !== null && CONFIRMED_PAYMENT_USER_IDS.has(_p.userId),
       })),
       resultDraft:
         ROW.resultDrafts[0] !== undefined

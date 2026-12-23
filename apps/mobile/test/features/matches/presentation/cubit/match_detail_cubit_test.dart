@@ -261,30 +261,7 @@ void main() {
               MatchParticipantDto(
                 userId: 'user-2',
                 joinedAt: DateTime.utc(2026, 5, 5),
-              ),
-            ],
-          ),
-        );
-        when(
-          () => monetizationRepository.listUserTransactions(
-            userId: 'user-2',
-            limit: any(named: 'limit'),
-          ),
-        ).thenAnswer(
-          (_) async => UserTransactionsResult(
-            userId: 'user-2',
-            transactions: [
-              TransactionDto(
-                id: 'tx-2',
-                matchId: matchId,
-                userId: 'user-2',
-                amountBase: '10',
-                feeAmount: '1',
-                amountTotal: '11',
-                status: 'CONFIRMED',
-                paymentMethod: 'MANUAL',
-                confirmedAt: DateTime.utc(2026, 5, 6),
-                createdAt: DateTime.utc(2026, 5, 5),
+                paymentConfirmed: true,
               ),
             ],
           ),

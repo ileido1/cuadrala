@@ -43,6 +43,7 @@ MONETIZATION_ROUTER.post(
 );
 MONETIZATION_ROUTER.get(
   '/matches/:matchId/transactions/summary',
+  requireAuth,
   asyncHandler(getMatchTransactionsSummaryCON),
 );
 MONETIZATION_ROUTER.patch(
@@ -66,7 +67,11 @@ MONETIZATION_ROUTER.get(
   requireAuth,
   asyncHandler(getTransactionReceiptCON),
 );
-MONETIZATION_ROUTER.get('/users/:userId/transactions', asyncHandler(getUserTransactionsCON));
+MONETIZATION_ROUTER.get(
+  '/users/:userId/transactions',
+  requireAuth,
+  asyncHandler(getUserTransactionsCON),
+);
 //? Cambia el plan de CUALQUIER usuario por su id. No hay pantalla de
 //? autoservicio que lo llame, asi que queda como superficie de ops.
 MONETIZATION_ROUTER.patch(

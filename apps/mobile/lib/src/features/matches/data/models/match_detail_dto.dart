@@ -3,11 +3,13 @@ final class MatchParticipantDto {
     required this.userId,
     this.displayName,
     required this.joinedAt,
+    this.paymentConfirmed = false,
   });
 
   final String userId;
   final String? displayName;
   final DateTime joinedAt;
+  final bool paymentConfirmed;
 
   static MatchParticipantDto fromJson(Map<String, Object?> json) {
     final joinedAtRaw = json['joinedAt'] ?? json['createdAt'];
@@ -15,6 +17,7 @@ final class MatchParticipantDto {
       userId: json['userId'] as String,
       displayName: json['displayName'] as String?,
       joinedAt: DateTime.parse(joinedAtRaw as String),
+      paymentConfirmed: json['paymentConfirmed'] == true,
     );
   }
 }

@@ -68,6 +68,7 @@ export const CREATE_RESERVATION_OBLIGATION_UC = new CreateReservationObligationU
 export const GET_MATCH_TRANSACTIONS_SUMMARY_UC = new GetMatchTransactionsSummaryUseCase(
   MATCH_READ_REPOSITORY,
   PAYMENT_TX_REPOSITORY,
+  ASSERT_TOURNAMENT_ORGANIZER_ACCESS_UC,
 );
 
 export const GET_RESERVATION_PAYMENT_SUMMARY_UC = new GetReservationPaymentSummaryUseCase(

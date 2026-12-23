@@ -23,7 +23,6 @@ export class PrismaTransactionReceiptAccessRepository implements TransactionRece
           select: {
             organizerUserId: true,
             court: { select: { venueId: true } },
-            participants: { where: { userId: _userId }, select: { id: true } },
           },
         },
         reservation: {
@@ -50,8 +49,16 @@ export class PrismaTransactionReceiptAccessRepository implements TransactionRece
 
     if (ROW.userId === _userId) return true;
     if (ROW.match === null) return false;
-    if (ROW.match.organizerUserId === _userId) return true;
-    return ROW.match.participants.length > 0;
+    // Solo el dueño de la transacción, el organizador o staff de sede tienen acceso (no otros participantes).
+    return ROW.match.organizerUserId === _userId;
+  }
+
+  async getTransactionStatusSV(_transactionId: string): Promise<string | null> {
+    const ROW = await this._prisma.transaction.findUnique({
+      where: { id: _transactionId },
+      select: { status: true },
+    });
+    return ROW?.status ?? null;
   }
 
   async getPlayerPaymentMethodTypeSV(_transactionId: string): Promise<string | null> {

@@ -52,6 +52,8 @@ export type MatchParticipantDTO = {
   userId: string | null;
   displayName?: string | null;
   joinedAt: Date;
+  /** Indica si el participante tiene un pago confirmado en esta partida. */
+  paymentConfirmed?: boolean;
 };
 
 export type MatchDetailResultDraftDTO = {
