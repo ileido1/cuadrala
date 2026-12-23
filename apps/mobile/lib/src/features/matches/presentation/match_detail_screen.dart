@@ -1142,6 +1142,9 @@ final class _Footer extends StatelessWidget {
         );
 
       case _Phase.played:
+        final hasPendingDraft =
+            m.resultDraftStatus == 'DRAFT' && loaded.isParticipant;
+        final isRejectedDraft = m.resultDraftStatus == 'REJECTED';
         return Row(
           children: [
             _SquareButton(
@@ -1151,9 +1154,17 @@ final class _Footer extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _PrimaryCta(
-                icon: AppIcons.target,
-                label: 'Cargar resultado',
-                onPressed: () => context.push(Routes.matchResult(m.id)),
+                icon: hasPendingDraft ? AppIcons.checkCircle : AppIcons.target,
+                label: hasPendingDraft
+                    ? 'Confirmar resultado'
+                    : isRejectedDraft
+                    ? 'Reproponer resultado'
+                    : 'Cargar resultado',
+                onPressed: () => context.push(
+                  hasPendingDraft
+                      ? '/matches/${m.id}/confirm-result'
+                      : Routes.matchResult(m.id),
+                ),
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import '../../../../core/formatting/money_conversion.dart';
 import '../../../catalog/data/catalog_repository.dart';
 import '../../../catalog/data/models/category_dto.dart';
 import '../../../catalog/data/models/sport_dto.dart';
+import '../../../profile/data/profile_repository.dart';
 import '../../data/models/quick_match_search_dto.dart';
 import '../../data/quick_match_repository.dart';
 import 'quick_match_state.dart';
@@ -16,12 +17,15 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   QuickMatchCubit({
     required QuickMatchRepository repository,
     required CatalogRepository catalogRepository,
+    ProfileRepository? profileRepository,
   }) : _repository = repository,
        _catalogRepository = catalogRepository,
+       _profileRepository = profileRepository,
        super(const QuickMatchInitial());
 
   final QuickMatchRepository _repository;
   final CatalogRepository _catalogRepository;
+  final ProfileRepository? _profileRepository;
 
   Future<void> load() async {
     emit(const QuickMatchLoading());
@@ -119,7 +123,8 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   Future<void> continueSearching() async {
     final current = state;
     if (current is! QuickMatchActive) return;
-    final target = current.search.targetDate.toLocal();
+    // `targetDate` proviene de `@db.Date` en UTC puro; no aplicar `.toLocal()`.
+    final target = current.search.targetDate.toUtc();
     final today = DateTime.now();
     final date = DateTime(target.year, target.month, target.day);
     final todayDate = DateTime(today.year, today.month, today.day);
@@ -165,7 +170,8 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
     if (current is! QuickMatchActive) return;
     final nextZone = (current.search.zoneKm + 10).clamp(10, 100);
     if (nextZone == current.search.zoneKm) return;
-    final target = current.search.targetDate.toLocal();
+    // `targetDate` proviene de `@db.Date` en UTC puro; no aplicar `.toLocal()`.
+    final target = current.search.targetDate.toUtc();
     final today = DateTime.now();
     final targetDate = DateTime(target.year, target.month, target.day);
     final todayDate = DateTime(today.year, today.month, today.day);
@@ -189,6 +195,22 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   }
 
   Future<QuickMatchConfiguration?> defaultConfiguration() async {
+    final userCategoryIds = <String>{};
+    if (_profileRepository != null) {
+      try {
+        final me = await _profileRepository.getMe();
+        if (me.primaryRating != null) {
+          userCategoryIds.add(me.primaryRating!.categoryId);
+        }
+        final ratings = await _profileRepository.getUserRatings(userId: me.id);
+        for (final rating in ratings) {
+          userCategoryIds.add(rating.categoryId);
+        }
+      } catch (_) {
+        // Si falla la carga de perfil, se mantiene el orden del catálogo como respaldo.
+      }
+    }
+
     final sports = await _catalogRepository.listSports();
     final options = <QuickMatchSportOption>[];
     for (final sport in sports) {
@@ -196,8 +218,18 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
         sportId: sport.id,
       );
       if (categories.isNotEmpty) {
+        // Prioriza la categoría real del perfil del jugador para evitar 403 al confirmar OPEN_MATCH.
+        final matching = categories
+            .where((c) => userCategoryIds.contains(c.id))
+            .toList();
+        final ordered = matching.isNotEmpty
+            ? [
+                ...matching,
+                ...categories.where((c) => !userCategoryIds.contains(c.id)),
+              ]
+            : categories;
         options.add(
-          QuickMatchSportOption(sport: sport, categories: categories),
+          QuickMatchSportOption(sport: sport, categories: ordered),
         );
       }
     }

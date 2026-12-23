@@ -120,13 +120,25 @@ final class ResultEntryCubit extends Cubit<ResultEntryState> {
           .toList();
       final sideByUserId = Map<String, String>.from(state.sideByUserId);
 
-      await _matchesRepository.upsertResultDraft(
-        matchId: _matchId,
-        scores: scores,
-        teams: teams,
-        sets: sets,
-        sideByUserId: sideByUserId,
-      );
+      try {
+        await _matchesRepository.upsertResultDraft(
+          matchId: _matchId,
+          scores: scores,
+          teams: teams,
+          sets: sets,
+          sideByUserId: sideByUserId,
+        );
+      } on AppFailure catch (e) {
+        // Si el borrador previo fue rechazado, repropone en lugar de quedar bloqueado en 409.
+        if (e.code != 'BORRADOR_RECHAZADO') rethrow;
+        await _matchesRepository.reproposeResultDraft(
+          matchId: _matchId,
+          scores: scores,
+          teams: teams,
+          sets: sets,
+          sideByUserId: sideByUserId,
+        );
+      }
 
       emit(state.copyWith(submitting: false, submitted: true));
     } catch (e) {

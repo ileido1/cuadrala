@@ -168,6 +168,7 @@ Future<void> setupDependencies() async {
     () => QuickMatchCubit(
       repository: getIt<QuickMatchRepository>(),
       catalogRepository: getIt<CatalogRepository>(),
+      profileRepository: getIt<ProfileRepository>(),
     ),
   );
 

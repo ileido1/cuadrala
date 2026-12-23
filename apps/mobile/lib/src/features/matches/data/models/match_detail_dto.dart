@@ -14,7 +14,7 @@ final class MatchParticipantDto {
   static MatchParticipantDto fromJson(Map<String, Object?> json) {
     final joinedAtRaw = json['joinedAt'] ?? json['createdAt'];
     return MatchParticipantDto(
-      userId: json['userId'] as String,
+      userId: json['userId'] as String? ?? '',
       displayName: json['displayName'] as String?,
       joinedAt: DateTime.parse(joinedAtRaw as String),
       paymentConfirmed: json['paymentConfirmed'] == true,
@@ -49,6 +49,7 @@ final class MatchDetailDto {
     this.affectsElo = true,
     this.organizerUserId,
     this.blockEndsAt,
+    this.resultDraftStatus,
   });
 
   final String id;
@@ -81,6 +82,9 @@ final class MatchDetailDto {
   /// Fin del bloque de cancha según la API (la hora a la que la partida se
   /// cierra sola). Nulo sin hora o con APIs anteriores al campo.
   final DateTime? blockEndsAt;
+
+  /// Estado del último borrador de resultado (`DRAFT`, `REJECTED`, `FINALIZED`), si existe.
+  final String? resultDraftStatus;
 
   //? Las APIs viejas no mandan `organizerUserId`; ahí se mantiene la regla
   //? anterior (el primer participante es quien creó la partida).
@@ -140,6 +144,9 @@ final class MatchDetailDto {
       organizerUserId: json['organizerUserId'] as String?,
       blockEndsAt: json['blockEndsAt'] is String
           ? DateTime.parse(json['blockEndsAt'] as String)
+          : null,
+      resultDraftStatus: json['resultDraft'] is Map<String, Object?>
+          ? (json['resultDraft'] as Map<String, Object?>)['status'] as String?
           : null,
     );
   }

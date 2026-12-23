@@ -271,13 +271,16 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
   };
 
   void _showScheduleSheet(BuildContext context, QuickMatchSearchDto search) {
+    final cubit = context.read<QuickMatchCubit>();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
+      ),
     );
   }
 
@@ -1919,19 +1922,23 @@ final class _Searching extends StatelessWidget {
   }
 
   void _showScheduleSheet(BuildContext context) {
+    final cubit = context.read<QuickMatchCubit>();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
+      ),
     );
   }
 }
 
 String _searchSummary(QuickMatchSearchDto search) {
-  final date = search.targetDate.toLocal();
+  // `targetDate` proviene de `@db.Date` (UTC puro): se leen componentes UTC para no desplazar el día en UTC-4.
+  final date = search.targetDate.toUtc();
   final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final target = DateTime(date.year, date.month, date.day);
@@ -2146,14 +2153,21 @@ final class _NoMatchActions extends StatelessWidget {
             leading: const Icon(AppIcons.clock),
             title: const Text('Cambiar horario'),
             subtitle: const Text('Suma la tarde o prueba mañana'),
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              backgroundColor: Colors.transparent,
-              builder: (_) =>
-                  _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
-            ),
+            onTap: () {
+              final cubit = context.read<QuickMatchCubit>();
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) => BlocProvider.value(
+                  value: cubit,
+                  child: _QuickMatchSheetFrame(
+                    child: _ScheduleSheet(search: search),
+                  ),
+                ),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(AppIcons.pin),
@@ -2193,7 +2207,8 @@ final class _ScheduleSheetState extends State<_ScheduleSheet> {
   @override
   void initState() {
     super.initState();
-    final date = widget.search.targetDate.toLocal();
+    // `targetDate` es fecha calendario pura en UTC (`@db.Date`).
+    final date = widget.search.targetDate.toUtc();
     final now = clock.now();
     final target = DateTime(date.year, date.month, date.day);
     final today = DateTime(now.year, now.month, now.day);

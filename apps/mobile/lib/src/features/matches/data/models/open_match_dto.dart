@@ -9,8 +9,8 @@ final class ParticipantPreviewDto {
 
   static ParticipantPreviewDto fromJson(Map<String, Object?> json) {
     return ParticipantPreviewDto(
-      userId: json['userId'] as String,
-      displayName: json['displayName'] as String,
+      userId: json['userId'] as String? ?? '',
+      displayName: (json['displayName'] as String?)?.trim() ?? '',
     );
   }
 }
