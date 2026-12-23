@@ -37,7 +37,8 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
   void _submitSV(BuildContext context) {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
-    if (name.length < 2 || (email.isNotEmpty && !email.contains('@'))) return;
+    // El backend exige un correo valido para registrar y notificar al invitado.
+    if (name.length < 2 || email.isEmpty || !email.contains('@')) return;
 
     setState(() => _submitted = true);
     context.read<TournamentRegistrationsCubit>().inviteGuest(
@@ -45,7 +46,7 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
       phone: _phoneController.text.trim().isEmpty
           ? null
           : _phoneController.text.trim(),
-      email: email.isEmpty ? null : email,
+      email: email,
     );
   }
 
@@ -143,7 +144,7 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
                       key: const Key('tournament.inviteGuestSheet.email'),
                       controller: _emailController,
                       decoration: const InputDecoration(
-                        hintText: 'Email (opcional)',
+                        hintText: 'Email *',
                       ),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,

@@ -168,6 +168,18 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
           },
           orderBy: [{ createdAt: 'asc' }],
         },
+        resultDrafts: {
+          orderBy: [{ version: 'desc' }],
+          take: 1,
+          select: {
+            id: true,
+            version: true,
+            status: true,
+            payload: true,
+            proposedByUserId: true,
+            proposedByUser: { select: { name: true } },
+          },
+        },
       },
     });
 
@@ -201,6 +213,17 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
         displayName: _p.user?.name ?? null,
         joinedAt: _p.createdAt,
       })),
+      resultDraft:
+        ROW.resultDrafts[0] !== undefined
+          ? {
+              id: ROW.resultDrafts[0].id,
+              version: ROW.resultDrafts[0].version,
+              status: ROW.resultDrafts[0].status,
+              payload: ROW.resultDrafts[0].payload,
+              proposedByUserId: ROW.resultDrafts[0].proposedByUserId,
+              proposedByName: ROW.resultDrafts[0].proposedByUser?.name ?? null,
+            }
+          : null,
       createdAt: ROW.createdAt,
       updatedAt: ROW.updatedAt,
     };

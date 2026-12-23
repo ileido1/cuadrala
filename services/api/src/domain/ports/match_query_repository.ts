@@ -54,6 +54,15 @@ export type MatchParticipantDTO = {
   joinedAt: Date;
 };
 
+export type MatchDetailResultDraftDTO = {
+  id: string;
+  version: number;
+  status: 'DRAFT' | 'REJECTED' | 'FINALIZED';
+  payload: unknown;
+  proposedByUserId: string;
+  proposedByName: string | null;
+};
+
 export type MatchDetailDTO = MatchListItemDTO & {
   /** Quien creó la partida; los clientes no deben suponer que es el primer participante. */
   organizerUserId: string;
@@ -66,6 +75,8 @@ export type MatchDetailDTO = MatchListItemDTO & {
   locationLabel?: string | null | undefined;
   tournamentId: string | null;
   participants: MatchParticipantDTO[];
+  /** Último borrador de resultado del partido, si existe. */
+  resultDraft?: MatchDetailResultDraftDTO | null;
   createdAt: Date;
   updatedAt: Date;
 };

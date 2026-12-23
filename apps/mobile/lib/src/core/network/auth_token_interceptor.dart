@@ -110,8 +110,14 @@ final class AuthTokenInterceptor extends Interceptor {
         return handler.next(err);
       }
 
+      // Clona FormData antes de reintentar para evitar StateError por stream finalizado.
+      final retryData = requestOptions.data is FormData
+          ? (requestOptions.data as FormData).clone()
+          : requestOptions.data;
+
       final newRequest = await dio.fetch<dynamic>(
         requestOptions.copyWith(
+          data: retryData,
           headers: {
             ...requestOptions.headers,
             'authorization': 'Bearer $token',

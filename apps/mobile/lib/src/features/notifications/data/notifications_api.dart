@@ -1,3 +1,4 @@
+import '../../../core/failures/app_failure.dart';
 import '../../../core/network/api_client.dart';
 
 abstract interface class NotificationsApi {
@@ -56,7 +57,7 @@ final class DioNotificationsApi implements NotificationsApi {
 
   @override
   Future<Map<String, Object?>> listMySubscriptionsEnvelope() {
-    return _apiClient.getEnvelopeDataMap('/api/v1/users/me/notification-subscriptions');
+    return _getListEnvelope('/api/v1/users/me/notification-subscriptions');
   }
 
   @override
@@ -73,7 +74,23 @@ final class DioNotificationsApi implements NotificationsApi {
 
   @override
   Future<Map<String, Object?>> listMyDevicePushTokensEnvelope() {
-    return _apiClient.getEnvelopeDataMap('/api/v1/users/me/device-push-tokens');
+    return _getListEnvelope('/api/v1/users/me/device-push-tokens');
+  }
+
+  /// Normaliza respuestas cuya clave `data` es un arreglo directo o un mapa con `items`.
+  Future<Map<String, Object?>> _getListEnvelope(String path) async {
+    final json = await _apiClient.getJson(path);
+    final data = json['data'];
+    if (data is List) {
+      return {'items': data};
+    }
+    if (data is Map<String, Object?>) {
+      return data;
+    }
+    throw const AppFailure(
+      code: 'INVALID_RESPONSE',
+      message: 'Respuesta inválida del servidor.',
+    );
   }
 
   @override

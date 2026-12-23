@@ -138,7 +138,7 @@ class MatchesRepository {
         'sportId': sportId,
         'categoryId': categoryId,
         'type': ?type,
-        if (scheduledAt != null) 'scheduledAt': scheduledAt.toIso8601String(),
+        if (scheduledAt != null) 'scheduledAt': scheduledAt.toUtc().toIso8601String(),
         'courtId': ?courtId,
         'venueId': ?venueId,
         'tournamentId': ?tournamentId,
@@ -241,30 +241,131 @@ class MatchesRepository {
     }
   }
 
-  //? Obtener borrador de resultado pendiente (mock simple)
+  // Obtiene el borrador de resultado pendiente desde el detalle del partido.
   Future<Map<String, Object?>?> getMatchResultDraft(String matchId) async {
     try {
       final data = await _matchesApi.getMatchEnvelope(matchId: matchId);
-      final matchRaw = data['match'] ?? data['matchDetail'] ?? data['item'];
-      final match = matchRaw is Map<String, Object?> ? MatchDetailDto.fromJson(matchRaw) : null;
+      final rawCandidate = data['match'] ?? data['matchDetail'] ?? data['item'];
+      final matchRaw = rawCandidate is Map<String, Object?>
+          ? rawCandidate
+          : (data['id'] is String ? data : null);
+      if (matchRaw == null) return null;
 
-      //? Si el status es FINISHED pero no hay confirmación, hay un borrador pendiente
-      if (match?.status == 'FINISHED') {
-        return {
-          'id': '${matchId}_draft',
-          'matchId': matchId,
-          'proposedByUserId': 'unknown',
-          'proposedByName': 'Jugador desconocido',
-          'teamASetWins': 2,
-          'teamBSetWins': 1,
-          'teamAPoints': 21,
-          'teamBPoints': 19,
-        };
-      }
-      return null;
+      final draftRaw = matchRaw['resultDraft'];
+      if (draftRaw is! Map<String, Object?>) return null;
+      if (draftRaw['status'] != 'DRAFT') return null;
+
+      final draftId = draftRaw['id'];
+      final proposedByUserId = draftRaw['proposedByUserId'];
+      if (draftId is! String || proposedByUserId is! String) return null;
+
+      final payload = draftRaw['payload'];
+      final summary = _summarizeDraftPayload(
+        payload is Map<String, Object?> ? payload : const <String, Object?>{},
+      );
+
+      return {
+        'id': draftId,
+        'matchId': matchId,
+        'proposedByUserId': proposedByUserId,
+        'proposedByName': draftRaw['proposedByName'] as String?,
+        'teamASetWins': summary.teamASetWins,
+        'teamBSetWins': summary.teamBSetWins,
+        'teamAPoints': summary.teamAPoints,
+        'teamBPoints': summary.teamBPoints,
+      };
     } catch (_) {
       return null;
     }
+  }
+
+  /// Calcula sets ganados y puntos acumulados por equipo a partir del payload real del borrador.
+  ({int? teamASetWins, int? teamBSetWins, int? teamAPoints, int? teamBPoints})
+      _summarizeDraftPayload(Map<String, Object?> payload) {
+    final setsRaw = payload['sets'];
+    if (setsRaw is List && setsRaw.isNotEmpty) {
+      var teamASets = 0;
+      var teamBSets = 0;
+      var teamAPoints = 0;
+      var teamBPoints = 0;
+      var parsedAny = false;
+      for (final entry in setsRaw.whereType<Map<String, Object?>>()) {
+        final a = (entry['teamA'] as num?)?.toInt();
+        final b = (entry['teamB'] as num?)?.toInt();
+        if (a == null || b == null) continue;
+        parsedAny = true;
+        teamAPoints += a;
+        teamBPoints += b;
+        if (a > b) {
+          teamASets += 1;
+        } else if (b > a) {
+          teamBSets += 1;
+        }
+      }
+      if (parsedAny) {
+        return (
+          teamASetWins: teamASets,
+          teamBSetWins: teamBSets,
+          teamAPoints: teamAPoints,
+          teamBPoints: teamBPoints,
+        );
+      }
+    }
+
+    final scoresRaw = payload['scores'];
+    if (scoresRaw is List && scoresRaw.isNotEmpty) {
+      final scoreByUserId = <String, int>{};
+      final orderedScores = <int>[];
+      for (final entry in scoresRaw.whereType<Map<String, Object?>>()) {
+        final points = (entry['points'] as num?)?.toInt();
+        if (points == null) continue;
+        orderedScores.add(points);
+        final userId = entry['userId'];
+        if (userId is String) {
+          scoreByUserId[userId] = points;
+        }
+      }
+
+      final teamsRaw = payload['teams'];
+      if (teamsRaw is List) {
+        int? teamAPoints;
+        int? teamBPoints;
+        for (final team in teamsRaw.whereType<Map<String, Object?>>()) {
+          final label = team['label'];
+          final userIds = team['userIds'];
+          if (userIds is! List) continue;
+          final total = userIds
+              .whereType<String>()
+              .fold<int>(0, (sum, id) => sum + (scoreByUserId[id] ?? 0));
+          if (label == 'A') teamAPoints = total;
+          if (label == 'B') teamBPoints = total;
+        }
+        if (teamAPoints != null || teamBPoints != null) {
+          return (
+            teamASetWins: null,
+            teamBSetWins: null,
+            teamAPoints: teamAPoints,
+            teamBPoints: teamBPoints,
+          );
+        }
+      }
+
+      if (orderedScores.length >= 2) {
+        return (
+          teamASetWins: null,
+          teamBSetWins: null,
+          teamAPoints: orderedScores[0],
+          teamBPoints: orderedScores[1],
+        );
+      }
+    }
+
+    return (
+      teamASetWins: null,
+      teamBSetWins: null,
+      teamAPoints: null,
+      teamBPoints: null,
+    );
   }
 
   //? Confirmar resultado propuesto

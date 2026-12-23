@@ -50,7 +50,7 @@ final class DioTournamentInviteLinkApi implements TournamentInviteLinkApi {
     return _apiClient.postJson(
       '/api/v1/tournaments/$tournamentId/invite-links',
       body: {
-        'expiresAt': ?expiresAt?.toIso8601String(),
+        'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
         'maxUses': ?maxUses,
       },
     );

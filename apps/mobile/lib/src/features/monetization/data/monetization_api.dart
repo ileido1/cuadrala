@@ -82,10 +82,12 @@ final class DioMonetizationApi implements MonetizationApi {
     required String fileName,
   }) async {
     final safeName = fileName.trim().isEmpty ? 'receipt.jpg' : fileName.trim();
+    final contentType = _resolveReceiptMediaType(fileBytes, safeName);
     final formData = FormData.fromMap({
       'file': MultipartFile.fromBytes(
         fileBytes,
         filename: safeName,
+        contentType: contentType,
       ),
     });
 
@@ -93,6 +95,42 @@ final class DioMonetizationApi implements MonetizationApi {
       '/api/v1/transactions/$transactionId/receipt',
       formData: formData,
     );
+  }
+
+  /// Determina el MIME permitido por el backend (jpeg, png o webp) usando firma binaria y extensión.
+  static DioMediaType _resolveReceiptMediaType(
+    List<int> bytes,
+    String fileName,
+  ) {
+    if (bytes.length >= 4 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return DioMediaType('image', 'png');
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return DioMediaType('image', 'webp');
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return DioMediaType('image', 'jpeg');
+    }
+
+    final lower = fileName.toLowerCase();
+    if (lower.endsWith('.png')) return DioMediaType('image', 'png');
+    if (lower.endsWith('.webp')) return DioMediaType('image', 'webp');
+    return DioMediaType('image', 'jpeg');
   }
 
   @override

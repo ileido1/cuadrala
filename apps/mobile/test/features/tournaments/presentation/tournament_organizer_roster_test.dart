@@ -267,13 +267,17 @@ void main() {
     },
   );
 
-  testWidgets('Sin cuenta sheet allows an omitted email', (tester) async {
+  testWidgets('Sin cuenta sheet requires a valid email', (tester) async {
     final cubit = _Registrations();
     when(
       () => cubit.state,
     ).thenReturn(const TournamentRegistrationsLoaded(items: [], total: 0));
     when(
-      () => cubit.inviteGuest(name: 'Rafa Sosa', phone: null, email: null),
+      () => cubit.inviteGuest(
+        name: 'Rafa Sosa',
+        phone: null,
+        email: 'rafa@example.com',
+      ),
     ).thenAnswer((_) async {});
 
     await tester.pumpWidget(
@@ -298,14 +302,35 @@ void main() {
       'Rafa Sosa',
     );
     expect(find.text('Agregar sin cuenta'), findsOneWidget);
-    expect(find.text('Email (opcional)'), findsOneWidget);
+    expect(find.text('Email *'), findsOneWidget);
+    // Sin email no debe enviar la solicitud al backend.
+    await tester.tap(
+      find.byKey(const Key('tournament.inviteGuestSheet.submit')),
+    );
+    await tester.pump();
+    verifyNever(
+      () => cubit.inviteGuest(
+        name: any(named: 'name'),
+        phone: any(named: 'phone'),
+        email: any(named: 'email'),
+      ),
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('tournament.inviteGuestSheet.email')),
+      'rafa@example.com',
+    );
     await tester.tap(
       find.byKey(const Key('tournament.inviteGuestSheet.submit')),
     );
     await tester.pump();
 
     verify(
-      () => cubit.inviteGuest(name: 'Rafa Sosa', phone: null, email: null),
+      () => cubit.inviteGuest(
+        name: 'Rafa Sosa',
+        phone: null,
+        email: 'rafa@example.com',
+      ),
     ).called(1);
   });
 }

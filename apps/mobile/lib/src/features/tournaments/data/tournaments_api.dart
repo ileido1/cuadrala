@@ -263,10 +263,10 @@ final class DioTournamentsApi implements TournamentsApi {
     if (filters != null) {
       if (filters.venueId != null) params['venueId'] = filters.venueId!;
       if (filters.startsAtFrom != null) {
-        params['startsAtFrom'] = filters.startsAtFrom!.toIso8601String();
+        params['startsAtFrom'] = filters.startsAtFrom!.toUtc().toIso8601String();
       }
       if (filters.startsAtTo != null) {
-        params['startsAtTo'] = filters.startsAtTo!.toIso8601String();
+        params['startsAtTo'] = filters.startsAtTo!.toUtc().toIso8601String();
       }
       if (filters.status != null) params['status'] = filters.status!;
       if (filters.sportId != null) params['sportId'] = filters.sportId!;
