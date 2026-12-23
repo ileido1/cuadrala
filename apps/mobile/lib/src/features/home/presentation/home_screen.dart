@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -80,16 +81,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     levelCategory: loaded.levelCategory,
                     levelElo: loaded.levelElo,
                     onBellTap: () => context.go(Routes.avisos),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Actividad cerca de ti',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 27,
-                      letterSpacing: -0.5,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
                   ),
                   const SizedBox(height: 16),
                   const _QuickMatchHomeBanner(),
@@ -428,7 +419,10 @@ final class _HeroCard extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: FilledButton.icon(
-                  onPressed: onFind,
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    onFind();
+                  },
                   style: FilledButton.styleFrom(
                     elevation: 6,
                     shadowColor: scheme.primary.withValues(alpha: 0.4),
@@ -449,19 +443,27 @@ final class _HeroCard extends StatelessWidget {
                 readyCheck: readyCheck,
                 invitation: invitation,
                 lobbySize: lobbySize,
-                onTap: onFind,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  onFind();
+                },
               ),
             const SizedBox(height: 10),
+            // Acciones secundarias simétricas de una sola línea para evitar saltos.
             Row(
               children: [
                 Expanded(
                   child: SizedBox(
                     height: 44,
                     child: OutlinedButton.icon(
-                      onPressed: onCreate,
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        onCreate();
+                      },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: scheme.onSurface,
                         backgroundColor: scheme.surfaceContainerHighest,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         side: BorderSide(
                           color: scheme.outlineVariant,
                           width: 1.5,
@@ -473,9 +475,12 @@ final class _HeroCard extends StatelessWidget {
                       icon: const Icon(AppIcons.add, size: 17),
                       label: const Text(
                         'Crear partida',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
-                          fontSize: 14.5,
+                          fontSize: 14,
                         ),
                       ),
                     ),
@@ -485,19 +490,33 @@ final class _HeroCard extends StatelessWidget {
                 Expanded(
                   child: SizedBox(
                     height: 44,
-                    child: TextButton.icon(
-                      onPressed: onExplore,
-                      style: TextButton.styleFrom(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        onExplore();
+                      },
+                      style: OutlinedButton.styleFrom(
                         foregroundColor: scheme.primary,
-                        padding: EdgeInsets.zero,
+                        backgroundColor: scheme.surfaceContainerHighest,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        side: BorderSide(
+                          color: scheme.outlineVariant,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(AppIcons.arrowForward, size: 16),
                       label: const Text(
-                        'Explorar partidas',
+                        'Explorar',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
                         ),
                       ),
                     ),

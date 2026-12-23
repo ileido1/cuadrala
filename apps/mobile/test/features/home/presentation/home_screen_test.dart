@@ -376,29 +376,34 @@ void main() {
       );
       expect(find.text('Encontrar partida'), findsOneWidget);
       expect(find.text('Crear partida'), findsOneWidget);
-      expect(find.text('Explorar partidas'), findsWidgets);
+      expect(find.text('Explorar'), findsWidgets);
       expect(find.text('En vivo'), findsNothing);
+
+      final createText = tester.widget<Text>(find.text('Crear partida'));
+      expect(createText.maxLines, 1);
+      expect(createText.overflow, TextOverflow.ellipsis);
     });
   });
 
-  // ── 5b. Home section heading (issue #125) ─────────────────────────────────
+  // ── 5b. Home sin encabezado redundante (S1) ───────────────────────────────
   //
-  // The handoff renders "Actividad cerca de ti" as the screen's main heading
-  // right after the app header and before the matchmaking hero card. The
-  // real screen had no heading widget there at all.
-  group('Home section heading (#125)', () {
-    testWidgets('shows "Actividad cerca de ti" heading when HomeLoaded', (
-      tester,
-    ) async {
-      when(() => homeCubit.state).thenReturn(_loadedState());
+  // Se elimina el título "Actividad cerca de ti" sobre la tarjeta hero para
+  // que "Mis partidas" suba por encima del pliegue.
+  group('Home sin encabezado redundante (S1)', () {
+    testWidgets(
+      'should omit redundant "Actividad cerca de ti" heading when HomeLoaded',
+      (tester) async {
+        when(() => homeCubit.state).thenReturn(_loadedState());
 
-      await tester.pumpWidget(
-        _wrap(homeCubit: homeCubit, shellCubit: shellCubit),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(homeCubit: homeCubit, shellCubit: shellCubit),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Actividad cerca de ti'), findsOneWidget);
-    });
+        expect(find.text('Actividad cerca de ti'), findsNothing);
+        expect(find.text('Mis partidas'), findsOneWidget);
+      },
+    );
   });
 
   // ── 5c. Hero card icon tile (issue #127) ──────────────────────────────────

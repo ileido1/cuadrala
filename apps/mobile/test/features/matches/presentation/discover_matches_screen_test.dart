@@ -226,4 +226,59 @@ void main() {
       },
     );
   });
+
+  group('filtros colapsados (S2)', () {
+    setUp(() {
+      when(
+        () => exchangeRatesRepository.listByCountry(
+          countryCode: any(named: 'countryCode'),
+        ),
+      ).thenAnswer((_) async => const []);
+    });
+
+    testWidgets(
+      'should hide duplicate "Cualquier día" button and collapse secondary filters into a bottom sheet',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(_wrap(cubit));
+        await tester.pumpAndSettle();
+
+        // Solo el chip compacto dentro de DateStrip, sin botón duplicado debajo.
+        expect(find.text('Cualquier día'), findsOneWidget);
+        expect(find.text('Filtros'), findsOneWidget);
+        expect(find.text('Horario'), findsNothing);
+        expect(find.text('Nivel'), findsNothing);
+        expect(find.text('Género'), findsNothing);
+        expect(find.text('Solo con cupos'), findsNothing);
+
+        await tester.tap(find.text('Filtros'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Horario'), findsOneWidget);
+        expect(find.text('Nivel'), findsOneWidget);
+        expect(find.text('Género'), findsOneWidget);
+        expect(find.text('Solo con cupos'), findsOneWidget);
+
+        await tester.tap(find.text('Noche'));
+        await tester.pumpAndSettle();
+
+        // Cerrar el sheet y verificar contador y chip Limpiar.
+        await tester.tap(find.textContaining('Ver '));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Filtros (1)'), findsOneWidget);
+        expect(find.text('Limpiar'), findsOneWidget);
+
+        await tester.tap(find.text('Limpiar'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Filtros'), findsOneWidget);
+        expect(find.text('Limpiar'), findsNothing);
+      },
+    );
+  });
 }
