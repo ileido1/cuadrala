@@ -31,6 +31,15 @@ class _BracketScreenState extends State<BracketScreen> {
     );
   }
 
+  /// Reintenta cargar el cuadro del torneo tras un error recuperable.
+  void _retry() {
+    setState(() {
+      _bracketFuture = widget.tournamentsRepository.getBracket(
+        tournamentId: widget.tournamentId,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<BracketDto>(
@@ -93,6 +102,7 @@ class _BracketScreenState extends State<BracketScreen> {
               icon: AppIcons.warning,
               title: 'Error',
               subtitle: error.message,
+              onRetry: _retry,
             );
         }
       }
@@ -100,6 +110,7 @@ class _BracketScreenState extends State<BracketScreen> {
         icon: AppIcons.warning,
         title: 'No se pudo cargar el cuadro',
         subtitle: 'Revisá tu conexión e intentá de nuevo.',
+        onRetry: _retry,
       );
     }
 
@@ -455,11 +466,13 @@ class _EmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onRetry,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -493,6 +506,14 @@ class _EmptyState extends StatelessWidget {
               style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 16),
+              OutlinedButton(
+                key: const Key('bracket.retry'),
+                onPressed: onRetry,
+                child: const Text('Reintentar'),
+              ),
+            ],
           ],
         ),
       ),

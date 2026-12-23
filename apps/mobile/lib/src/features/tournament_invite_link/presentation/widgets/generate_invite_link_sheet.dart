@@ -93,7 +93,12 @@ final class GenerateInviteLinkSheet extends StatelessWidget {
                         key: const Key(
                           'tournament.generateInviteLinkSheet.done',
                         ),
-                        onPressed: () => Navigator.of(context).maybePop(),
+                        onPressed: () {
+                          context
+                              .read<TournamentInviteLinksCubit>()
+                              .clearLastGeneratedLink();
+                          Navigator.of(context).maybePop();
+                        },
                         child: const Text('Listo'),
                       ),
                     ],
@@ -192,6 +197,8 @@ final class _SheetHandle extends StatelessWidget {
 /// pattern as `showInviteGuestSheet`.
 Future<void> showGenerateInviteLinkSheet(BuildContext context) {
   final cubit = context.read<TournamentInviteLinksCubit>();
+  // Reinicia el estado de generación previo antes de abrir el sheet.
+  cubit.clearLastGeneratedLink();
   final scheme = Theme.of(context).colorScheme;
   return showModalBottomSheet<void>(
     context: context,
@@ -204,5 +211,5 @@ Future<void> showGenerateInviteLinkSheet(BuildContext context) {
       value: cubit,
       child: const GenerateInviteLinkSheet(),
     ),
-  );
+  ).whenComplete(cubit.clearLastGeneratedLink);
 }

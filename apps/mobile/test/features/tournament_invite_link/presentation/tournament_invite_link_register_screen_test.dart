@@ -242,4 +242,51 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('shows validation errors when guest submits invalid fields', (
+    tester,
+  ) async {
+    when(() => cubit.state).thenReturn(
+      TournamentInviteLinkRegisterPreviewLoaded(
+        preview: _preview(),
+        isAuthenticated: false,
+      ),
+    );
+
+    await tester.pumpWidget(_buildTestApp(cubit));
+    await tester.tap(
+      find.byKey(const Key('tournamentInviteLinkRegister.submit')),
+    );
+    await tester.pump();
+
+    expect(find.text('Ingresa al menos 2 caracteres.'), findsOneWidget);
+    expect(find.text('Ingresa un email válido.'), findsOneWidget);
+    verifyNever(
+      () => cubit.register(
+        name: any(named: 'name'),
+        phone: any(named: 'phone'),
+        email: any(named: 'email'),
+      ),
+    );
+  });
+
+  testWidgets('shows retry button when preview fails with GENERIC reason', (
+    tester,
+  ) async {
+    when(() => cubit.state).thenReturn(
+      const TournamentInviteLinkRegisterInvalid(
+        reason: 'GENERIC',
+        message: 'No se pudo cargar la invitación.',
+      ),
+    );
+    when(() => cubit.loadPreview()).thenAnswer((_) async {});
+
+    await tester.pumpWidget(_buildTestApp(cubit));
+    await tester.tap(
+      find.byKey(const Key('tournamentInviteLinkRegister.retry')),
+    );
+    await tester.pump();
+
+    verify(() => cubit.loadPreview()).called(1);
+  });
 }

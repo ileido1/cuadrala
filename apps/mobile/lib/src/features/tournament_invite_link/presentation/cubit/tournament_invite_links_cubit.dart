@@ -77,6 +77,21 @@ class TournamentInviteLinksCubit extends Cubit<TournamentInviteLinksState> {
     }
   }
 
+  /// Limpia el último link generado y su error para permitir crear un link nuevo al reabrir el sheet.
+  void clearLastGeneratedLink() {
+    final current = state;
+    if (current is! TournamentInviteLinksLoaded) return;
+    if (current.lastGeneratedLink == null && current.generateError == null) {
+      return;
+    }
+    emit(
+      current.copyWith(
+        clearLastGeneratedLink: true,
+        clearGenerateError: true,
+      ),
+    );
+  }
+
   /// Revokes a link (REQ-TIL-005) and refreshes the list on success.
   Future<void> revoke(String linkId) async {
     final current = state;

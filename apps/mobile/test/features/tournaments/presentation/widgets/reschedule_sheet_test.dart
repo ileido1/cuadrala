@@ -94,4 +94,52 @@ void main() {
     expect(submittedCourtId, 'court-2');
     expect(submittedAt, DateTime.utc(2026, 9, 17, 10, 30));
   });
+
+  testWidgets('shows error message when onSubmit fails', (tester) async {
+    await pumpSheet(
+      tester,
+      onSubmit: ({required courtId, required scheduledAt}) async {
+        throw Exception('boom');
+      },
+    );
+
+    await tester.tap(
+      find.byKey(const Key('tournament.rescheduleSheet.court.court-1')),
+    );
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('tournament.rescheduleSheet.time.09:00')),
+    );
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('tournament.rescheduleSheet.submit')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('tournament.rescheduleSheet.error')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows empty state message when no courts are available', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RescheduleSheet(
+            courts: const [],
+            days: days,
+            onSubmit: ({required courtId, required scheduledAt}) async {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const Key('tournament.rescheduleSheet.noCourts')),
+      findsOneWidget,
+    );
+  });
 }

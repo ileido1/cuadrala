@@ -24,6 +24,8 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  String? _nameError;
+  String? _emailError;
   bool _submitted = false;
 
   @override
@@ -37,10 +39,26 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
   void _submitSV(BuildContext context) {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
-    // El backend exige un correo valido para registrar y notificar al invitado.
-    if (name.length < 2 || email.isEmpty || !email.contains('@')) return;
+    // El backend exige nombre válido y correo electrónico para registrar y notificar al invitado.
+    final nameError = name.length < 2
+        ? 'Ingresa al menos 2 caracteres.'
+        : null;
+    final emailError = email.isEmpty || !email.contains('@')
+        ? 'Ingresa un email válido.'
+        : null;
+    if (nameError != null || emailError != null) {
+      setState(() {
+        _nameError = nameError;
+        _emailError = emailError;
+      });
+      return;
+    }
 
-    setState(() => _submitted = true);
+    setState(() {
+      _nameError = null;
+      _emailError = null;
+      _submitted = true;
+    });
     context.read<TournamentRegistrationsCubit>().inviteGuest(
       name: name,
       phone: _phoneController.text.trim().isEmpty
@@ -70,18 +88,20 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
           _submitted = false;
         }
       },
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          18,
-          20,
-          MediaQuery.of(context).viewInsets.bottom + 20,
-        ),
-        child:
-            BlocBuilder<
-              TournamentRegistrationsCubit,
-              TournamentRegistrationsState
-            >(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            18,
+            20,
+            MediaQuery.viewInsetsOf(context).bottom + 20,
+          ),
+          child:
+              BlocBuilder<
+                TournamentRegistrationsCubit,
+                TournamentRegistrationsState
+              >(
               builder: (context, state) {
                 final busy =
                     state is TournamentRegistrationsLoaded &&
@@ -124,8 +144,14 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
                     TextField(
                       key: const Key('tournament.inviteGuestSheet.name'),
                       controller: _nameController,
-                      decoration: const InputDecoration(
+                      onChanged: (_) {
+                        if (_nameError != null) {
+                          setState(() => _nameError = null);
+                        }
+                      },
+                      decoration: InputDecoration(
                         hintText: 'Nombre y apellido *',
+                        errorText: _nameError,
                       ),
                       textInputAction: TextInputAction.next,
                     ),
@@ -143,8 +169,14 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
                     TextField(
                       key: const Key('tournament.inviteGuestSheet.email'),
                       controller: _emailController,
-                      decoration: const InputDecoration(
+                      onChanged: (_) {
+                        if (_emailError != null) {
+                          setState(() => _emailError = null);
+                        }
+                      },
+                      decoration: InputDecoration(
                         hintText: 'Email *',
+                        errorText: _emailError,
                       ),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,
@@ -184,6 +216,7 @@ final class _InviteGuestSheetState extends State<InviteGuestSheet> {
                 );
               },
             ),
+        ),
       ),
     );
   }
@@ -257,8 +290,13 @@ final class _InvitePlayerSheetState extends State<InvitePlayerSheet> {
       },
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            18,
+            20,
+            MediaQuery.viewInsetsOf(context).bottom + 20,
+          ),
           child:
               BlocBuilder<
                 TournamentRegistrationsCubit,

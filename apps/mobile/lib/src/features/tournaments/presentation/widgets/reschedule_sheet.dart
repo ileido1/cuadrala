@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/failures/app_failure.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../shared/widgets/date_strip.dart';
 import '../../../../shared/widgets/selectable_chip.dart';
@@ -39,6 +40,7 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
   String? _courtId;
   TimeOfDay? _time;
   bool _submitting = false;
+  String? _error;
 
   Future<void> _submitSV() async {
     final courtId = _courtId;
@@ -55,6 +57,7 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
     );
     setState(() {
       _submitting = true;
+      _error = null;
     });
 
     try {
@@ -62,19 +65,26 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
       if (!mounted) return;
       final popped = await Navigator.of(context).maybePop();
       if (!popped && mounted) setState(() => _submitting = false);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _submitting = false);
+      final message = error is AppFailure && error.message.isNotEmpty
+          ? error.message
+          : 'No se pudo reprogramar el partido.';
+      setState(() {
+        _submitting = false;
+        _error = message;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final ready = _courtId != null && _time != null && !_submitting;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
         top: 18,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 30,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 30,
       ),
       child: Column(
         key: const Key('tournament.rescheduleSheet'),
@@ -91,19 +101,27 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: _Section(
               label: 'Cancha',
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final court in widget.courts)
-                    SelectableChip(
-                      key: Key('tournament.rescheduleSheet.court.${court.id}'),
-                      label: court.name,
-                      selected: _courtId == court.id,
-                      onTap: () => setState(() => _courtId = court.id),
+              child: widget.courts.isEmpty
+                  ? Text(
+                      'No hay canchas disponibles para reprogramar.',
+                      key: const Key('tournament.rescheduleSheet.noCourts'),
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    )
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final court in widget.courts)
+                          SelectableChip(
+                            key: Key(
+                              'tournament.rescheduleSheet.court.${court.id}',
+                            ),
+                            label: court.name,
+                            selected: _courtId == court.id,
+                            onTap: () => setState(() => _courtId = court.id),
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -128,6 +146,17 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
               ),
             ),
           ),
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                _error!,
+                key: const Key('tournament.rescheduleSheet.error'),
+                style: TextStyle(color: scheme.error),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

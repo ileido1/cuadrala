@@ -78,7 +78,7 @@ void main() {
     expect(find.textContaining('Juan Pérez'), findsOneWidget);
   });
 
-  testWidgets('revoke action calls cubit.revoke with the link id', (
+  testWidgets('revoke action asks for confirmation before calling cubit.revoke', (
     tester,
   ) async {
     when(
@@ -90,7 +90,18 @@ void main() {
     await tester.tap(
       find.byKey(const Key('tournamentInviteLinks.revoke.link-1')),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    verifyNever(() => cubit.revoke(any()));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Revocar'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     verify(() => cubit.revoke('link-1')).called(1);
   });

@@ -94,6 +94,8 @@ final class PayMethodScreen extends StatelessWidget {
             curr.navigationIntent != null,
         listener: (context, state) {
           final intent = state.navigationIntent!;
+          // Limpia la intención al consumirla para que volver atrás y tocar Continuar vuelva a navegar.
+          context.read<PayMethodCubit>().clearNavigationIntent();
           switch (intent.destination) {
             case PayMethodDestination.waiting:
               context.push(

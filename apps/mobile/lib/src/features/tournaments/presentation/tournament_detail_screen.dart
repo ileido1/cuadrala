@@ -288,15 +288,18 @@ final class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   )
                 : _tournamentLoadFailed
                 ? Scaffold(
-                    body: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Center(
-                        child: _ErrorBox(
-                          message: 'No se pudo cargar el torneo.',
-                          onRetry: () {
-                            setState(() => _loadingTournament = true);
-                            _fetchTournament();
-                          },
+                    appBar: AppBar(title: const Text('Torneo')),
+                    body: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Center(
+                          child: _ErrorBox(
+                            message: 'No se pudo cargar el torneo.',
+                            onRetry: () {
+                              setState(() => _loadingTournament = true);
+                              _fetchTournament();
+                            },
+                          ),
                         ),
                       ),
                     ),

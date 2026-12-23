@@ -48,6 +48,35 @@ final class TournamentInviteLinksScreen extends StatelessWidget {
 final class TournamentInviteLinksBody extends StatelessWidget {
   const TournamentInviteLinksBody({super.key});
 
+  Future<void> _confirmRevoke(
+    BuildContext context,
+    TournamentInviteLinkDto link,
+  ) async {
+    final cubit = context.read<TournamentInviteLinksCubit>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Revocar link de invitación'),
+        content: const Text(
+          '¿Seguro que quieres revocar este link? Ya no podrá usarse para nuevas inscripciones.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Revocar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await cubit.revoke(link.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,9 +122,7 @@ final class TournamentInviteLinksBody extends StatelessWidget {
                         _InviteLinkTile(
                           link: link,
                           busy: loaded.busyLinkId == link.id,
-                          onRevoke: () => context
-                              .read<TournamentInviteLinksCubit>()
-                              .revoke(link.id),
+                          onRevoke: () => _confirmRevoke(context, link),
                         ),
                     ],
                     if (revoked.isNotEmpty) ...[

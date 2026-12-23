@@ -296,4 +296,26 @@ void main() {
       expect(find.text('Transferencia bancaria'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'volver atrás desde subir comprobante permite volver a navegar al tocar Continuar',
+    (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ya pagué · Enviar comprobante'));
+      await tester.pumpAndSettle();
+      expect(find.text('upload-receipt route'), findsOneWidget);
+
+      // Simula volver atrás a PayMethodScreen y reintentar el mismo botón.
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Ya pagué · Enviar comprobante'), findsOneWidget);
+
+      await tester.tap(find.text('Ya pagué · Enviar comprobante'));
+      await tester.pumpAndSettle();
+      expect(find.text('upload-receipt route'), findsOneWidget);
+    },
+  );
 }

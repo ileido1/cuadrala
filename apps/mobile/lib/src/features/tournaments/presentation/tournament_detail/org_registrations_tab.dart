@@ -829,6 +829,35 @@ final class _OrganizerInvitationsSection extends StatelessWidget {
   final bool busy;
   final bool canCancel;
 
+  Future<void> _confirmCancelInvitation(
+    BuildContext context,
+    TournamentRegistrationsCubit cubit,
+    TournamentInvitationDto invitation,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancelar invitación'),
+        content: Text(
+          '¿Seguro que quieres cancelar la invitación enviada a ${invitation.invitedDisplayName}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cancelar invitación'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await cubit.cancelInvitation(invitation.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -873,8 +902,11 @@ final class _OrganizerInvitationsSection extends StatelessWidget {
                         busy: busy,
                         canCancel: canCancel,
                         showDivider: index < invitations.length - 1,
-                        onCancel: () =>
-                            cubit.cancelInvitation(invitations[index].id),
+                        onCancel: () => _confirmCancelInvitation(
+                          context,
+                          cubit,
+                          invitations[index],
+                        ),
                       ),
                   ],
                 ),

@@ -65,6 +65,8 @@ final class _TournamentInviteLinkRegisterBodyState
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  String? _nameError;
+  String? _emailError;
 
   @override
   void dispose() {
@@ -77,8 +79,24 @@ final class _TournamentInviteLinkRegisterBodyState
   void _submitGuestSV(BuildContext context) {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
-    if (name.length < 2 || !email.contains('@')) return;
+    final nameError = name.length < 2
+        ? 'Ingresa al menos 2 caracteres.'
+        : null;
+    final emailError = email.isEmpty || !email.contains('@')
+        ? 'Ingresa un email válido.'
+        : null;
+    if (nameError != null || emailError != null) {
+      setState(() {
+        _nameError = nameError;
+        _emailError = emailError;
+      });
+      return;
+    }
 
+    setState(() {
+      _nameError = null;
+      _emailError = null;
+    });
     context.read<TournamentInviteLinkRegisterCubit>().register(
       name: name,
       phone: _phoneController.text.trim().isEmpty
@@ -109,6 +127,11 @@ final class _TournamentInviteLinkRegisterBodyState
                   return _InvalidView(
                     reason: state.reason,
                     message: state.message,
+                    onRetry: state.reason == 'GENERIC'
+                        ? () => context
+                            .read<TournamentInviteLinkRegisterCubit>()
+                            .loadPreview()
+                        : null,
                   );
                 }
 
@@ -136,6 +159,14 @@ final class _TournamentInviteLinkRegisterBodyState
                   nameController: _nameController,
                   phoneController: _phoneController,
                   emailController: _emailController,
+                  nameError: _nameError,
+                  emailError: _emailError,
+                  onNameChanged: () {
+                    if (_nameError != null) setState(() => _nameError = null);
+                  },
+                  onEmailChanged: () {
+                    if (_emailError != null) setState(() => _emailError = null);
+                  },
                   onConfirmAuthenticated: () => context
                       .read<TournamentInviteLinkRegisterCubit>()
                       .register(),
@@ -151,10 +182,15 @@ final class _TournamentInviteLinkRegisterBodyState
 /// REQ-TIL-012's "mensaje específico según el motivo (expirado / revocado /
 /// agotado / torneo cerrado)" — never a generic error.
 final class _InvalidView extends StatelessWidget {
-  const _InvalidView({required this.reason, required this.message});
+  const _InvalidView({
+    required this.reason,
+    required this.message,
+    this.onRetry,
+  });
 
   final String reason;
   final String message;
+  final VoidCallback? onRetry;
 
   String _titleFor() {
     switch (reason) {
@@ -191,6 +227,14 @@ final class _InvalidView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
+            if (onRetry != null) ...[
+              const SizedBox(height: 16),
+              OutlinedButton(
+                key: const Key('tournamentInviteLinkRegister.retry'),
+                onPressed: onRetry,
+                child: const Text('Reintentar'),
+              ),
+            ],
           ],
         ),
       ),
@@ -236,6 +280,10 @@ final class _PreviewForm extends StatelessWidget {
     required this.nameController,
     required this.phoneController,
     required this.emailController,
+    required this.nameError,
+    required this.emailError,
+    required this.onNameChanged,
+    required this.onEmailChanged,
     required this.onConfirmAuthenticated,
     required this.onSubmitGuest,
   });
@@ -244,6 +292,10 @@ final class _PreviewForm extends StatelessWidget {
   final TextEditingController nameController;
   final TextEditingController phoneController;
   final TextEditingController emailController;
+  final String? nameError;
+  final String? emailError;
+  final VoidCallback onNameChanged;
+  final VoidCallback onEmailChanged;
   final VoidCallback onConfirmAuthenticated;
   final VoidCallback onSubmitGuest;
 
@@ -296,7 +348,11 @@ final class _PreviewForm extends StatelessWidget {
           TextField(
             key: const Key('tournamentInviteLinkRegister.name'),
             controller: nameController,
-            decoration: const InputDecoration(hintText: 'Nombre y apellido *'),
+            onChanged: (_) => onNameChanged(),
+            decoration: InputDecoration(
+              hintText: 'Nombre y apellido *',
+              errorText: nameError,
+            ),
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: 10),
@@ -313,7 +369,11 @@ final class _PreviewForm extends StatelessWidget {
           TextField(
             key: const Key('tournamentInviteLinkRegister.email'),
             controller: emailController,
-            decoration: const InputDecoration(hintText: 'Email *'),
+            onChanged: (_) => onEmailChanged(),
+            decoration: InputDecoration(
+              hintText: 'Email *',
+              errorText: emailError,
+            ),
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
           ),

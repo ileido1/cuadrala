@@ -378,7 +378,8 @@ final class PayMethodCubit extends Cubit<PayMethodState> {
       displayCurrencyHint: state.displayCurrencyHint,
       loading: state.loading,
       submitting: submitting,
-      submitErrorMessage: state.submitErrorMessage,
+      // Limpia el error previo al iniciar un nuevo intento para que un fallo repetido vuelva a disparar el SnackBar.
+      submitErrorMessage: submitting ? null : state.submitErrorMessage,
       transactionId: state.transactionId,
       selectedMethodId: state.selectedMethodId,
       methods: state.methods,
@@ -419,6 +420,34 @@ final class PayMethodCubit extends Cubit<PayMethodState> {
       settlementCurrency: state.settlementCurrency,
       navigationIntent: state.navigationIntent,
     );
+  }
+
+  /// Limpia la intención de navegación tras consumirla para permitir reintentos al volver atrás.
+  void clearNavigationIntent() {
+    if (state.navigationIntent == null) return;
+    emit(PayMethodState(
+      amountPerPlayerCents: state.amountPerPlayerCents,
+      pricingCurrencyHint: state.pricingCurrencyHint,
+      displayCurrencyHint: state.displayCurrencyHint,
+      loading: state.loading,
+      submitting: state.submitting,
+      error: state.error,
+      submitErrorMessage: state.submitErrorMessage,
+      transactionId: state.transactionId,
+      selectedMethodId: state.selectedMethodId,
+      methods: state.methods,
+      legacyPaymentInfo: state.legacyPaymentInfo,
+      resolvedPricingCurrency: state.resolvedPricingCurrency,
+      resolvedDisplayCurrency: state.resolvedDisplayCurrency,
+      matchScheduledAt: state.matchScheduledAt,
+      exchangeRates: state.exchangeRates,
+      fxMissingRate: state.fxMissingRate,
+      loadedTransaction: state.loadedTransaction,
+      settlementMinorCents: state.settlementMinorCents,
+      obligationCurrency: state.obligationCurrency,
+      settlementCurrency: state.settlementCurrency,
+      navigationIntent: null,
+    ));
   }
 
   PayMethodState _withNavigation(PayMethodNavigationIntent intent) {

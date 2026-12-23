@@ -26,6 +26,7 @@ final class _OrganizerPublishTab extends StatelessWidget {
             tournament: tournament!,
             tournamentId: tournamentId,
             tournamentsRepository: tournamentsRepository,
+            onTournamentUpdated: onTournamentUpdated,
           ),
           const SizedBox(height: 20),
         ],
@@ -168,11 +169,13 @@ final class _TournamentSettingsEntry extends StatelessWidget {
     required this.tournament,
     required this.tournamentId,
     required this.tournamentsRepository,
+    this.onTournamentUpdated,
   });
 
   final TournamentListItemDto tournament;
   final String tournamentId;
   final TournamentsRepository tournamentsRepository;
+  final VoidCallback? onTournamentUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -206,10 +209,10 @@ final class _TournamentSettingsEntry extends StatelessWidget {
         onTap: () => showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
-          builder: (_) => SafeArea(
+          builder: (sheetContext) => SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
+                bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -220,7 +223,10 @@ final class _TournamentSettingsEntry extends StatelessWidget {
                     status: tournament.status,
                     visibility: tournament.visibility,
                   ),
-                  child: _TournamentSettingsEditor(tournament: tournament),
+                  child: _TournamentSettingsEditor(
+                    tournament: tournament,
+                    onTournamentUpdated: onTournamentUpdated,
+                  ),
                 ),
               ),
             ),
@@ -232,8 +238,13 @@ final class _TournamentSettingsEntry extends StatelessWidget {
 }
 
 final class _TournamentSettingsEditor extends StatefulWidget {
-  const _TournamentSettingsEditor({required this.tournament});
+  const _TournamentSettingsEditor({
+    required this.tournament,
+    this.onTournamentUpdated,
+  });
+
   final TournamentListItemDto tournament;
+  final VoidCallback? onTournamentUpdated;
 
   @override
   State<_TournamentSettingsEditor> createState() =>
@@ -245,6 +256,9 @@ final class _TournamentSettingsEditorState
   late final TextEditingController _name;
   late final TextEditingController _price;
   late final TextEditingController _slots;
+  String? _nameError;
+  String? _priceError;
+  String? _slotsError;
   DateTime? _startsAt;
   DateTime? _endsAt;
   DateTime? _registrationClosesAt;
@@ -339,7 +353,13 @@ final class _TournamentSettingsEditorState
             TextField(
               controller: _name,
               enabled: !state.submitting,
-              decoration: const InputDecoration(labelText: 'Nombre'),
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Nombre',
+                errorText: _nameError,
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -349,7 +369,15 @@ final class _TournamentSettingsEditorState
                     controller: _price,
                     enabled: !state.submitting,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Precio'),
+                    onChanged: (_) {
+                      if (_priceError != null) {
+                        setState(() => _priceError = null);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      labelText: 'Precio',
+                      errorText: _priceError,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -358,7 +386,15 @@ final class _TournamentSettingsEditorState
                     controller: _slots,
                     enabled: !state.submitting,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Cupo máximo'),
+                    onChanged: (_) {
+                      if (_slotsError != null) {
+                        setState(() => _slotsError = null);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      labelText: 'Cupo máximo',
+                      errorText: _slotsError,
+                    ),
                   ),
                 ),
               ],
@@ -461,11 +497,50 @@ final class _TournamentSettingsEditorState
               child: FilledButton(
                 onPressed: state.submitting
                     ? null
-                    : () {
+                    : () async {
+                        final name = _name.text.trim();
+                        final priceText = _price.text.trim();
+                        final slotsText = _slots.text.trim();
+                        final parsedPrice = priceText.isEmpty
+                            ? null
+                            : double.tryParse(priceText.replaceAll(',', '.'));
+                        final parsedSlots = slotsText.isEmpty
+                            ? null
+                            : int.tryParse(slotsText);
+
+                        final nameError = name.isEmpty
+                            ? 'El nombre es obligatorio.'
+                            : null;
+                        final priceError = priceText.isNotEmpty &&
+                                (parsedPrice == null || parsedPrice < 0)
+                            ? 'Ingresa un precio válido.'
+                            : null;
+                        final slotsError = slotsText.isNotEmpty &&
+                                (parsedSlots == null || parsedSlots <= 0)
+                            ? 'Ingresa un cupo válido.'
+                            : null;
+
+                        if (nameError != null ||
+                            priceError != null ||
+                            slotsError != null) {
+                          setState(() {
+                            _nameError = nameError;
+                            _priceError = priceError;
+                            _slotsError = slotsError;
+                          });
+                          return;
+                        }
+
+                        setState(() {
+                          _nameError = null;
+                          _priceError = null;
+                          _slotsError = null;
+                        });
+
                         final settings = <String, Object?>{
-                          'name': _name.text.trim(),
-                          'inscriptionPrice': double.tryParse(_price.text),
-                          'maxSlots': int.tryParse(_slots.text),
+                          'name': name,
+                          'inscriptionPrice': parsedPrice,
+                          'maxSlots': parsedSlots,
                           'startsAt': _startsAt?.toUtc().toIso8601String(),
                           'endsAt': _endsAt?.toUtc().toIso8601String(),
                           'registrationClosesAt': _registrationClosesAt
@@ -473,9 +548,13 @@ final class _TournamentSettingsEditorState
                               .toIso8601String(),
                           'gender': _gender,
                         };
-                        context.read<TournamentPublishCubit>().updateSettings(
-                          settings,
-                        );
+                        final cubit = context.read<TournamentPublishCubit>();
+                        await cubit.updateSettings(settings);
+                        if (!context.mounted) return;
+                        if (cubit.state.error == null) {
+                          widget.onTournamentUpdated?.call();
+                          await Navigator.of(context).maybePop();
+                        }
                       },
                 child: state.submitting
                     ? const SizedBox(

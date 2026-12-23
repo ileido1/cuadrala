@@ -66,6 +66,34 @@ final class _TournamentFooter extends StatelessWidget {
 
   final TournamentListItemDto? tournament;
 
+  Future<void> _confirmWithdraw(
+    BuildContext context,
+    TournamentRegistrationsCubit cubit,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Darse de baja'),
+        content: const Text(
+          '¿Seguro que quieres darte de baja de este torneo?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await cubit.withdraw();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (tournament == null) return const SizedBox.shrink();
@@ -156,7 +184,9 @@ final class _TournamentFooter extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 OutlinedButton(
-                  onPressed: state.registering ? null : cubit.withdraw,
+                  onPressed: state.registering
+                      ? null
+                      : () => _confirmWithdraw(context, cubit),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 54),
                   ),
@@ -177,7 +207,9 @@ final class _TournamentFooter extends StatelessWidget {
               tournament!.status != 'COMPLETED') {
             footer.add(
               OutlinedButton(
-                onPressed: state.registering ? null : cubit.withdraw,
+                onPressed: state.registering
+                    ? null
+                    : () => _confirmWithdraw(context, cubit),
                 child: const Text('Darme de baja'),
               ),
             );

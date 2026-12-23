@@ -545,5 +545,36 @@ void main() {
         expect(find.text('Este torneo no arma cuadro'), findsNothing);
       },
     );
+
+    testWidgets('shows retry button on load failure and retries getBracket', (
+      tester,
+    ) async {
+      var calls = 0;
+      final repository = _TestTournamentsRepository(
+        bracketProvider: () async {
+          calls++;
+          if (calls == 1) {
+            throw Exception('network');
+          }
+          return BracketDto(
+            tournamentId: 't-1',
+            tournamentName: 'Recovered',
+            totalRounds: 1,
+            bracketSize: 2,
+            rounds: const [],
+          );
+        },
+      );
+
+      await tester.pumpWidget(buildTestWidget(repository));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('bracket.retry')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('bracket.retry')));
+      await tester.pumpAndSettle();
+
+      expect(calls, 2);
+      expect(find.text('Recovered · 2 jugadores'), findsOneWidget);
+    });
   });
 }
