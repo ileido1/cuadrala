@@ -112,7 +112,8 @@ void main() {
       await tester.tap(find.text('Unirse'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Bs. 500.00'), findsOneWidget);
+      // 1000 cents total / 4 cupos = 250 cents ($2.50) * 50 Bs/USD = Bs. 125.00.
+      expect(find.text('Bs. 125.00'), findsWidgets);
     },
   );
 

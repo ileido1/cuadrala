@@ -83,8 +83,16 @@ export class CreateMatchObligationUseCase {
     const RULE = VENUE_ID !== null
       ? await this._feeRuleRepository.findActiveForVenueAndScopeSV(VENUE_ID, 'MATCH')
       : await this._feeRuleRepository.findActiveForScopeSV('MATCH');
-    const AMOUNT_BASE = String(_input.amountBasePerPerson);
-    const AMOUNT_BASE_NUMBER = _input.amountBasePerPerson;
+
+    // En autoservicio, el servidor deriva el monto por jugador desde el precio oficial
+    // del partido para evitar manipulación de precios desde el cliente.
+    const MATCH_PRICE_CENTS = MATCH.pricePerPlayerCents ?? 0;
+    const MATCH_SLOTS = Math.max(1, MATCH.maxParticipants ?? 4);
+    const AMOUNT_BASE_NUMBER =
+      IS_SELF_SERVICE && MATCH_PRICE_CENTS > 0
+        ? Math.round(MATCH_PRICE_CENTS / MATCH_SLOTS) / 100
+        : _input.amountBasePerPerson;
+    const AMOUNT_BASE = String(AMOUNT_BASE_NUMBER);
     const CREATED: CreateObligationsResultDTO['created'] = [];
     const SKIPPED: CreateObligationsResultDTO['skipped'] = [];
 

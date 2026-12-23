@@ -75,6 +75,15 @@ export class PrismaMatchCrudRepository implements MatchCrudRepository {
     if (LINKS_RESERVATION) {
       const DURATION_MINUTES = _input.durationMinutes ?? 90;
       const PRICING_CURRENCY = await loadVenuePricingCurrencySV(PRISMA, _input.venueId!);
+      const COURT = await PRISMA.court.findUnique({
+        where: { id: _input.courtId! },
+        select: { pricePerHourCents: true },
+      });
+      // Si la cancha tiene tarifa configurada, el servidor fija el precio oficial del partido.
+      const RESOLVED_PRICE_CENTS =
+        COURT !== null && COURT.pricePerHourCents > 0
+          ? Math.round((COURT.pricePerHourCents * DURATION_MINUTES) / 60)
+          : (_input.pricePerPlayerCents ?? 0);
       const ROW = await PRISMA.$transaction(async (_tx) => {
         const MATCH = await _tx.match.create({
           data: {
@@ -86,7 +95,7 @@ export class PrismaMatchCrudRepository implements MatchCrudRepository {
             scheduledAt: _input.scheduledAt!,
             courtId: _input.courtId!,
             tournamentId: _input.tournamentId ?? null,
-            pricePerPlayerCents: _input.pricePerPlayerCents ?? 0,
+            pricePerPlayerCents: RESOLVED_PRICE_CENTS,
             maxParticipants: _input.maxParticipants,
             affectsElo: _input.affectsElo ?? true,
             ...(_input.gender !== undefined ? { gender: _input.gender } : {}),
@@ -113,7 +122,7 @@ export class PrismaMatchCrudRepository implements MatchCrudRepository {
             organizerUserId: _creatorUserId,
             createdByUserId: _creatorUserId,
             maxParticipants: _input.maxParticipants,
-            pricePerPlayerCents: _input.pricePerPlayerCents ?? 0,
+            pricePerPlayerCents: RESOLVED_PRICE_CENTS,
             notes: _input.notes ?? null,
             ...reservationMoneyCreateFieldsSV(PRICING_CURRENCY, null),
           },

@@ -433,6 +433,11 @@ final class _DiscoverMatchCard extends StatelessWidget {
         ? localCalendarDateIsoSV(scheduled)
         : localCalendarDateIsoSV(DateTime.now());
 
+    // `pricePerPlayerCents` almacena el costo total de la cancha en centavos; se divide entre cupos.
+    final perPlayerMinor = match.maxParticipants > 0
+        ? (match.pricePerPlayerCents / match.maxParticipants).round()
+        : match.pricePerPlayerCents;
+
     return MatchCard(
       dowLabel: scheduled == null ? '—' : shortDateLabel(scheduled),
       timeLabel: scheduled == null ? '—' : formatTimeHm(scheduled),
@@ -446,9 +451,9 @@ final class _DiscoverMatchCard extends StatelessWidget {
           .toList(),
       participantCount: match.participantCount,
       maxParticipants: match.maxParticipants,
-      primaryPriceLabel: formatMoneyLabel(match.pricePerPlayerCents, currency),
+      primaryPriceLabel: formatMoneyLabel(perPlayerMinor, currency),
       secondaryPriceLabel: secondaryBsLabelSV(
-        primaryMinor: match.pricePerPlayerCents,
+        primaryMinor: perPlayerMinor,
         primaryCurrency: currency,
         rates: exchangeRates,
         effectiveDateIso: dateIso,
@@ -682,11 +687,17 @@ class _JoinConfirmSheetState extends State<_JoinConfirmSheet> {
               DualPrice(
                 alignEnd: false,
                 primaryLabel: formatMoneyLabel(
-                  match.pricePerPlayerCents,
+                  match.maxParticipants > 0
+                      ? (match.pricePerPlayerCents / match.maxParticipants)
+                            .round()
+                      : match.pricePerPlayerCents,
                   currency,
                 ),
                 secondaryLabel: secondaryBsLabelSV(
-                  primaryMinor: match.pricePerPlayerCents,
+                  primaryMinor: match.maxParticipants > 0
+                      ? (match.pricePerPlayerCents / match.maxParticipants)
+                            .round()
+                      : match.pricePerPlayerCents,
                   primaryCurrency: currency,
                   rates: widget.exchangeRates,
                   effectiveDateIso: dateIso,
