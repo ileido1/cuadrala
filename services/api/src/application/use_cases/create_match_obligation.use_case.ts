@@ -110,21 +110,32 @@ export class CreateMatchObligationUseCase {
       const FEE = String(FEE_NUMBER);
       const TOTAL = String(AMOUNT_BASE_NUMBER + FEE_NUMBER);
 
-      const ROW = await this._transactionRepository.createSV({
-        matchId: _input.matchId,
-        userId: _userId,
-        amountBase: AMOUNT_BASE,
-        feeAmount: FEE,
-        amountTotal: TOTAL,
-      });
+      let row;
+      try {
+        row = await this._transactionRepository.createSV({
+          matchId: _input.matchId,
+          userId: _userId,
+          amountBase: AMOUNT_BASE,
+          feeAmount: FEE,
+          amountTotal: TOTAL,
+        });
+      } catch (_error) {
+        // Maneja carrera concurrente contra el índice único parcial (matchId, userId).
+        const CODE = (_error as { code?: unknown } | null)?.code;
+        if (CODE === 'P2002') {
+          SKIPPED.push({ userId: _userId, reason: 'ALREADY_HAS_ACTIVE_OBLIGATION' });
+          continue;
+        }
+        throw _error;
+      }
 
       CREATED.push({
-        id: ROW.id,
-        userId: ROW.userId,
-        amountBase: ROW.amountBase.toString(),
-        feeAmount: ROW.feeAmount.toString(),
-        amountTotal: ROW.amountTotal.toString(),
-        status: ROW.status,
+        id: row.id,
+        userId: row.userId,
+        amountBase: row.amountBase.toString(),
+        feeAmount: row.feeAmount.toString(),
+        amountTotal: row.amountTotal.toString(),
+        status: row.status,
       });
     }
 

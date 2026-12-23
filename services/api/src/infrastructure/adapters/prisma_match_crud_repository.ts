@@ -1,3 +1,4 @@
+import { AppError } from '../../domain/errors/app_error.js';
 import type {
   CreateMatchInputDTO,
   MatchCrudRepository,
@@ -81,57 +82,100 @@ export class PrismaMatchCrudRepository implements MatchCrudRepository {
       });
       // Si la cancha tiene tarifa configurada, el servidor fija el precio oficial del partido.
       const RESOLVED_PRICE_CENTS =
-        COURT !== null && COURT.pricePerHourCents > 0
+        COURT?.pricePerHourCents != null && COURT.pricePerHourCents > 0
           ? Math.round((COURT.pricePerHourCents * DURATION_MINUTES) / 60)
           : (_input.pricePerPlayerCents ?? 0);
-      const ROW = await PRISMA.$transaction(async (_tx) => {
-        const MATCH = await _tx.match.create({
-          data: {
-            sportId: _input.sportId,
-            categoryId: _input.categoryId,
-            organizerUserId: _creatorUserId,
-            type: _input.type,
-            status: 'SCHEDULED',
-            scheduledAt: _input.scheduledAt!,
-            courtId: _input.courtId!,
-            tournamentId: _input.tournamentId ?? null,
-            pricePerPlayerCents: RESOLVED_PRICE_CENTS,
-            maxParticipants: _input.maxParticipants,
-            affectsElo: _input.affectsElo ?? true,
-            ...(_input.gender !== undefined ? { gender: _input.gender } : {}),
-            participants: {
-              create: [{ userId: _creatorUserId }],
+      let row;
+      try {
+        row = await PRISMA.$transaction(async (_tx) => {
+          // Bloqueo transaccional por cancha para evitar reservas solapadas concurrentes.
+          await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`court:${_input.courtId!}`}))`;
+
+          const NEW_START = _input.scheduledAt!.getTime();
+          const NEW_END = NEW_START + DURATION_MINUTES * 60_000;
+          const WINDOW_START = new Date(NEW_START - 24 * 60 * 60_000);
+          const WINDOW_END = new Date(NEW_END);
+
+          const LIVE_RESERVATIONS = await _tx.reservation.findMany({
+            where: {
+              courtId: _input.courtId!,
+              status: { in: ['HELD', 'CONFIRMED'] },
+              scheduledAt: { gte: WINDOW_START, lt: WINDOW_END },
             },
-          },
-          select: MATCH_SELECT,
+            select: { scheduledAt: true, durationMinutes: true },
+          });
+
+          const HAS_OVERLAP = LIVE_RESERVATIONS.some((_r) => {
+            const EXISTING_START = _r.scheduledAt.getTime();
+            const EXISTING_END = EXISTING_START + _r.durationMinutes * 60_000;
+            return EXISTING_START < NEW_END && EXISTING_END > NEW_START;
+          });
+          if (HAS_OVERLAP) {
+            throw new AppError(
+              'CONFLICTO',
+              'Ya existe una reserva confirmada para ese horario en esta cancha.',
+              409,
+            );
+          }
+
+          const MATCH = await _tx.match.create({
+            data: {
+              sportId: _input.sportId,
+              categoryId: _input.categoryId,
+              organizerUserId: _creatorUserId,
+              type: _input.type,
+              status: 'SCHEDULED',
+              scheduledAt: _input.scheduledAt!,
+              courtId: _input.courtId!,
+              tournamentId: _input.tournamentId ?? null,
+              pricePerPlayerCents: RESOLVED_PRICE_CENTS,
+              maxParticipants: _input.maxParticipants,
+              affectsElo: _input.affectsElo ?? true,
+              ...(_input.gender !== undefined ? { gender: _input.gender } : {}),
+              participants: {
+                create: [{ userId: _creatorUserId }],
+              },
+            },
+            select: MATCH_SELECT,
+          });
+
+          await _tx.reservation.create({
+            data: {
+              venueId: _input.venueId!,
+              courtId: _input.courtId!,
+              sportId: _input.sportId,
+              categoryId: _input.categoryId,
+              type: 'MATCH',
+              scheduledAt: _input.scheduledAt!,
+              durationMinutes: DURATION_MINUTES,
+              status: 'CONFIRMED',
+              visibility: 'PUBLISHED',
+              matchStatus: 'SCHEDULED',
+              matchId: MATCH.id,
+              organizerUserId: _creatorUserId,
+              createdByUserId: _creatorUserId,
+              maxParticipants: _input.maxParticipants,
+              pricePerPlayerCents: RESOLVED_PRICE_CENTS,
+              notes: _input.notes ?? null,
+              ...reservationMoneyCreateFieldsSV(PRICING_CURRENCY, null),
+            },
+          });
+
+          return MATCH;
         });
+      } catch (_error) {
+        const CODE = (_error as { code?: unknown } | null)?.code;
+        if (CODE === 'P2002') {
+          throw new AppError(
+            'CONFLICTO',
+            'Ya existe una reserva confirmada para ese horario en esta cancha.',
+            409,
+          );
+        }
+        throw _error;
+      }
 
-        await _tx.reservation.create({
-          data: {
-            venueId: _input.venueId!,
-            courtId: _input.courtId!,
-            sportId: _input.sportId,
-            categoryId: _input.categoryId,
-            type: 'MATCH',
-            scheduledAt: _input.scheduledAt!,
-            durationMinutes: DURATION_MINUTES,
-            status: 'CONFIRMED',
-            visibility: 'PUBLISHED',
-            matchStatus: 'SCHEDULED',
-            matchId: MATCH.id,
-            organizerUserId: _creatorUserId,
-            createdByUserId: _creatorUserId,
-            maxParticipants: _input.maxParticipants,
-            pricePerPlayerCents: RESOLVED_PRICE_CENTS,
-            notes: _input.notes ?? null,
-            ...reservationMoneyCreateFieldsSV(PRICING_CURRENCY, null),
-          },
-        });
-
-        return MATCH;
-      });
-
-      return computeDetailDTOSV(ROW);
+      return computeDetailDTOSV(row);
     }
 
     const ROW = await PRISMA.match.create({
@@ -184,6 +228,18 @@ export class PrismaMatchCrudRepository implements MatchCrudRepository {
         await _tx.matchResultConfirmation.deleteMany({ where: { draftId: { in: DRAFT_IDS } } });
         await _tx.matchResultDraft.deleteMany({ where: { id: { in: DRAFT_IDS } } });
       }
+
+      // Libera la reserva de cancha vinculada para que el horario vuelva a estar disponible.
+      await _tx.reservation.updateMany({
+        where: {
+          matchId: _matchId,
+          status: { in: ['HELD', 'CONFIRMED'] },
+        },
+        data: {
+          status: 'CANCELLED',
+          matchStatus: 'CANCELLED',
+        },
+      });
 
       return _tx.match.update({
         where: { id: _matchId },
