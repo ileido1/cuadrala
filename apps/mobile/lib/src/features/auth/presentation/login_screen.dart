@@ -81,7 +81,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final env = getIt<AppEnv>();
     return ensureGoogleSignInInitialized(
       () => GoogleSignIn.instance.initialize(
-        clientId: env.googleWebClientId,
+        // En iOS `clientId` debe ser el OAuth Client ID de iOS (o GIDClientID en Info.plist), no el Web Client ID.
+        clientId: kIsWeb ? env.googleWebClientId : env.googleIosClientId,
         serverClientId: env.googleWebClientId,
       ),
     );

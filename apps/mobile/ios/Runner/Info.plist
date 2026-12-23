@@ -49,5 +49,9 @@
 		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Usamos tu ubicación para sugerirte clubes y partidas cercanas.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Necesitamos acceso a tu galería para adjuntar comprobantes de pago.</string>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 	</dict>
 </plist>

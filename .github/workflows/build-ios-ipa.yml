@@ -1,0 +1,68 @@
+# Compila un .ipa sin firmar para probar Cuádrala en iPhone (AltStore / Sideloadly).
+# Se ejecuta manualmente desde la pestaña Actions de GitHub en un runner macOS.
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'URL base de la API (dejar vacío para usar la configurada en el repo)'
+        required: false
+        default: ''
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias Flutter
+        run: flutter pub get
+
+      - name: Asegurar Podfile con iOS 15.0 e instalar pods
+        run: |
+          if [ ! -f ios/Podfile ]; then
+            flutter build ios --config-only --no-codesign
+          fi
+          sed -i '' "s/# *platform :ios, '.*'/platform :ios, '15.0'/" ios/Podfile || true
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/Podfile || true
+          cd ios && pod install --repo-update
+
+      - name: Compilar app iOS (sin firmar)
+        env:
+          INPUT_API_BASE_URL: ${{ github.event.inputs.api_base_url }}
+          DEFAULT_API_BASE_URL: ${{ vars.API_BASE_URL || 'https://cuadrala-api.onrender.com' }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN || 'https://433d0c6001593f52435df876d98ed5b0@o4512408230166528.ingest.us.sentry.io/4512408308023296' }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+        run: |
+          API_URL="${INPUT_API_BASE_URL:-$DEFAULT_API_BASE_URL}"
+          flutter build ios --release --no-codesign \
+            --dart-define=API_BASE_URL="$API_URL" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID"
+
+      - name: Empaquetar Cuadrala.ipa
+        run: |
+          rm -rf build/ipa_stage
+          mkdir -p build/ipa_stage/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa_stage/Payload/Runner.app
+          cd build/ipa_stage && zip -r ../Cuadrala.ipa Payload
+
+      - name: Subir artefacto Cuadrala.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuadrala-ios-unsigned-ipa
+          path: apps/mobile/build/Cuadrala.ipa
+          retention-days: 14

@@ -2,6 +2,7 @@ final class AppEnv {
   const AppEnv({
     required this.baseUrl,
     this.googleWebClientId,
+    this.googleIosClientId,
     this.firebaseWebApiKey,
     this.firebaseWebAppId,
     this.firebaseWebMessagingSenderId,
@@ -15,6 +16,9 @@ final class AppEnv {
 
   /// Web OAuth Client ID (serverClientId) para obtener `idToken` en Google Sign-In.
   final String? googleWebClientId;
+
+  /// iOS OAuth Client ID para Google Sign-In en dispositivos Apple.
+  final String? googleIosClientId;
   final String? firebaseWebApiKey;
   final String? firebaseWebAppId;
   final String? firebaseWebMessagingSenderId;
@@ -36,9 +40,14 @@ final class AppEnv {
       'GOOGLE_WEB_CLIENT_ID',
       defaultValue: '',
     );
+    const googleIosClientId = String.fromEnvironment(
+      'GOOGLE_IOS_CLIENT_ID',
+      defaultValue: '',
+    );
     return AppEnv(
       baseUrl: baseUrl.isEmpty ? 'http://localhost:4000' : baseUrl,
       googleWebClientId: _optional(googleWebClientId),
+      googleIosClientId: _optional(googleIosClientId),
       firebaseWebApiKey: _optional(
         const String.fromEnvironment('FIREBASE_WEB_API_KEY'),
       ),
