@@ -94,4 +94,30 @@ void main() {
       expect(find.textContaining('Sin horarios'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'should show a retry button on slot load error and re-trigger onSelectCourt',
+    (tester) async {
+      String? retriedCourtId;
+      await tester.pumpWidget(_wrap(CourtPicker(
+        courts: [_court()],
+        selectedCourtId: 'court-1',
+        selectedSlot: null,
+        slotsByCourtId: const {},
+        errorByCourtId: const {'court-1': 'No pudimos cargar los horarios.'},
+        loadingCourtId: null,
+        dateLabel: 'SÁB 1',
+        onSelectCourt: (id) => retriedCourtId = id,
+        onSelectSlot: (_) {},
+        onChangeDate: () {},
+      )));
+      await tester.pump();
+
+      expect(find.text('No pudimos cargar los horarios.'), findsOneWidget);
+      expect(find.text('Reintentar'), findsOneWidget);
+
+      await tester.tap(find.text('Reintentar'));
+      expect(retriedCourtId, 'court-1');
+    },
+  );
 }

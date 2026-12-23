@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -191,7 +192,13 @@ class _Content extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: OutlinedButton.icon(
                 onPressed: () {
-                  // TODO: launch phone dialer
+                  // Copia el teléfono al portapapeles y muestra confirmación al jugador.
+                  Clipboard.setData(ClipboardData(text: phone));
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      SnackBar(content: Text('Teléfono copiado: $phone')),
+                    );
                 },
                 icon: const Icon(AppIcons.phone),
                 label: Text(phone),

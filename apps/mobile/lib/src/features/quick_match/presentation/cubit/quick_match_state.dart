@@ -21,12 +21,29 @@ final class QuickMatchIdle extends QuickMatchState {
 }
 
 final class QuickMatchActive extends QuickMatchState {
-  const QuickMatchActive(this.search, {this.exchangeRates = const []});
+  const QuickMatchActive(
+    this.search, {
+    this.exchangeRates = const [],
+    this.actionBusy = false,
+  });
   final QuickMatchSearchDto search;
 
   /// Tasas del día para mostrar el precio dual (USD + Bs) en las propuestas
   /// — mismo patrón que `DiscoverMatchesLoaded.exchangeRates`.
   final List<ExchangeRateRow> exchangeRates;
+
+  /// Indica si hay una acción en curso (confirmar, descartar o salir de la cola).
+  final bool actionBusy;
+
+  QuickMatchActive copyWith({
+    QuickMatchSearchDto? search,
+    List<ExchangeRateRow>? exchangeRates,
+    bool? actionBusy,
+  }) => QuickMatchActive(
+    search ?? this.search,
+    exchangeRates: exchangeRates ?? this.exchangeRates,
+    actionBusy: actionBusy ?? this.actionBusy,
+  );
 
   @override
   //? Incluye el avance del ready check: sin `acceptedCount` ni el estado de
@@ -43,6 +60,7 @@ final class QuickMatchActive extends QuickMatchState {
     //? El lobby crece de a un jugador (S1): sin esto, el polling traía
     //? "3 de 4" y Equatable lo descartaba por igual al estado anterior.
     search.proposal?.playerIds.length,
+    actionBusy,
   ];
 }
 

@@ -375,6 +375,8 @@ void main() {
 
       await tester.tap(find.text('Salir de la cola'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Salir'));
+      await tester.pumpAndSettle();
 
       verify(() => repository.cancel()).called(1);
       // Bug reportado en vivo: cancelar SÍ llamaba al repo, pero la pantalla
@@ -397,9 +399,29 @@ void main() {
 
       await tester.tap(find.text('Salir de la cola'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Salir'));
+      await tester.pumpAndSettle();
 
       verify(() => repository.cancel()).called(1);
       expect(find.text('home.stub'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'should not cancel when dismissing the leave queue confirmation dialog',
+    (tester) async {
+      when(() => repository.current()).thenAnswer((_) async => _searching());
+
+      await tester.pumpWidget(_wrap(cubit));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Salir de la cola'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => repository.cancel());
+      expect(find.text('Buscando jugadores'), findsOneWidget);
     },
   );
 
@@ -711,6 +733,8 @@ void main() {
 
       await tester.tap(find.text('Salir de la cola'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Salir'));
+      await tester.pumpAndSettle();
 
       expect(find.text('home.stub'), findsOneWidget);
       expect(find.text('¿Cuándo quieres jugar?'), findsNothing);
@@ -812,6 +836,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rechazar'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí, rechazar'));
+    await tester.pumpAndSettle();
 
     verify(() => repository.dismissProposal()).called(1);
     expect(find.text('Rechazaste la partida'), findsOneWidget);
@@ -824,6 +850,23 @@ void main() {
     verifyNever(() => repository.cancel());
     expect(find.text('home.stub'), findsOneWidget);
   });
+
+  testWidgets(
+    'should not dismiss ready check when cancelling the confirmation dialog',
+    (tester) async {
+      when(() => repository.current()).thenAnswer((_) async => _readyCheck());
+
+      await tester.pumpWidget(_wrap(cubit));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rechazar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => repository.dismissProposal());
+      expect(find.text('¡Partida encontrada!'), findsOneWidget);
+    },
+  );
 
   //? L7: si alguien no acepta, el grupo no se disuelve: se busca un
   //? reemplazo y quien aceptó sigue esperando, con el conteo real.
@@ -1027,6 +1070,8 @@ void main() {
     await tester.pumpWidget(_wrap(cubit));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salir de la cola'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salir'));
     await tester.pumpAndSettle();
 
     verify(() => repository.cancel()).called(1);

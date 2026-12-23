@@ -31,10 +31,11 @@ import 'open_match_display.dart';
 
 // ─── Fases del detalle (handoff) ──────────────────────────────────────────────
 
-enum _Phase { browse, joined, pending, confirmed, inProgress, played }
+enum _Phase { browse, joined, pending, confirmed, inProgress, played, cancelled }
 
 _Phase _phaseFor(MatchDetailLoaded l) {
   final m = l.match;
+  if (m.status == 'CANCELLED') return _Phase.cancelled;
   if (m.status == 'FINISHED') return _Phase.played;
   if (m.status == 'IN_PROGRESS') return _Phase.inProgress;
   if (!l.isParticipant) return _Phase.browse;
@@ -345,6 +346,12 @@ final class _Banner extends StatelessWidget {
         eloChange == null
             ? 'Resultado y ELO actualizados'
             : _eloChangeLabel(eloChange!),
+      ),
+      _Phase.cancelled => (
+        AppIcons.closeCircle,
+        scheme.error,
+        'Partida cancelada',
+        'Esta partida fue cancelada y ya no admite acciones',
       ),
     };
     final neutral = phase == _Phase.browse;
@@ -1169,6 +1176,13 @@ final class _Footer extends StatelessWidget {
             ),
           ],
         );
+
+      case _Phase.cancelled:
+        // Partida cancelada: pie informativo sin acciones de unirse, pagar o salir.
+        return const _DisabledCta(
+          icon: AppIcons.closeCircle,
+          label: 'Partida cancelada',
+        );
     }
   }
 }
@@ -1449,7 +1463,10 @@ void _showActionsSheet(BuildContext context, MatchDetailLoaded loaded) {
                   context.push(Routes.matchResult(m.id));
                 },
               ),
-            if (!isOrganizer && loaded.isParticipant && !isFinished)
+            if (!isOrganizer &&
+                loaded.isParticipant &&
+                !isFinished &&
+                m.status != 'CANCELLED')
               _SheetAction(
                 icon: AppIcons.signOut,
                 label: 'Salir de la partida',

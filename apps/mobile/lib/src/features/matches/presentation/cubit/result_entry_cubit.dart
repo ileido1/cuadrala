@@ -22,6 +22,7 @@ final class ResultEntryCubit extends Cubit<ResultEntryState> {
   final String _matchId;
 
   Future<void> load() async {
+    emit(state.copyWith(loading: true, clearError: true));
     try {
       final match = await _matchesRepository.getMatchById(_matchId);
       final sports = await _catalogRepository.listSports();

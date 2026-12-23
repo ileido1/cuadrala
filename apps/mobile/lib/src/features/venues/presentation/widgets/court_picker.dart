@@ -162,6 +162,7 @@ class _CourtRow extends StatelessWidget {
               durationMinutes: court.durationMinutes,
               onSelectSlot: onSelectSlot,
               onChangeDate: onChangeDate,
+              onRetry: onTap,
             ),
           ],
         ],
@@ -180,6 +181,7 @@ class _Slots extends StatelessWidget {
     required this.durationMinutes,
     required this.onSelectSlot,
     required this.onChangeDate,
+    required this.onRetry,
   });
 
   final List<SlotInfo>? slots;
@@ -193,6 +195,7 @@ class _Slots extends StatelessWidget {
 
   final void Function(String iso) onSelectSlot;
   final VoidCallback onChangeDate;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +213,7 @@ class _Slots extends StatelessWidget {
     // El error tiene prioridad sobre el estado vacío.
     final errorMessage = error;
     if (errorMessage != null) {
-      return _ErrorSlots(message: errorMessage);
+      return _ErrorSlots(message: errorMessage, onRetry: onRetry);
     }
 
     final slotsList = slots ?? const <SlotInfo>[];
@@ -315,15 +318,16 @@ class _EmptySlots extends StatelessWidget {
 }
 
 class _ErrorSlots extends StatelessWidget {
-  const _ErrorSlots({required this.message});
+  const _ErrorSlots({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(10),
@@ -337,6 +341,15 @@ class _ErrorSlots extends StatelessWidget {
               message,
               style: TextStyle(fontSize: 13, color: scheme.onErrorContainer),
             ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: scheme.onErrorContainer,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Reintentar'),
           ),
         ],
       ),

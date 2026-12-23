@@ -449,9 +449,39 @@ class _ZonesBottomSheet extends StatelessWidget {
                   trailing: IconButton(
                     icon: const Icon(AppIcons.delete),
                     tooltip: 'Eliminar zona',
-                    onPressed: () {
-                      context.read<VenueMapCubit>().deleteZone(z.id);
-                      Navigator.pop(context);
+                    onPressed: () async {
+                      final cubit = context.read<VenueMapCubit>();
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogCtx) => AlertDialog(
+                          title: const Text('Eliminar zona'),
+                          content: Text(
+                            '¿Seguro que quieres eliminar "${z.name}"?',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogCtx).pop(false),
+                              child: const Text('Cancelar'),
+                            ),
+                            FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor:
+                                    Theme.of(dialogCtx).colorScheme.error,
+                                foregroundColor:
+                                    Theme.of(dialogCtx).colorScheme.onError,
+                              ),
+                              onPressed: () =>
+                                  Navigator.of(dialogCtx).pop(true),
+                              child: const Text('Eliminar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true && context.mounted) {
+                        cubit.deleteZone(z.id);
+                        Navigator.pop(context);
+                      }
                     },
                   ),
                   onTap: () {

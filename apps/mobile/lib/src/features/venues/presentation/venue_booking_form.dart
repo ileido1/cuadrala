@@ -8,6 +8,7 @@ import '../../../core/models/currency_code.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/date_strip.dart';
 import '../../../shared/widgets/dual_price.dart';
+import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/segmented_control.dart';
 import 'cubit/venue_booking_cubit.dart';
 import 'cubit/venue_booking_state.dart';
@@ -94,7 +95,12 @@ class _VenueBookingFormState extends State<VenueBookingForm> {
           return;
         }
         final error = state.error;
-        if (error != null && !state.loading && !state.submitting) {
+        final isInitialLoadError =
+            error != null && state.courts.isEmpty && state.sportId == null;
+        if (error != null &&
+            !state.loading &&
+            !state.submitting &&
+            !isInitialLoadError) {
           ScaffoldMessenger.of(context)
             ..clearSnackBars()
             ..showSnackBar(SnackBar(content: Text(error)));
@@ -105,6 +111,17 @@ class _VenueBookingFormState extends State<VenueBookingForm> {
 
         if (state.loading) {
           return const Center(child: CircularProgressIndicator());
+        }
+
+        // Si falló la carga inicial (sin canchas ni deporte), muestra estado de error con reintento.
+        if (state.error != null &&
+            state.courts.isEmpty &&
+            state.sportId == null) {
+          return ErrorState(
+            icon: AppIcons.warning,
+            message: state.error!,
+            onRetry: cubit.load,
+          );
         }
 
         final selectedDay = _dayFor(state.selectedDate);

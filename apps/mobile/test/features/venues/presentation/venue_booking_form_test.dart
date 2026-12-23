@@ -299,4 +299,31 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
     await controller.close();
   });
+
+  testWidgets(
+    'should render ErrorState with retry button when initial load fails',
+    (tester) async {
+      when(() => cubit.load()).thenAnswer((_) async {});
+      await pumpForm(
+        tester,
+        state: VenueBookingState(
+          venue: _venue,
+          selectedDate: _now,
+          loading: false,
+          courts: const [],
+          sportId: null,
+          error: 'No pudimos cargar la información de la sede.',
+        ),
+      );
+
+      expect(
+        find.text('No pudimos cargar la información de la sede.'),
+        findsOneWidget,
+      );
+      expect(find.text('Reintentar'), findsOneWidget);
+
+      await tester.tap(find.text('Reintentar'));
+      verify(() => cubit.load()).called(1);
+    },
+  );
 }

@@ -60,56 +60,65 @@ final class _VenueExplorerSheetState extends State<VenueExplorerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final height = math.min(MediaQuery.sizeOf(context).height * 0.82, 680.0);
-    return SizedBox(
-      height: height,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Dónde',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: 'Buscar club o dirección',
-                prefixIcon: Icon(AppIcons.search),
+    // Ajusta el alto y agrega margen inferior según el teclado virtual.
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final maxSheetHeight = math.min(screenHeight * 0.82, 680.0);
+    final height = bottomInset > 0
+        ? math.min(maxSheetHeight, math.max(240.0, screenHeight - bottomInset - 48))
+        : maxSheetHeight;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SizedBox(
+        height: height,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Dónde',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
               ),
-            ),
-            const SizedBox(height: 12),
-            SegmentedControl<_VenueExplorerView>(
-              value: _view,
-              onChanged: (value) => setState(() => _view = value),
-              options: const [
-                SegmentedOption(
-                  value: _VenueExplorerView.list,
-                  label: 'Lista',
-                  icon: AppIcons.list,
+              const SizedBox(height: 12),
+              TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: const InputDecoration(
+                  hintText: 'Buscar club o dirección',
+                  prefixIcon: Icon(AppIcons.search),
                 ),
-                SegmentedOption(
-                  value: _VenueExplorerView.map,
-                  label: 'Mapa',
-                  icon: AppIcons.map,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: _view == _VenueExplorerView.map
-                  ? _VenueMap(venues: _filteredVenues)
-                  : _VenueList(
-                      venues: _filteredVenues,
-                      selectedVenueId: widget.selectedVenueId,
-                    ),
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              SegmentedControl<_VenueExplorerView>(
+                value: _view,
+                onChanged: (value) => setState(() => _view = value),
+                options: const [
+                  SegmentedOption(
+                    value: _VenueExplorerView.list,
+                    label: 'Lista',
+                    icon: AppIcons.list,
+                  ),
+                  SegmentedOption(
+                    value: _VenueExplorerView.map,
+                    label: 'Mapa',
+                    icon: AppIcons.map,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: _view == _VenueExplorerView.map
+                    ? _VenueMap(venues: _filteredVenues)
+                    : _VenueList(
+                        venues: _filteredVenues,
+                        selectedVenueId: widget.selectedVenueId,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -54,12 +54,16 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   /// swallowed: the last known state stays on screen and the next poll
   /// tries again.
   Future<void> refreshSilently() async {
+    final current = state;
+    if (current is QuickMatchActive && current.actionBusy) return;
     try {
       final results = await Future.wait([
         _repository.current(),
         loadExchangeRatesSafelySV(),
       ]);
       if (isClosed) return;
+      final latest = state;
+      if (latest is QuickMatchActive && latest.actionBusy) return;
       final search = results[0] as QuickMatchSearchDto?;
       final rates = results[1] as List<ExchangeRateRow>;
       emit(
@@ -68,7 +72,7 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
             : QuickMatchActive(search, exchangeRates: rates),
       );
     } catch (_) {
-      // Keep showing the last known state.
+      // Mantiene el último estado conocido si falla el refresco silencioso.
     }
   }
 
@@ -90,32 +94,81 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   }
 
   Future<void> confirmProposal({QuickMatchVenueOptionDto? option}) async {
+    final current = state;
+    if (current is QuickMatchActive && current.actionBusy) return;
+    if (current is QuickMatchActive) {
+      emit(current.copyWith(actionBusy: true));
+    }
     try {
-      emit(QuickMatchActive(await _repository.confirmProposal(option: option)));
+      final rates = current is QuickMatchActive
+          ? current.exchangeRates
+          : const <ExchangeRateRow>[];
+      emit(
+        QuickMatchActive(
+          await _repository.confirmProposal(option: option),
+          exchangeRates: rates,
+        ),
+      );
     } on AppFailure catch (e) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(QuickMatchFailure(e.message));
     } catch (_) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(const QuickMatchFailure('La propuesta ya no está disponible.'));
     }
   }
 
   Future<void> dismissProposal() async {
+    final current = state;
+    if (current is QuickMatchActive && current.actionBusy) return;
+    if (current is QuickMatchActive) {
+      emit(current.copyWith(actionBusy: true));
+    }
     try {
-      emit(QuickMatchActive(await _repository.dismissProposal()));
+      final rates = current is QuickMatchActive
+          ? current.exchangeRates
+          : const <ExchangeRateRow>[];
+      emit(
+        QuickMatchActive(
+          await _repository.dismissProposal(),
+          exchangeRates: rates,
+        ),
+      );
     } on AppFailure catch (e) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(QuickMatchFailure(e.message));
     } catch (_) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(const QuickMatchFailure('No pudimos descartar la propuesta.'));
     }
   }
 
   Future<void> cancel() async {
+    final current = state;
+    if (current is QuickMatchActive && current.actionBusy) return;
+    if (current is QuickMatchActive) {
+      emit(current.copyWith(actionBusy: true));
+    }
     try {
       await _repository.cancel();
       emit(const QuickMatchIdle());
     } on AppFailure catch (e) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(QuickMatchFailure(e.message));
     } catch (_) {
+      if (current is QuickMatchActive) {
+        emit(current.copyWith(actionBusy: false));
+      }
       emit(const QuickMatchFailure('No pudimos salir de la cola.'));
     }
   }

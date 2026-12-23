@@ -219,6 +219,9 @@ void main() {
         act: (cubit) => cubit.load(),
         expect: () => [
           isA<ResultEntryState>()
+              .having((s) => s.loading, 'loading', isTrue)
+              .having((s) => s.error, 'error', isNull),
+          isA<ResultEntryState>()
               .having((s) => s.loading, 'loading', isFalse)
               .having((s) => s.match, 'match', isNotNull)
               .having(
@@ -237,6 +240,9 @@ void main() {
         build: buildCubit,
         act: (cubit) => cubit.load(),
         expect: () => [
+          isA<ResultEntryState>()
+              .having((s) => s.loading, 'loading', isTrue)
+              .having((s) => s.error, 'error', isNull),
           isA<ResultEntryState>()
               .having((s) => s.loading, 'loading', isFalse)
               .having((s) => s.error, 'error', isNotNull),
@@ -259,8 +265,36 @@ void main() {
         act: (cubit) => cubit.load(),
         expect: () => [
           isA<ResultEntryState>()
+              .having((s) => s.loading, 'loading', isTrue)
+              .having((s) => s.error, 'error', isNull),
+          isA<ResultEntryState>()
               .having((s) => s.loading, 'loading', isFalse)
               .having((s) => s.error, 'error', 'El servidor no responde.'),
+        ],
+      );
+
+      blocTest<ResultEntryCubit, ResultEntryState>(
+        'should emit loading true and clear error when retrying load after failure',
+        setUp: () {
+          when(() => matchesApi.getMatchEnvelope(matchId: matchId))
+              .thenAnswer((_) async => buildMatchJson(buildMatch()));
+          when(() => catalogApi.listSportsEnvelope())
+              .thenAnswer((_) async => padelSportsResponse);
+        },
+        build: buildCubit,
+        seed: () => const ResultEntryState(
+          loading: false,
+          error: 'Error previo',
+        ),
+        act: (cubit) => cubit.load(),
+        expect: () => [
+          isA<ResultEntryState>()
+              .having((s) => s.loading, 'loading', isTrue)
+              .having((s) => s.error, 'error', isNull),
+          isA<ResultEntryState>()
+              .having((s) => s.loading, 'loading', isFalse)
+              .having((s) => s.match, 'match', isNotNull)
+              .having((s) => s.error, 'error', isNull),
         ],
       );
     });

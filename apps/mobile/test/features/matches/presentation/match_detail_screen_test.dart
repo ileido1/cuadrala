@@ -381,4 +381,28 @@ void main() {
       },
     );
   });
+
+  group('cancelled match', () {
+    testWidgets(
+      'should show cancelled banner and informational footer without join/pay/leave CTAs',
+      (tester) async {
+        when(() => matchesRepository.getMatchById(_matchId)).thenAnswer(
+          (_) async => _buildMatch(
+            status: 'CANCELLED',
+            pricePerPlayerCents: 1000,
+            participantIds: const ['other-user'],
+          ),
+        );
+
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+
+        // Aparece tanto en el banner como en el pie informativo.
+        expect(find.text('Partida cancelada'), findsNWidgets(2));
+        expect(find.text('Unirme a la partida'), findsNothing);
+        expect(find.textContaining('Pagar ahora'), findsNothing);
+        expect(find.text('Salir de la partida'), findsNothing);
+      },
+    );
+  });
 }

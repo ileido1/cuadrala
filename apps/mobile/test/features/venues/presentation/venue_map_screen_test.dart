@@ -588,4 +588,36 @@ void main() {
     );
     expect(deleteButton.tooltip, 'Eliminar zona');
   });
+
+  testWidgets(
+    'should ask for confirmation before deleting a saved zone',
+    (tester) async {
+      when(() => cubit.state).thenReturn(
+        VenueMapState(status: VenueMapStatus.loaded, savedZones: [_zone()]),
+      );
+      whenListen(cubit, const Stream<VenueMapState>.empty());
+      when(() => cubit.deleteZone(any())).thenAnswer((_) async {});
+
+      await tester.pumpWidget(_buildTestApp(state: cubit.state, cubit: cubit));
+      await tester.pump();
+
+      await tester.tap(find.text('Zona'));
+      await tester.pumpAndSettle();
+
+      // Al cancelar el diálogo no se elimina la zona.
+      await tester.tap(find.byIcon(AppIcons.delete));
+      await tester.pumpAndSettle();
+      expect(find.text('Eliminar zona'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      verifyNever(() => cubit.deleteZone(any()));
+
+      // Al confirmar el diálogo sí se elimina la zona.
+      await tester.tap(find.byIcon(AppIcons.delete));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eliminar'));
+      await tester.pumpAndSettle();
+      verify(() => cubit.deleteZone('z1')).called(1);
+    },
+  );
 }

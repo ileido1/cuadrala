@@ -70,7 +70,37 @@ void main() {
       const AppFailure(code: 'NETWORK_TIMEOUT', message: 'timeout'),
     ),
     act: (cubit) => cubit.cancel(),
-    expect: () => [const QuickMatchFailure('timeout')],
+    expect: () => [
+      QuickMatchActive(_search, actionBusy: true),
+      QuickMatchActive(_search, actionBusy: false),
+      const QuickMatchFailure('timeout'),
+    ],
+  );
+
+  blocTest<QuickMatchCubit, QuickMatchState>(
+    'should ignore duplicate confirmProposal calls while actionBusy is true',
+    build: build,
+    seed: () => QuickMatchActive(_search, actionBusy: true),
+    act: (cubit) => cubit.confirmProposal(),
+    expect: () => <QuickMatchState>[],
+    verify: (_) {
+      verifyNever(() => repository.confirmProposal(option: any(named: 'option')));
+    },
+  );
+
+  blocTest<QuickMatchCubit, QuickMatchState>(
+    'should ignore duplicate dismissProposal and cancel calls while actionBusy is true',
+    build: build,
+    seed: () => QuickMatchActive(_search, actionBusy: true),
+    act: (cubit) async {
+      await cubit.dismissProposal();
+      await cubit.cancel();
+    },
+    expect: () => <QuickMatchState>[],
+    verify: (_) {
+      verifyNever(repository.dismissProposal);
+      verifyNever(repository.cancel);
+    },
   );
 
   blocTest<QuickMatchCubit, QuickMatchState>(

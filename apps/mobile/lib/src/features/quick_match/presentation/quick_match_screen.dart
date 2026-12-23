@@ -23,13 +23,37 @@ import '../../../shared/widgets/dual_price.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/segmented_control.dart';
 
-/// Cancela la búsqueda y vuelve al inicio. Antes "Salir de la cola" solo
-/// llamaba a `cancel()`: la búsqueda SÍ se cancelaba, pero la pantalla
-/// seguía mostrando este mismo flujo — que al quedar sin búsqueda activa
-/// cae en `QuickMatchIdle` y renderiza el formulario para crear una nueva
-/// cola. Al jugador le parecía que "salir" no hacía nada.
+/// Cancela la búsqueda previa confirmación y vuelve al inicio. Antes "Salir de
+/// la cola" solo llamaba a `cancel()`: la búsqueda SÍ se cancelaba, pero la
+/// pantalla seguía mostrando este mismo flujo — que al quedar sin búsqueda
+/// activa cae en `QuickMatchIdle` y renderiza el formulario para crear una
+/// nueva cola. Al jugador le parecía que "salir" no hacía nada.
 Future<void> _leaveQueue(BuildContext context) async {
   final cubit = context.read<QuickMatchCubit>();
+  final current = cubit.state;
+  if (current is QuickMatchActive && current.actionBusy) return;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogCtx) => AlertDialog(
+      title: const Text('Salir de la cola'),
+      content: const Text('¿Seguro que quieres salir de la cola de búsqueda?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogCtx).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(dialogCtx).colorScheme.error,
+            foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
+          ),
+          onPressed: () => Navigator.of(dialogCtx).pop(true),
+          child: const Text('Salir'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
   await cubit.cancel();
   //? Si falló, el cubit muestra el error en esta pantalla: no se navega.
   if (context.mounted && cubit.state is QuickMatchIdle) context.go(Routes.home);
@@ -54,14 +78,41 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
   /// Lo rechazado fue una invitación por disponibilidad, no un ready check.
   var _declinedInvitation = false;
 
-  /// Rechaza el ready check. Rechazar saca al jugador de la cola (S5): la
-  /// pantalla lo dice y ofrece volver a buscar o volver al inicio (L7).
+  /// Rechaza el ready check previa confirmación. Rechazar saca al jugador de la
+  /// cola (S5): la pantalla lo dice y ofrece volver a buscar o volver al inicio (L7).
   Future<void> _declineReadyCheck() async {
+    final cubit = context.read<QuickMatchCubit>();
+    final current = cubit.state;
+    if (current is QuickMatchActive && current.actionBusy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Rechazar partida'),
+        content: const Text(
+          'Si rechazas la propuesta, saldrás de la cola de búsqueda.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogCtx).colorScheme.error,
+              foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Sí, rechazar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     setState(() {
       _declined = true;
       _declinedInvitation = false;
     });
-    await context.read<QuickMatchCubit>().dismissProposal();
+    await cubit.dismissProposal();
   }
 
   /// Rechaza una invitación por disponibilidad (S12): la búsqueda queda
@@ -179,23 +230,29 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
               QuickMatchActive(:final search)
                   when search.status == 'CANCELLED' =>
                 _IdleQuickMatch(onStart: _showInitialConfiguration),
-              QuickMatchActive(:final search)
+              QuickMatchActive(:final search, :final actionBusy)
                   when search.status == 'PROPOSAL' && _isInvitation(search) =>
                 _Polling(
                   child: _Invitation(
                     proposal: search.proposal!,
+                    actionBusy: actionBusy,
                     onDecline: _declineInvitation,
                   ),
                 ),
-              QuickMatchActive(:final search, :final exchangeRates)
+              QuickMatchActive(
+                    :final search,
+                    :final exchangeRates,
+                    :final actionBusy,
+                  )
                   when search.status == 'PROPOSAL' &&
                       search.proposal?.status == 'PENDING' =>
                 _Proposal(
                   search: search,
                   exchangeRates: exchangeRates,
+                  actionBusy: actionBusy,
                   onDecline: _declineReadyCheck,
                 ),
-              QuickMatchActive(:final search)
+              QuickMatchActive(:final search, :final actionBusy)
                   when search.status == 'CONFIRMED' && !_hasMatch(search) =>
                 _Polling(
                   child: _Confirmed(
@@ -208,20 +265,23 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
                     hasOpenSlot:
                         (search.proposal?.playerIds.length ?? _groupSize) <
                         _groupSize,
+                    actionBusy: actionBusy,
                     onCancel: () => _leaveQueue(context),
                   ),
                 ),
-              QuickMatchActive(:final search)
+              QuickMatchActive(:final search, :final actionBusy)
                   when search.status == 'CONFIRMED' =>
                 _Confirmed(
                   isNewGroup: search.proposal?.type == 'NEW_GROUP',
                   matchId: search.proposal?.matchId,
                   acceptedCount: search.acceptedCount,
+                  actionBusy: actionBusy,
                   onCancel: () => _leaveQueue(context),
                 ),
-              QuickMatchActive(:final search) when search.status == 'EXPIRED' =>
+              QuickMatchActive(:final search, :final actionBusy)
+                  when search.status == 'EXPIRED' =>
                 search.proposal?.type == 'OPEN_MATCH'
-                    ? const _Expired()
+                    ? _Expired(actionBusy: actionBusy)
                     : _QueueEnded(
                         declined: false,
                         onSearchAgain: _showInitialConfiguration,
@@ -230,8 +290,8 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
               //? (antes eran tres: "Buscando", "Seguimos buscando" y "Grupo
               //? armándose"). Refresca cada pocos segundos para mostrar quién
               //? se suma sin depender del push.
-              QuickMatchActive(:final search) => _Polling(
-                child: _Searching(search: search),
+              QuickMatchActive(:final search, :final actionBusy) => _Polling(
+                child: _Searching(search: search, actionBusy: actionBusy),
               ),
             },
           ),
@@ -1026,11 +1086,13 @@ final class _Proposal extends StatelessWidget {
   const _Proposal({
     required this.search,
     required this.exchangeRates,
+    required this.actionBusy,
     required this.onDecline,
   });
 
   final QuickMatchSearchDto search;
   final List<ExchangeRateRow> exchangeRates;
+  final bool actionBusy;
   final Future<void> Function() onDecline;
 
   @override
@@ -1041,12 +1103,14 @@ final class _Proposal extends StatelessWidget {
         search: search,
         proposal: proposal,
         exchangeRates: exchangeRates,
+        actionBusy: actionBusy,
       );
     }
     return _Polling(
       child: _ReadyCheck(
         proposal: proposal,
         acceptedCount: search.acceptedCount,
+        actionBusy: actionBusy,
         onDecline: onDecline,
       ),
     );
@@ -1058,11 +1122,13 @@ final class _OpenMatchProposal extends StatelessWidget {
     required this.search,
     required this.proposal,
     required this.exchangeRates,
+    required this.actionBusy,
   });
 
   final QuickMatchSearchDto search;
   final QuickMatchProposalDto proposal;
   final List<ExchangeRateRow> exchangeRates;
+  final bool actionBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -1078,6 +1144,7 @@ final class _OpenMatchProposal extends StatelessWidget {
         proposal: proposal,
         match: snapshot.data,
         exchangeRates: exchangeRates,
+        actionBusy: actionBusy,
       ),
     );
   }
@@ -1089,12 +1156,14 @@ final class _OpenMatchProposalLayout extends StatelessWidget {
     required this.proposal,
     required this.match,
     required this.exchangeRates,
+    required this.actionBusy,
   });
 
   final QuickMatchSearchDto search;
   final QuickMatchProposalDto proposal;
   final MatchDetailDto? match;
   final List<ExchangeRateRow> exchangeRates;
+  final bool actionBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -1157,6 +1226,7 @@ final class _OpenMatchProposalLayout extends StatelessWidget {
           ),
         ),
         _ProposalFooter(
+          busy: actionBusy,
           onConfirm: () => context.read<QuickMatchCubit>().confirmProposal(),
           onContinue: () => context.read<QuickMatchCubit>().dismissProposal(),
         ),
@@ -1548,8 +1618,13 @@ final class _ProposalHold extends StatelessWidget {
 }
 
 final class _ProposalFooter extends StatelessWidget {
-  const _ProposalFooter({required this.onConfirm, required this.onContinue});
+  const _ProposalFooter({
+    required this.busy,
+    required this.onConfirm,
+    required this.onContinue,
+  });
 
+  final bool busy;
   final VoidCallback onConfirm;
   final VoidCallback onContinue;
 
@@ -1570,13 +1645,19 @@ final class _ProposalFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: onConfirm,
-                icon: const Icon(AppIcons.check),
+                onPressed: busy ? null : onConfirm,
+                icon: busy
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(AppIcons.check),
                 label: const Text('Confirmar cupo'),
               ),
             ),
             TextButton(
-              onPressed: onContinue,
+              onPressed: busy ? null : onContinue,
               child: const Text('Seguir buscando'),
             ),
           ],
@@ -1595,11 +1676,13 @@ final class _ReadyCheck extends StatelessWidget {
   const _ReadyCheck({
     required this.proposal,
     required this.acceptedCount,
+    required this.actionBusy,
     required this.onDecline,
   });
 
   final QuickMatchProposalDto proposal;
   final int acceptedCount;
+  final bool actionBusy;
   final Future<void> Function() onDecline;
 
   @override
@@ -1652,6 +1735,7 @@ final class _ReadyCheck extends StatelessWidget {
           ),
         ),
         _ReadyCheckFooter(
+          busy: actionBusy,
           onAccept: () => context.read<QuickMatchCubit>().confirmProposal(),
           onDecline: onDecline,
         ),
@@ -1716,12 +1800,14 @@ final class _GroupProgress extends StatelessWidget {
 
 final class _ReadyCheckFooter extends StatelessWidget {
   const _ReadyCheckFooter({
+    required this.busy,
     required this.onAccept,
     required this.onDecline,
     this.acceptLabel = 'Aceptar',
     this.declineLabel = 'Rechazar',
   });
 
+  final bool busy;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
   final String acceptLabel;
@@ -1744,8 +1830,14 @@ final class _ReadyCheckFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: onAccept,
-                icon: const Icon(AppIcons.check),
+                onPressed: busy ? null : onAccept,
+                icon: busy
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(AppIcons.check),
                 label: Text(acceptLabel),
               ),
             ),
@@ -1753,7 +1845,7 @@ final class _ReadyCheckFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
-                onPressed: onDecline,
+                onPressed: busy ? null : onDecline,
                 child: Text(declineLabel),
               ),
             ),
@@ -1770,9 +1862,14 @@ final class _ReadyCheckFooter extends StatelessWidget {
 /// disponibilidad coincide con un lobby abierto. Se suma solo si acepta.
 /// No usa el texto del ready check: el grupo todavía no está completo.
 final class _Invitation extends StatelessWidget {
-  const _Invitation({required this.proposal, required this.onDecline});
+  const _Invitation({
+    required this.proposal,
+    required this.actionBusy,
+    required this.onDecline,
+  });
 
   final QuickMatchProposalDto proposal;
+  final bool actionBusy;
   final Future<void> Function() onDecline;
 
   @override
@@ -1810,6 +1907,7 @@ final class _Invitation extends StatelessWidget {
           ),
         ),
         _ReadyCheckFooter(
+          busy: actionBusy,
           acceptLabel: 'Sumarme',
           declineLabel: 'No, gracias',
           onAccept: () => context.read<QuickMatchCubit>().confirmProposal(),
@@ -1836,9 +1934,10 @@ String _formatProposalDate(DateTime value) {
 }
 
 final class _Searching extends StatelessWidget {
-  const _Searching({required this.search});
+  const _Searching({required this.search, required this.actionBusy});
 
   final QuickMatchSearchDto search;
+  final bool actionBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -1914,6 +2013,7 @@ final class _Searching extends StatelessWidget {
         //? En un grupo, editar preferencias reinicia la búsqueda y saca al
         //? jugador del grupo: solo queda "Salir de la cola".
         _QueueFooter(
+          busy: actionBusy,
           onEdit: inLobby ? null : () => _showScheduleSheet(context),
           onLeave: () => _leaveQueue(context),
         ),
@@ -2091,8 +2191,13 @@ final class _QueueProgressStep extends StatelessWidget {
 }
 
 final class _QueueFooter extends StatelessWidget {
-  const _QueueFooter({required this.onEdit, required this.onLeave});
+  const _QueueFooter({
+    required this.busy,
+    required this.onEdit,
+    required this.onLeave,
+  });
 
+  final bool busy;
   final VoidCallback? onEdit;
   final VoidCallback onLeave;
 
@@ -2114,14 +2219,20 @@ final class _QueueFooter extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: onEdit,
+                  onPressed: busy ? null : onEdit,
                   icon: const Icon(AppIcons.sliders),
                   label: const Text('Editar preferencias'),
                 ),
               ),
             TextButton(
-              onPressed: onLeave,
-              child: const Text('Salir de la cola'),
+              onPressed: busy ? null : onLeave,
+              child: busy
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Salir de la cola'),
             ),
           ],
         ),
@@ -2280,7 +2391,9 @@ final class _ScheduleSheetState extends State<_ScheduleSheet> {
 
 /// Expiración de una propuesta OPEN_MATCH: la búsqueda sigue activa (S8).
 final class _Expired extends StatelessWidget {
-  const _Expired();
+  const _Expired({this.actionBusy = false});
+
+  final bool actionBusy;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -2307,12 +2420,20 @@ final class _Expired extends StatelessWidget {
       ),
       const SizedBox(height: 24),
       FilledButton(
-        onPressed: () => context.read<QuickMatchCubit>().continueSearching(),
+        onPressed: actionBusy
+            ? null
+            : () => context.read<QuickMatchCubit>().continueSearching(),
         child: const Text('Seguir buscando'),
       ),
       OutlinedButton(
-        onPressed: () => _leaveQueue(context),
-        child: const Text('Salir de la cola'),
+        onPressed: actionBusy ? null : () => _leaveQueue(context),
+        child: actionBusy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Text('Salir de la cola'),
       ),
     ],
   );
@@ -2423,6 +2544,7 @@ final class _Confirmed extends StatelessWidget {
     required this.acceptedCount,
     this.expiresAt,
     this.hasOpenSlot = false,
+    this.actionBusy = false,
     required this.onCancel,
   });
   final bool isNewGroup;
@@ -2437,6 +2559,9 @@ final class _Confirmed extends StatelessWidget {
   /// El grupo tiene menos de 4 miembros: alguien no aceptó y la API busca
   /// un reemplazo. No hay a quién esperar, así que no se muestra el contador.
   final bool hasOpenSlot;
+
+  /// Deshabilita la salida mientras hay una petición en curso.
+  final bool actionBusy;
 
   /// Cancela la búsqueda mientras el grupo sigue formándose (issue #121).
   /// No se ofrece una vez que ya existe partido (`hasMatch`): a esa altura
@@ -2532,8 +2657,14 @@ final class _Confirmed extends StatelessWidget {
             ),
             if (!hasMatch)
               TextButton(
-                onPressed: onCancel,
-                child: const Text('Salir de la cola'),
+                onPressed: actionBusy ? null : onCancel,
+                child: actionBusy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Salir de la cola'),
               ),
           ],
         ),

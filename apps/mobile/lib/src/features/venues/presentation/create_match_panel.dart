@@ -209,74 +209,79 @@ class _CreateMatchPanelState extends State<CreateMatchPanel> {
       listener: (_, state) => _onVenueSelected(state.selectedVenue),
       child: SafeArea(
         top: false,
-        child: Column(
-          children: [
-            _PanelHeader(onClose: () => Navigator.of(context).pop()),
-            const Divider(height: 1),
-            Expanded(
-              child: _bookingCubit == null
-                  ? _UnifiedScroll(
-                      scrollController: _scrollController,
-                      days: _days,
-                      dateKey: _keyFor(_selectedDate),
-                      onDateChanged: _onDateChanged,
-                      view: _view,
-                      onChangeView: (v) => setState(() => _view = v),
-                      selectedVenue: null,
-                      bookingState: null,
-                      dateLabel: dateLabel,
-                      onScrollToTop: _scrollToTop,
-                      exchangeRates: _exchangeRates,
-                    )
-                  : BlocProvider.value(
-                      value: _bookingCubit!,
-                      child: BlocConsumer<VenueBookingCubit, VenueBookingState>(
-                        listener: (context, state) {
-                          final matchId = state.submittedMatchId;
-                          if (matchId != null) {
-                            widget.onMatchCreated(matchId);
-                            return;
-                          }
-                          final error = state.error;
-                          if (error != null &&
-                              !state.loading &&
-                              !state.submitting) {
-                            ScaffoldMessenger.of(context)
-                              ..clearSnackBars()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text(error),
-                                  action: state.conflictingMatchId != null
-                                      ? SnackBarAction(
-                                          label: 'Ver partido',
-                                          onPressed: () => context.push(
-                                            '/matches/${state.conflictingMatchId}',
-                                          ),
-                                        )
-                                      : null,
+        child: Padding(
+          // Evita que el teclado virtual cubra los campos de texto o el pie fijo.
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            children: [
+              _PanelHeader(onClose: () => Navigator.of(context).pop()),
+              const Divider(height: 1),
+              Expanded(
+                child: _bookingCubit == null
+                    ? _UnifiedScroll(
+                        scrollController: _scrollController,
+                        days: _days,
+                        dateKey: _keyFor(_selectedDate),
+                        onDateChanged: _onDateChanged,
+                        view: _view,
+                        onChangeView: (v) => setState(() => _view = v),
+                        selectedVenue: null,
+                        bookingState: null,
+                        dateLabel: dateLabel,
+                        onScrollToTop: _scrollToTop,
+                        exchangeRates: _exchangeRates,
+                      )
+                    : BlocProvider.value(
+                        value: _bookingCubit!,
+                        child: BlocConsumer<VenueBookingCubit, VenueBookingState>(
+                          listener: (context, state) {
+                            final matchId = state.submittedMatchId;
+                            if (matchId != null) {
+                              widget.onMatchCreated(matchId);
+                              return;
+                            }
+                            final error = state.error;
+                            if (error != null &&
+                                !state.loading &&
+                                !state.submitting) {
+                              ScaffoldMessenger.of(context)
+                                ..clearSnackBars()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(error),
+                                    action: state.conflictingMatchId != null
+                                        ? SnackBarAction(
+                                            label: 'Ver partido',
+                                            onPressed: () => context.push(
+                                              '/matches/${state.conflictingMatchId}',
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                );
+                            }
+                          },
+                          builder: (context, bookingState) {
+                            return Column(
+                              children: [
+                                Expanded(
+                                  child: _UnifiedScroll(
+                                    scrollController: _scrollController,
+                                    days: _days,
+                                    dateKey: _keyFor(_selectedDate),
+                                    onDateChanged: _onDateChanged,
+                                    view: _view,
+                                    onChangeView: (v) =>
+                                        setState(() => _view = v),
+                                    selectedVenue: _selectedVenue,
+                                    bookingState: bookingState,
+                                    dateLabel: dateLabel,
+                                    onScrollToTop: _scrollToTop,
+                                    exchangeRates: _exchangeRates,
+                                  ),
                                 ),
-                              );
-                          }
-                        },
-                        builder: (context, bookingState) {
-                          return Column(
-                            children: [
-                              Expanded(
-                                child: _UnifiedScroll(
-                                  scrollController: _scrollController,
-                                  days: _days,
-                                  dateKey: _keyFor(_selectedDate),
-                                  onDateChanged: _onDateChanged,
-                                  view: _view,
-                                  onChangeView: (v) =>
-                                      setState(() => _view = v),
-                                  selectedVenue: _selectedVenue,
-                                  bookingState: bookingState,
-                                  dateLabel: dateLabel,
-                                  onScrollToTop: _scrollToTop,
-                                  exchangeRates: _exchangeRates,
-                                ),
-                              ),
                                 if (!bookingState.loading)
                                   VenueBookingStickyFooter(
                                     state: bookingState,
@@ -285,13 +290,14 @@ class _CreateMatchPanelState extends State<CreateMatchPanel> {
                                     exchangeRates: _exchangeRates,
                                     selectedDate: _selectedDate,
                                   ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
