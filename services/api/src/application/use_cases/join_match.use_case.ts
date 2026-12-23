@@ -2,6 +2,7 @@ import { AppError } from '../../domain/errors/app_error.js';
 import type { MatchParticipationRepository } from '../../domain/ports/match_participation_repository.js';
 import type { MatchReadRepository } from '../../domain/ports/match_read_repository.js';
 import type { UserCategoryRepository } from '../../domain/ports/user_category_repository.js';
+import { venueWallClockNowSV } from '../../domain/services/venue/venue_opening_hours.service.js';
 import type { CreateMatchPlayerJoinedNotificationEventUseCase } from './create_match_player_joined_notification_event.use_case.js';
 
 export class JoinMatchUseCase {
@@ -20,6 +21,13 @@ export class JoinMatchUseCase {
 
     if (MATCH.status !== 'SCHEDULED') {
       throw new AppError('PARTIDO_NO_ABIERTO', 'El partido no está abierto para unirse.', 409);
+    }
+
+    if (
+      MATCH.scheduledAt != null &&
+      MATCH.scheduledAt.getTime() < venueWallClockNowSV(new Date(), 'America/Caracas').getTime()
+    ) {
+      throw new AppError('PARTIDO_EXPIRADO', 'El horario de este partido ya pasó.', 409);
     }
 
     const HAS_CATEGORY = MATCH.affectsElo

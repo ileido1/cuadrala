@@ -7,6 +7,8 @@ export type MatchSnapshotDTO = {
   affectsElo: boolean;
   /** Null en partidas regulares (abiertas / rápidas). */
   tournamentId: string | null;
+  organizerUserId?: string;
+  scheduledAt?: Date | null;
 };
 
 export interface MatchReadRepository {

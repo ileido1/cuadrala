@@ -297,22 +297,29 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
   }
 
   /** Sale de su grupo actual (lobby, invitación o ready check sin partido) como CANCELLED. */
-  private async leaveCurrentGroupSV(_tx: PrismaTransactionClientSV, _search: { id: string; invitedByAvailability: boolean; proposal: SearchRow['proposal'] }): Promise<void> {
+  private async leaveCurrentGroupSV(_tx: PrismaTransactionClientSV, _search: { id: string; invitedByAvailability: boolean; proposal: SearchRow['proposal'] }): Promise<boolean> {
     const PROPOSAL = _search.proposal;
-    if (PROPOSAL === null || PROPOSAL.groupKey === null || PROPOSAL.matchId !== null) return;
+    if (PROPOSAL === null || PROPOSAL.groupKey === null || PROPOSAL.matchId !== null) return false;
     if (PROPOSAL.status === 'LOBBY') {
       await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${PROPOSAL.groupKey}))`;
+      const FRESH = await _tx.quickMatchProposal.findUnique({ where: { id: PROPOSAL.id }, select: { matchId: true } });
+      if (FRESH?.matchId != null) return true;
       await this.leaveLobbySV(_tx, PROPOSAL.groupKey, { ...PROPOSAL, searchId: _search.id });
     } else if (PROPOSAL.status === 'PENDING' && _search.invitedByAvailability) {
       //? Invitación sin aceptar: no es miembro, solo se rechaza
       await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${PROPOSAL.groupKey}))`;
+      const FRESH = await _tx.quickMatchProposal.findUnique({ where: { id: PROPOSAL.id }, select: { matchId: true } });
+      if (FRESH?.matchId != null) return true;
       await _tx.quickMatchProposal.update({ where: { id: PROPOSAL.id }, data: { status: 'DISMISSED' } });
       await _tx.quickMatchSearch.update({ where: { id: _search.id }, data: { status: 'CANCELLED', noMatchYet: false } });
     } else if (ACTIVE_PROPOSAL_STATUSES.includes(PROPOSAL.status as 'PENDING')) {
-      //? Ready check: sale solo este jugador y su cupo se repone (S5)
+      //? Ready check: revalida bajo lock que no se haya creado el partido antes de sacar al jugador (S5)
       await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${PROPOSAL.groupKey}))`;
+      const FRESH = await _tx.quickMatchProposal.findUnique({ where: { id: PROPOSAL.id }, select: { matchId: true } });
+      if (FRESH?.matchId != null) return true;
       await this.removeMembersSV(_tx, PROPOSAL.groupKey, [{ ...PROPOSAL, searchId: _search.id }], 'CANCELLED');
     }
+    return false;
   }
 
   async startForUserSV(_userId: string, _input: StartQuickMatchInput): Promise<QuickMatchSearchDTO> {
@@ -320,8 +327,13 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       //? 1. Si estaba en un lobby, una invitación o un ready check sin partido,
       //? iniciar otra búsqueda equivale a salir de ese grupo (S5/S14)
       const CURRENT = await _tx.quickMatchSearch.findUnique({ where: { userId: _userId }, include: SEARCH_INCLUDE });
-      if (CURRENT !== null) await this.leaveCurrentGroupSV(_tx, CURRENT);
-      if (CURRENT !== null) await _tx.quickMatchProposal.deleteMany({ where: { searchId: CURRENT.id } });
+      if (CURRENT !== null) {
+        const MATCH_ALREADY_CREATED = await this.leaveCurrentGroupSV(_tx, CURRENT);
+        if (MATCH_ALREADY_CREATED) {
+          throw new AppError('PARTIDA_YA_CONFIRMADA', 'Tu partida ya fue confirmada con el grupo.', 409);
+        }
+        await _tx.quickMatchProposal.deleteMany({ where: { searchId: CURRENT.id } });
+      }
       //? 2. Entra a la cola: `queuedAt` marca su posición (S6)
       return _tx.quickMatchSearch.upsert({
         where: { userId: _userId }, include: SEARCH_INCLUDE,
@@ -340,8 +352,22 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
 
   async findOpenCandidateSV(_search: QuickMatchSearchDTO): Promise<QuickMatchOpenCandidateDTO | null> {
     const START = new Date(_search.targetDate); const END = new Date(START); END.setUTCDate(END.getUTCDate() + 1);
+    const NOW = new Date();
+    const EFFECTIVE_START = START > NOW ? START : NOW;
+    const OWNER = await PRISMA.quickMatchSearch.findUnique({
+      where: { id: _search.id },
+      select: { userId: true },
+    });
     const MATCHES = await PRISMA.match.findMany({
-      where: { sportId: _search.sportId, categoryId: _search.categoryId, status: 'SCHEDULED', scheduledAt: { gte: START, lt: END }, id: { notIn: _search.dismissedMatchIds } },
+      where: {
+        sportId: _search.sportId,
+        categoryId: _search.categoryId,
+        status: 'SCHEDULED',
+        scheduledAt: { gte: EFFECTIVE_START, lt: END },
+        id: { notIn: _search.dismissedMatchIds },
+        // Excluye partidas donde el jugador ya participa.
+        ...(OWNER !== null ? { participants: { none: { userId: OWNER.userId } } } : {}),
+      },
       orderBy: { scheduledAt: 'asc' }, take: 25,
       include: { participants: { select: { userId: true } } },
     });
@@ -689,7 +715,14 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
   async confirmProposalForUserSV(_userId: string, _venueSelection?: QuickMatchVenueSelectionDTO): Promise<QuickMatchSearchDTO> {
     const SEARCH = await PRISMA.$transaction(async (_tx) => {
       const CURRENT = await _tx.quickMatchSearch.findUnique({ where: { userId: _userId }, include: SEARCH_INCLUDE });
-      if (CURRENT?.proposal === null || CURRENT === null || CURRENT.proposal.status !== 'PENDING') throw new AppError('PROPUESTA_NO_DISPONIBLE', 'No hay una propuesta activa para confirmar.', 409);
+      if (
+        CURRENT?.proposal === null ||
+        CURRENT === null ||
+        CURRENT.proposal.status !== 'PENDING' ||
+        CURRENT.proposal.expiresAt <= new Date()
+      ) {
+        throw new AppError('PROPUESTA_NO_DISPONIBLE', 'No hay una propuesta activa para confirmar.', 409);
+      }
       const GROUP_KEY = CURRENT.proposal.groupKey;
       //? 0. Invitación por disponibilidad (S12)
       if (GROUP_KEY !== null && CURRENT.invitedByAvailability) {
@@ -724,7 +757,8 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       //? Salir de un lobby (S14), de una invitación (S12) o de un ready check (S5):
       //? sale solo este jugador y el grupo sigue con el resto.
       if (CURRENT.proposal !== null && CURRENT.proposal.groupKey !== null) {
-        await this.leaveCurrentGroupSV(_tx, CURRENT);
+        const MATCH_ALREADY_CREATED = await this.leaveCurrentGroupSV(_tx, CURRENT);
+        if (MATCH_ALREADY_CREATED) return;
       } else if (CURRENT.proposal !== null && ACTIVE_PROPOSAL_STATUSES.includes(CURRENT.proposal.status as 'PENDING')) {
         await _tx.quickMatchProposal.update({ where: { id: CURRENT.proposal.id }, data: { status: 'DISMISSED' } });
       }

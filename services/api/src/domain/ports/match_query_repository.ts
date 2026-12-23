@@ -76,6 +76,8 @@ export type MatchDetailDTO = MatchListItemDTO & {
   courtName?: string | null | undefined;
   locationLabel?: string | null | undefined;
   tournamentId: string | null;
+  affectsElo?: boolean;
+  gender?: string | null;
   participants: MatchParticipantDTO[];
   /** Último borrador de resultado del partido, si existe. */
   resultDraft?: MatchDetailResultDraftDTO | null;

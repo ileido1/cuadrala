@@ -14,6 +14,8 @@ export class PrismaMatchReadRepository implements MatchReadRepository {
         maxParticipants: true,
         affectsElo: true,
         tournamentId: true,
+        organizerUserId: true,
+        scheduledAt: true,
       },
     });
   }

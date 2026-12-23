@@ -156,6 +156,8 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
         },
         tournamentId: true,
         organizerUserId: true,
+        affectsElo: true,
+        gender: true,
         reservation: { select: { durationMinutes: true } },
         createdAt: true,
         updatedAt: true,
@@ -214,6 +216,8 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
       ...(COURT_NAME !== undefined ? { courtName: COURT_NAME } : {}),
       ...(LOCATION_LABEL !== undefined ? { locationLabel: LOCATION_LABEL } : {}),
       tournamentId: ROW.tournamentId,
+      affectsElo: ROW.affectsElo,
+      gender: ROW.gender ?? null,
       participants: ROW.participants.map((_p) => ({
         userId: _p.userId,
         displayName: _p.user?.name ?? null,

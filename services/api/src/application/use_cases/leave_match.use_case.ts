@@ -26,6 +26,14 @@ export class LeaveMatchUseCase {
       );
     }
 
+    if (MATCH.organizerUserId !== undefined && MATCH.organizerUserId === _userId) {
+      throw new AppError(
+        'ORGANIZADOR_NO_PUEDE_SALIR',
+        'El organizador no puede salir de su propia partida; cancélala si no se va a jugar.',
+        403,
+      );
+    }
+
     const COUNT_BEFORE = await this._matchParticipationRepository.countParticipantsSV(_matchId);
     const REMOVED = await this._matchParticipationRepository.removeParticipantSV(_matchId, _userId);
     if (REMOVED.removedCount === 0) {

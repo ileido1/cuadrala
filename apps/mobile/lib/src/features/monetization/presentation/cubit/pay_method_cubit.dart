@@ -301,6 +301,7 @@ final class PayMethodCubit extends Cubit<PayMethodState> {
   }
 
   Future<void> continue_() async {
+    if (state.submitting) return;
     final txId = state.transactionId;
     if (txId == null || txId.isEmpty) return;
 

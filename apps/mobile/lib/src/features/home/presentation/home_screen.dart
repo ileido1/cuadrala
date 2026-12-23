@@ -246,9 +246,18 @@ final class _QuickMatchHomeBannerState extends State<_QuickMatchHomeBanner> {
   //? activa no se programa nada.
   Future<QuickMatchSearchDto?> _fetchSearch() async {
     _pollTimer?.cancel();
-    final search = getIt.isRegistered<QuickMatchRepository>()
-        ? await getIt<QuickMatchRepository>().current()
-        : null;
+    QuickMatchSearchDto? search;
+    try {
+      search = getIt.isRegistered<QuickMatchRepository>()
+          ? await getIt<QuickMatchRepository>().current()
+          : null;
+    } catch (_) {
+      // Error transitorio de red: reintenta en el próximo ciclo sin matar el polling.
+      if (mounted) {
+        _pollTimer = Timer(_pollInterval, _refresh);
+      }
+      return null;
+    }
     if (mounted && _visibleSearch(search) != null) {
       _pollTimer = Timer(_pollInterval, _refresh);
     }

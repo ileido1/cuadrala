@@ -101,6 +101,26 @@ export function errorMiddleware(
     return;
   }
 
+  //? 3b. Errores de carga de archivos (multer), ej. archivo > 5MB.
+  if (
+    _err !== null &&
+    typeof _err === 'object' &&
+    (_err as { name?: unknown }).name === 'MulterError'
+  ) {
+    const MULTER_CODE = (_err as { code?: unknown }).code;
+    const MESSAGE =
+      MULTER_CODE === 'LIMIT_FILE_SIZE'
+        ? 'El archivo excede el tamaño máximo permitido (5MB).'
+        : 'Error al procesar el archivo adjunto.';
+    logError('warn', 'VALIDACION_FALLIDA', MESSAGE, _req, _err);
+    _res.status(400).json({
+      success: false,
+      code: 'VALIDACION_FALLIDA',
+      message: MESSAGE,
+    });
+    return;
+  }
+
   //? 4. Excepción inesperada: se loguea con stack, pero al cliente solo va un
   //? mensaje genérico. Nunca se filtra `_err` en la respuesta.
   logError('error', 'ERROR_INTERNO', 'Error interno no controlado.', _req, _err);

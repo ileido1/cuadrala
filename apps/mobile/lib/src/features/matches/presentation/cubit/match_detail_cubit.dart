@@ -130,7 +130,8 @@ final class MatchDetailCubit extends Cubit<MatchDetailState> {
       final match = await _matchesRepository.getMatchById(_matchId);
       emit(await _loadedFromMatch(match, _viewerUserId!));
     } catch (e) {
-      if (e is AppFailure && e.code == 'HTTP_404') {
+      if (e is AppFailure &&
+          (e.code == 'HTTP_404' || e.code == 'PARTIDO_NO_ENCONTRADO')) {
         emit(const MatchDetailNotFound());
         return;
       }
