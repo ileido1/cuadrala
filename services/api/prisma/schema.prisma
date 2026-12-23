@@ -111,7 +111,6 @@ model VenuePaymentMethod {
 
   confirmedTransactions Transaction[]
 
-  @@index([venueId])
   @@index([venueId, isActive])
 }
 
@@ -441,8 +440,6 @@ model PlayerProfile {
   updatedAt             DateTime       @updatedAt
 
   sportProfiles PlayerSportProfile[]
-
-  @@index([userId])
 }
 
 /// Perfil técnico por deporte: nivel, lado preferido, etc. Reemplaza al `sidePreference` global de PlayerProfile (que se mantiene como default heredado).
@@ -472,7 +469,7 @@ model UserAvailability {
   createdAt DateTime         @default(now())
 
   @@unique([userId, dayOfWeek, slot])
-  @@index([userId])
+  @@index([dayOfWeek, slot])
 }
 
 /// Ubicación de referencia y radio de búsqueda del usuario.
@@ -501,7 +498,7 @@ model QuickMatchSearch {
   proposal QuickMatchProposal?
   notificationEvents NotificationEvent[] @relation("QuickMatchSearchNotificationEvents")
 
-  @@index([sportId, status, targetDate])
+  @@index([sportId, categoryId, status, targetDate, queuedAt])
   @@index([status, updatedAt])
   @@index([status, queuedAt])
 }
@@ -538,8 +535,6 @@ model UserLocation {
   radiusKm  Int      @default(10)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  @@index([userId])
 }
 
 /// Categoría actual del usuario (MVP). Permite validar unión a partidas por categoría.
@@ -722,6 +717,8 @@ model Court {
   matches      Match[]
   reservations Reservation[]
   pricingTiers CourtPricingTier[]
+
+  @@index([venueId, status])
 }
 
 // --- Court Pricing Tiers ---
@@ -808,10 +805,11 @@ model Tournament {
   inviteLinks        TournamentInviteLink[]
 
   @@index([sportId])
+  @@index([categoryId])
   @@index([formatPresetId])
   @@index([organizerUserId])
   @@index([venueId])
-  @@index([visibility])
+  @@index([visibility, status, startsAt])
 }
 
 /// Respuesta de un jugador al horario que le toco en el cuadro.
@@ -835,7 +833,6 @@ model TournamentSlotResponse {
 
   @@unique([tournamentId, roundNumber, matchNumber, userId], map: "TournamentSlotResponse_user_key")
   @@unique([tournamentId, roundNumber, matchNumber, tournamentRegistrationId], map: "TournamentSlotResponse_registration_key")
-  @@index([tournamentId, roundNumber, matchNumber])
 }
 
 /// Token de un invitado para responder su horario sin tener cuenta.
@@ -955,6 +952,7 @@ model TournamentRegistration {
   @@unique([tournamentId, userId])
   @@index([tournamentId, status])
   @@index([tournamentId, registrationType])
+  @@index([userId, status])
 }
 
 enum InvitationStatus {
@@ -1024,9 +1022,10 @@ model Match {
   reservation        Reservation?        @relation("ReservationMatch")
 
   @@index([categoryId])
-  @@index([status])
-  @@index([sportId])
-  @@index([scheduledAt])
+  @@index([status, scheduledAt])
+  @@index([sportId, categoryId, status, scheduledAt])
+  @@index([courtId, status, scheduledAt])
+  @@index([tournamentId])
   @@index([pricePerPlayerCents])
   @@index([organizerUserId])
   @@index([gender])
@@ -1095,11 +1094,10 @@ model Reservation {
   //? quedaba tomado para siempre. Prisma no expresa indices parciales.
   @@index([courtId, scheduledAt])
   @@index([status, holdExpiresAt])
-  @@index([venueId])
-  @@index([status])
+  @@index([venueId, status, scheduledAt])
+  @@index([matchStatus, scheduledAt])
   @@index([type])
   @@index([visibility])
-  @@index([matchId])
 }
 
 model MatchResultDraft {
@@ -1118,7 +1116,6 @@ model MatchResultDraft {
   confirmations MatchResultConfirmation[]
 
   @@unique([matchId, version])
-  @@index([matchId, version])
 }
 
 model MatchResultConfirmation {
@@ -1155,6 +1152,7 @@ model MatchParticipant {
   @@unique([matchId, userId])
   @@unique([matchId, tournamentRegistrationId])
   @@index([userId])
+  @@index([tournamentRegistrationId])
 }
 
 model MatchResult {
@@ -1199,6 +1197,7 @@ model RankingEntry {
 
   @@unique([categoryId, userId])
   @@index([categoryId, points])
+  @@index([userId])
 }
 
 /// Regla de comisión de servicio por ámbito (MVP: solo MATCH).
@@ -1235,11 +1234,11 @@ model VenueFeeRule {
 model Transaction {
   id                       String              @id @default(uuid())
   matchId                  String?
-  match                    Match?              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  match                    Match?              @relation(fields: [matchId], references: [id], onDelete: Restrict)
   reservationId            String?
-  reservation              Reservation?        @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservation              Reservation?        @relation(fields: [reservationId], references: [id], onDelete: Restrict)
   userId                   String
-  user                     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                     User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   amountBase               Decimal             @db.Decimal(14, 4)
   feeAmount                Decimal             @db.Decimal(14, 4)
   amountTotal              Decimal             @db.Decimal(14, 4)
@@ -1271,11 +1270,10 @@ model Transaction {
   currencyConversionRecord CurrencyConversionRecord?
   ledgerEntries            ReservationPaymentLedger[]
 
-  @@index([matchId])
   @@index([userId])
   @@index([matchId, status])
-  @@index([reservationId])
   @@index([reservationId, status])
+  @@index([status, confirmedAt])
   @@index([venuePaymentMethodId])
 }
 
@@ -1283,7 +1281,7 @@ model Transaction {
 model CurrencyConversionRecord {
   id              String        @id @default(uuid())
   transactionId   String        @unique
-  transaction     Transaction   @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  transaction     Transaction   @relation(fields: [transactionId], references: [id], onDelete: Restrict)
   fromCurrency    CurrencyCode
   toCurrency      CurrencyCode
   fromAmountMinor BigInt
@@ -1301,7 +1299,7 @@ model CurrencyConversionRecord {
 model ReservationPaymentLedger {
   id            String          @id @default(uuid())
   reservationId String
-  reservation   Reservation     @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservation   Reservation     @relation(fields: [reservationId], references: [id], onDelete: Restrict)
   transactionId String?
   transaction   Transaction?    @relation(fields: [transactionId], references: [id], onDelete: SetNull)
   entryType     LedgerEntryType
@@ -1320,7 +1318,7 @@ model ReservationPaymentLedger {
 model TransactionReceipt {
   id             String      @id @default(uuid())
   transactionId  String
-  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
   uploaderUserId String
   uploaderUser   User        @relation("UserUploadedTransactionReceipts", fields: [uploaderUserId], references: [id], onDelete: Restrict)
   mimeType       String
@@ -1348,7 +1346,7 @@ model NotificationSubscription {
   updatedAt    DateTime  @updatedAt
 
   @@index([userId])
-  @@index([enabled])
+  @@index([enabled, categoryId])
   @@index([categoryId])
   @@index([nearLat, nearLng])
 }
@@ -1425,11 +1423,8 @@ model NotificationDelivery {
   readAt        DateTime?
 
   @@unique([eventId, userId])
-  @@index([eventId])
-  @@index([userId])
   @@index([userId, createdAt])
   @@index([userId, readAt, createdAt])
-  @@index([status])
   @@index([nextAttemptAt])
   @@index([status, nextAttemptAt])
 }

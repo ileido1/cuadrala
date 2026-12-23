@@ -155,29 +155,70 @@ type QuickMatchVenueOption = {
 };
 
 export class PrismaQuickMatchRepository implements QuickMatchRepository {
-  private async listVenueOptionsSV(_search: Pick<QuickMatchScope, 'sportId' | 'targetDate' | 'slots'>): Promise<QuickMatchVenueOption[]> {
-    const SPORT = await PRISMA.sport.findUnique({ where: { id: _search.sportId }, select: { code: true } });
+  private async listVenueOptionsSV(
+    _client: PrismaTransactionClientSV,
+    _search: Pick<QuickMatchScope, 'sportId' | 'targetDate' | 'slots'>,
+  ): Promise<QuickMatchVenueOption[]> {
+    const SPORT = await _client.sport.findUnique({ where: { id: _search.sportId }, select: { code: true } });
     if (SPORT === null) return [];
-    const COURTS = await PRISMA.court.findMany({
+    const COURTS = await _client.court.findMany({
       where: { status: 'ACTIVE', sportType: SPORT.code as 'PADEL' | 'TENNIS' | 'PICKLEBALL' | 'BEACH_TENNIS' },
       select: { id: true, name: true, pricePerHourCents: true, venueId: true, venue: { select: { name: true } } },
       orderBy: [{ venueId: 'asc' }, { createdAt: 'asc' }],
       take: 30,
     });
+    if (COURTS.length === 0) return [];
+
+    const WALL_NOW_MS = wallClockNowSV(new Date()).getTime();
+    const CANDIDATE_SLOTS = _search.slots
+      .map((_slot) => ({ slot: _slot, scheduledAt: slotStartSV(_search.targetDate, _slot) }))
+      .filter((_entry) => _entry.scheduledAt.getTime() > WALL_NOW_MS);
+    if (CANDIDATE_SLOTS.length === 0) return [];
+
+    const COURT_IDS = COURTS.map((_c) => _c.id);
+    const SCHEDULED_DATES = CANDIDATE_SLOTS.map((_entry) => _entry.scheduledAt);
+
+    // Carga en lote reservas y partidos ocupados dentro de la misma transacción (2 queries en vez de hasta 180).
+    const [OCCUPIED_RESERVATIONS, OCCUPIED_MATCHES] = await Promise.all([
+      _client.reservation.findMany({
+        where: {
+          courtId: { in: COURT_IDS },
+          scheduledAt: { in: SCHEDULED_DATES },
+          status: { in: ['HELD', 'CONFIRMED'] },
+        },
+        select: { courtId: true, scheduledAt: true },
+      }),
+      _client.match.findMany({
+        where: {
+          courtId: { in: COURT_IDS },
+          scheduledAt: { in: SCHEDULED_DATES },
+          status: { in: ['SCHEDULED', 'IN_PROGRESS'] },
+        },
+        select: { courtId: true, scheduledAt: true },
+      }),
+    ]);
+
+    const BUSY_KEYS = new Set<string>();
+    for (const _r of OCCUPIED_RESERVATIONS) {
+      BUSY_KEYS.add(`${_r.courtId}:${_r.scheduledAt.getTime()}`);
+    }
+    for (const _m of OCCUPIED_MATCHES) {
+      if (_m.courtId !== null && _m.scheduledAt !== null) {
+        BUSY_KEYS.add(`${_m.courtId}:${_m.scheduledAt.getTime()}`);
+      }
+    }
+
     const OPTIONS: QuickMatchVenueOption[] = [];
     for (const COURT of COURTS) {
-      for (const SLOT of _search.slots) {
-        const SCHEDULED_AT = slotStartSV(_search.targetDate, SLOT);
-        //? Un bloque de hoy que ya empezó en la sede no se ofrece
-        if (SCHEDULED_AT.getTime() <= wallClockNowSV(new Date()).getTime()) continue;
-        if (!(await isCourtSlotFreeSV(PRISMA, COURT.id, SCHEDULED_AT))) continue;
+      for (const ENTRY of CANDIDATE_SLOTS) {
+        if (BUSY_KEYS.has(`${COURT.id}:${ENTRY.scheduledAt.getTime()}`)) continue;
         OPTIONS.push({
-          id: `${COURT.id}:${SCHEDULED_AT.toISOString()}`,
+          id: `${COURT.id}:${ENTRY.scheduledAt.toISOString()}`,
           venueId: COURT.venueId,
           venueName: COURT.venue.name,
           courtId: COURT.id,
           courtName: COURT.name,
-          scheduledAt: SCHEDULED_AT.toISOString(),
+          scheduledAt: ENTRY.scheduledAt.toISOString(),
           pricePerPlayerCents: Math.ceil((COURT.pricePerHourCents ?? 0) / 4),
         });
         if (OPTIONS.length >= 6) return OPTIONS;
@@ -274,7 +315,7 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
   private async startReadyCheckSV(_tx: PrismaTransactionClientSV, _groupKey: string, _expiresAt: Date): Promise<void> {
     const STATE = await this.groupStateSV(_tx, _groupKey);
     if (STATE.phase !== 'LOBBY' || STATE.members.length !== GROUP_SIZE) return;
-    const VENUE_OPTIONS = await this.listVenueOptionsSV(STATE.members[0]!.search);
+    const VENUE_OPTIONS = await this.listVenueOptionsSV(_tx, STATE.members[0]!.search);
     await _tx.quickMatchProposal.updateMany({ where: { id: { in: STATE.members.map((_member) => _member.id) } }, data: { status: 'PENDING', expiresAt: _expiresAt, venueOptions: VENUE_OPTIONS } });
     await _tx.quickMatchSearch.updateMany({ where: { id: { in: STATE.members.map((_member) => _member.searchId) } }, data: { status: 'PROPOSAL', noMatchYet: false } });
     await this.withdrawInvitationsSV(_tx, _groupKey);
@@ -458,12 +499,34 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       where: { type: 'NEW_GROUP', groupKey: { not: null }, status: { in: ['LOBBY', 'PENDING', 'CONFIRMED'] }, matchId: null, search: { sportId: _search.sportId, categoryId: _search.categoryId, targetDate: _search.targetDate, slots: { hasSome: _search.slots }, invitedByAvailability: false } },
       orderBy: { createdAt: 'asc' }, take: 40, select: { groupKey: true },
     });
+    const GROUP_KEYS = [...new Set(ROWS.map((_row) => _row.groupKey!))];
+    if (GROUP_KEYS.length === 0) return null;
+
+    // Carga en lote los miembros de todos los grupos candidatos (1 query en lugar de N+1).
+    const ALL_GROUP_ROWS = await _client.quickMatchProposal.findMany({
+      where: { groupKey: { in: GROUP_KEYS }, matchId: null, status: { in: ['LOBBY', 'PENDING', 'CONFIRMED'] } },
+      select: { ...MEMBER_SELECT, groupKey: true, search: { select: { ...MEMBER_SELECT.search.select, invitedByAvailability: true } } },
+      orderBy: [{ search: { queuedAt: 'asc' } }, { id: 'asc' }],
+    });
+
+    const BY_GROUP = new Map<string, typeof ALL_GROUP_ROWS>();
+    for (const _row of ALL_GROUP_ROWS) {
+      if (_row.groupKey === null) continue;
+      const LIST = BY_GROUP.get(_row.groupKey);
+      if (LIST !== undefined) LIST.push(_row);
+      else BY_GROUP.set(_row.groupKey, [_row]);
+    }
+
     let openLobby: string | null = null;
-    for (const GROUP_KEY of [...new Set(ROWS.map((_row) => _row.groupKey!))]) {
-      const STATE = await this.groupStateSV(_client, GROUP_KEY);
-      if (STATE.phase === null || STATE.members.length >= GROUP_SIZE) continue;
-      if (!fitsAnchorSV(STATE.members[0]!.search.slots, _search.slots)) continue;
-      if (STATE.phase === 'READY_CHECK') return GROUP_KEY;
+    for (const GROUP_KEY of GROUP_KEYS) {
+      const GROUP_ROWS = BY_GROUP.get(GROUP_KEY) ?? [];
+      const LOBBY = GROUP_ROWS.filter((_row) => _row.status === 'LOBBY');
+      const READY = GROUP_ROWS.filter((_row) => _row.status !== 'LOBBY' && !_row.search.invitedByAvailability);
+      const PHASE = LOBBY.length > 0 ? 'LOBBY' : READY.length > 0 ? 'READY_CHECK' : null;
+      const MEMBERS = PHASE === 'LOBBY' ? LOBBY : READY;
+      if (PHASE === null || MEMBERS.length >= GROUP_SIZE) continue;
+      if (!fitsAnchorSV(MEMBERS[0]!.search.slots, _search.slots)) continue;
+      if (PHASE === 'READY_CHECK') return GROUP_KEY;
       openLobby ??= GROUP_KEY;
     }
     return openLobby;

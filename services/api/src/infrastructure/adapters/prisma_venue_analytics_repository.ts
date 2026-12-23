@@ -189,22 +189,35 @@ export class PrismaVenueAnalyticsRepository implements VenueAnalyticsRepository 
       0,
     );
 
-    const allConfirmedTxs = await this._prisma.transaction.findMany({
-      where: {
-        status: 'CONFIRMED',
-        ...venueTransactionsWhereSV(_venueId),
-      },
-      select: { amountTotal: true, appliedToObligationMinor: true },
-    });
-    const totalPaid = allConfirmedTxs.reduce(
-      (sum, tx) => sum + transactionAmountMajorSV(tx),
-      0,
-    );
+    // Agregación directa en PostgreSQL para evitar cargar todo el histórico de transacciones confirmadas.
+    const [ALL_CONFIRMED_AGG] = await this._prisma.$queryRaw<
+      Array<{ confirmedCount: bigint; totalPaid: number }>
+    >`
+      SELECT
+        COUNT(*)::bigint AS "confirmedCount",
+        COALESCE(
+          SUM(
+            CASE
+              WHEN t."appliedToObligationMinor" IS NOT NULL THEN (t."appliedToObligationMinor"::numeric / 100.0)
+              ELSE t."amountTotal"
+            END
+          ),
+          0
+        )::double precision AS "totalPaid"
+      FROM "Transaction" t
+      LEFT JOIN "Match" m ON m."id" = t."matchId"
+      LEFT JOIN "Court" c ON c."id" = m."courtId"
+      LEFT JOIN "Reservation" r ON r."id" = t."reservationId"
+      WHERE t."status" = 'CONFIRMED'
+        AND (c."venueId" = ${_venueId} OR r."venueId" = ${_venueId})
+    `;
+    const totalPaid = Number(ALL_CONFIRMED_AGG?.totalPaid ?? 0);
+    const confirmedTotalCount = Number(ALL_CONFIRMED_AGG?.confirmedCount ?? 0n);
 
-    const totalTxs = allConfirmedTxs.length + pendingTxs;
+    const totalTxs = confirmedTotalCount + pendingTxs;
     const successRate =
       totalTxs > 0
-        ? Math.round((allConfirmedTxs.length / totalTxs) * 100)
+        ? Math.round((confirmedTotalCount / totalTxs) * 100)
         : 0;
 
     const incomeByDay = new Map<number, number>();

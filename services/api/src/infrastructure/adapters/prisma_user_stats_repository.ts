@@ -7,14 +7,18 @@ export class PrismaUserStatsRepository implements UserStatsRepository {
     const USER = await PRISMA.user.findUnique({ where: { id: _userId }, select: { id: true } });
     if (USER === null) return null;
 
-    const SCORES = await PRISMA.matchResultScore.findMany({
-      where: { userId: _userId },
-      select: { points: true, result: { select: { matchId: true } } },
-    });
+    // Agregación directa en PostgreSQL para evitar cargar todo el historial de scores en memoria.
+    const [ROW] = await PRISMA.$queryRaw<Array<{ gamesPlayed: bigint; points: bigint }>>`
+      SELECT
+        COUNT(DISTINCT mr."matchId")::bigint AS "gamesPlayed",
+        COALESCE(SUM(mrs."points"), 0)::bigint AS "points"
+      FROM "MatchResultScore" mrs
+      INNER JOIN "MatchResult" mr ON mr."id" = mrs."resultId"
+      WHERE mrs."userId" = ${_userId}
+    `;
 
-    const MATCH_IDS = new Set(SCORES.map((_s) => _s.result.matchId));
-    const POINTS = SCORES.reduce((_acc, _s) => _acc + _s.points, 0);
-    const GAMES_PLAYED = MATCH_IDS.size;
+    const GAMES_PLAYED = Number(ROW?.gamesPlayed ?? 0n);
+    const POINTS = Number(ROW?.points ?? 0n);
 
     return {
       userId: _userId,

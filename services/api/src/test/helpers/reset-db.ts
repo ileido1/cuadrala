@@ -58,6 +58,18 @@ export async function resetDatabaseForTestsSV(): Promise<void> {
     // ignore: tabla no existe
   }
 
+  try {
+    await PRISMA.$executeRawUnsafe('DELETE FROM "CurrencyConversionRecord"');
+  } catch {
+    // ignore: tabla no existe
+  }
+
+  try {
+    await PRISMA.$executeRawUnsafe('DELETE FROM "ReservationPaymentLedger"');
+  } catch {
+    // ignore: tabla no existe
+  }
+
   // Vacant hours (Sprint 21). SQL crudo para compatibilidad con DBs antiguas.
   try {
     await PRISMA.$executeRawUnsafe('DELETE FROM "VacantHour"');
