@@ -32,6 +32,8 @@ MatchDetailDto _buildMatch({
   int pricePerPlayerCents = 0,
   String? organizerUserId,
   List<String> participantIds = const [_viewerId],
+  int maxParticipants = 2,
+  int openSpots = 0,
   DateTime? scheduledAt,
   DateTime? blockEndsAt,
 }) {
@@ -44,9 +46,9 @@ MatchDetailDto _buildMatch({
     status: status,
     scheduledAt: scheduledAt ?? _localStart,
     pricePerPlayerCents: pricePerPlayerCents,
-    maxParticipants: 2,
-    participantCount: 1,
-    openSpots: 0,
+    maxParticipants: maxParticipants,
+    participantCount: participantIds.length,
+    openSpots: openSpots,
     courtId: null,
     clubName: 'Club',
     courtName: 'Cancha 1',
@@ -76,6 +78,12 @@ Widget _buildTestApp() {
         path: '/matches/:matchId/result',
         builder: (context, state) => Scaffold(
           body: Text('Result entry: ${state.pathParameters['matchId']}'),
+        ),
+      ),
+      GoRoute(
+        path: '/matches/:matchId/chat',
+        builder: (context, state) => Scaffold(
+          body: Text('Match chat: ${state.pathParameters['matchId']}'),
         ),
       ),
     ],
@@ -399,9 +407,103 @@ void main() {
 
         // Aparece tanto en el banner como en el pie informativo.
         expect(find.text('Partida cancelada'), findsNWidgets(2));
-        expect(find.text('Unirme a la partida'), findsNothing);
+        expect(find.text('Unirme a esta partida'), findsNothing);
         expect(find.textContaining('Pagar ahora'), findsNothing);
         expect(find.text('Salir de la partida'), findsNothing);
+      },
+    );
+  });
+
+  group('browse phase and app bar chat (S3)', () {
+    testWidgets(
+      'should show chat button in AppBar and navigate to match chat',
+      (tester) async {
+        when(
+          () => matchesRepository.getMatchById(_matchId),
+        ).thenAnswer((_) async => _buildMatch());
+
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+
+        final chatFinder = find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip('Chat de la partida'),
+        );
+        expect(chatFinder, findsOneWidget);
+
+        await tester.tap(chatFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Match chat: $_matchId'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'should show clean subtitle and primary join CTA when open spots remain on 4-player court',
+      (tester) async {
+        final browseMatch = _buildMatch(
+          maxParticipants: 4,
+          openSpots: 3,
+          participantIds: const ['other-user'],
+        );
+        final joinedMatch = _buildMatch(
+          maxParticipants: 4,
+          openSpots: 2,
+          participantIds: const ['other-user', _viewerId],
+        );
+        when(
+          () => matchesRepository.getMatchById(_matchId),
+        ).thenAnswer((_) async => browseMatch);
+        when(
+          () => matchesRepository.joinMatch(_matchId),
+        ).thenAnswer((_) async => joinedMatch);
+        when(
+          () => monetizationRepository.listMyTransactions(
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const UserTransactionsResult(userId: _viewerId, transactions: []),
+        );
+
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Elige tu lugar en la cancha'), findsOneWidget);
+        expect(find.textContaining('👇'), findsNothing);
+        expect(find.text('Unirme a esta partida'), findsOneWidget);
+
+        await tester.tap(find.text('Unirme a esta partida'));
+        await tester.pumpAndSettle();
+
+        verify(() => matchesRepository.joinMatch(_matchId)).called(1);
+      },
+    );
+
+    testWidgets(
+      'should show disabled full CTA in browse phase when match has no open spots',
+      (tester) async {
+        when(() => matchesRepository.getMatchById(_matchId)).thenAnswer(
+          (_) async => _buildMatch(
+            maxParticipants: 4,
+            openSpots: 0,
+            participantIds: const ['u2', 'u3', 'u4', 'u5'],
+          ),
+        );
+        when(
+          () => monetizationRepository.listMyTransactions(
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const UserTransactionsResult(userId: _viewerId, transactions: []),
+        );
+
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Partida llena'), findsOneWidget);
+        expect(find.text('Unirme a esta partida'), findsNothing);
       },
     );
   });

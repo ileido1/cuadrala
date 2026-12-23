@@ -312,6 +312,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Búsqueda activa'), findsOneWidget);
+    expect(find.text('Editar'), findsNothing);
     expect(find.text('Buscando jugadores'), findsOneWidget);
     //? Una sola pantalla de espera: solo, el grupo arranca en 1 de 4.
     expect(find.text('1 de 4 jugadores'), findsOneWidget);
@@ -321,6 +322,21 @@ void main() {
     expect(find.text('Editar preferencias'), findsOneWidget);
     expect(find.text('Salir de la cola'), findsOneWidget);
   });
+
+  testWidgets(
+    'should format future search summary date with Spanish month abbreviation',
+    (tester) async {
+      await withClock(Clock.fixed(DateTime(2030, 5, 20, 10)), () async {
+        when(() => repository.current()).thenAnswer((_) async => _searching());
+
+        await tester.pumpWidget(_wrap(cubit));
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 jun · noche'), findsOneWidget);
+        expect(find.textContaining('1/6'), findsNothing);
+      });
+    },
+  );
 
   testWidgets('should label the search as Hoy when its target date is today', (
     tester,

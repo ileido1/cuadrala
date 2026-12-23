@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -171,23 +172,6 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
           return const Text('Encontrar partida');
         },
       ),
-      actions: [
-        BlocBuilder<QuickMatchCubit, QuickMatchState>(
-          builder: (context, state) {
-            //? En un lobby, editar reinicia la búsqueda y saca al jugador
-            //? del grupo sin avisar: no se ofrece.
-            if (state is! QuickMatchActive ||
-                state.search.status != 'SEARCHING' ||
-                _isLobby(state.search)) {
-              return const SizedBox(width: 48);
-            }
-            return TextButton(
-              onPressed: () => _showScheduleSheet(context, state.search),
-              child: const Text('Editar'),
-            );
-          },
-        ),
-      ],
     ),
     body: SafeArea(
       top: false,
@@ -330,22 +314,8 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
     QuickMatchActive() => 'searching',
   };
 
-  void _showScheduleSheet(BuildContext context, QuickMatchSearchDto search) {
-    final cubit = context.read<QuickMatchCubit>();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => BlocProvider.value(
-        value: cubit,
-        child: _QuickMatchSheetFrame(child: _ScheduleSheet(search: search)),
-      ),
-    );
-  }
-
-  //? Solo se abre desde el botón del estado idle. Cerrar la hoja deja al
-  //? jugador en esta pantalla; antes navegaba al inicio por su cuenta.
+  // Solo se abre desde el botón del estado idle. Cerrar la hoja deja al
+  // jugador en esta pantalla; antes navegaba al inicio por su cuenta.
   Future<void> _showInitialConfiguration() async {
     await showModalBottomSheet<bool>(
       context: context,
@@ -413,7 +383,10 @@ final class _IdleQuickMatch extends StatelessWidget {
       const SizedBox(height: 24),
       FilledButton.icon(
         key: const Key('quick-match.idle.start'),
-        onPressed: onStart,
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          onStart();
+        },
         icon: const Icon(AppIcons.bolt),
         label: const Text('Buscar partida'),
       ),
@@ -857,6 +830,7 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
   }
 
   Future<void> _submit() async {
+    HapticFeedback.lightImpact();
     setState(() {
       _submitting = true;
       _error = null;
@@ -1645,7 +1619,12 @@ final class _ProposalFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: busy ? null : onConfirm,
+                onPressed: busy
+                    ? null
+                    : () {
+                        HapticFeedback.lightImpact();
+                        onConfirm();
+                      },
                 icon: busy
                     ? const SizedBox(
                         width: 18,
@@ -1830,7 +1809,12 @@ final class _ReadyCheckFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: busy ? null : onAccept,
+                onPressed: busy
+                    ? null
+                    : () {
+                        HapticFeedback.lightImpact();
+                        onAccept();
+                      },
                 icon: busy
                     ? const SizedBox(
                         width: 18,
@@ -1918,6 +1902,21 @@ final class _Invitation extends StatelessWidget {
   }
 }
 
+const _spanishMonthsShort = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
 String _formatProposalDate(DateTime value) {
   final local = value.toLocal();
   final now = clock.now();
@@ -1927,7 +1926,7 @@ String _formatProposalDate(DateTime value) {
       ? 'Hoy'
       : date == today.add(const Duration(days: 1))
       ? 'Mañana'
-      : '${local.day}/${local.month}';
+      : '${local.day} ${_spanishMonthsShort[local.month - 1]}';
   final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
   final suffix = local.hour >= 12 ? 'pm' : 'am';
   return '$day · $hour:${local.minute.toString().padLeft(2, '0')} $suffix';
@@ -1946,7 +1945,7 @@ final class _Searching extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 32, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 36),
             children: [
               _PulseIcon(icon: inLobby ? AppIcons.people : AppIcons.search),
               const SizedBox(height: 22),
@@ -2045,7 +2044,7 @@ String _searchSummary(QuickMatchSearchDto search) {
   final day = switch (target.difference(today).inDays) {
     0 => 'Hoy',
     1 => 'Mañana',
-    _ => '${date.day}/${date.month}',
+    _ => '${date.day} ${_spanishMonthsShort[date.month - 1]}',
   };
   final slots = <String, String>{
     'MORNING': 'mañana',
@@ -2202,43 +2201,52 @@ final class _QueueFooter extends StatelessWidget {
   final VoidCallback onLeave;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      border: Border(
-        top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
       ),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-        child: Column(
-          children: [
-            if (onEdit != null)
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : onEdit,
-                  icon: const Icon(AppIcons.sliders),
-                  label: const Text('Editar preferencias'),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          child: Column(
+            children: [
+              if (onEdit != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () {
+                            HapticFeedback.lightImpact();
+                            onEdit!();
+                          },
+                    icon: const Icon(AppIcons.sliders),
+                    label: const Text('Editar preferencias'),
+                  ),
                 ),
+                const SizedBox(height: 8),
+              ],
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: scheme.error),
+                onPressed: busy ? null : onLeave,
+                child: busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Salir de la cola'),
               ),
-            TextButton(
-              onPressed: busy ? null : onLeave,
-              child: busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Salir de la cola'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 final class _NoMatchActions extends StatelessWidget {
@@ -2376,6 +2384,7 @@ final class _ScheduleSheetState extends State<_ScheduleSheet> {
         const SizedBox(height: 12),
         FilledButton(
           onPressed: () {
+            HapticFeedback.lightImpact();
             Navigator.pop(context);
             context.read<QuickMatchCubit>().changeSchedule(
               day: _day,
@@ -2422,7 +2431,10 @@ final class _Expired extends StatelessWidget {
       FilledButton(
         onPressed: actionBusy
             ? null
-            : () => context.read<QuickMatchCubit>().continueSearching(),
+            : () {
+                HapticFeedback.lightImpact();
+                context.read<QuickMatchCubit>().continueSearching();
+              },
         child: const Text('Seguir buscando'),
       ),
       OutlinedButton(
@@ -2485,7 +2497,10 @@ final class _QueueEnded extends StatelessWidget {
       const _SurfaceMessage(text: 'Puedes volver a la cola cuando quieras.'),
       const SizedBox(height: 24),
       FilledButton(
-        onPressed: onSearchAgain,
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          onSearchAgain();
+        },
         child: const Text('Volver a buscar'),
       ),
       OutlinedButton(
@@ -2642,7 +2657,10 @@ final class _Confirmed extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton.icon(
                   key: const Key('quick-match.open-match'),
-                  onPressed: () => context.go(Routes.matchDetail(matchId!)),
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    context.go(Routes.matchDetail(matchId!));
+                  },
                   icon: const Icon(AppIcons.racquetSport),
                   label: const Text('Ver partida'),
                 ),
@@ -2657,6 +2675,9 @@ final class _Confirmed extends StatelessWidget {
             ),
             if (!hasMatch)
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
                 onPressed: actionBusy ? null : onCancel,
                 child: actionBusy
                     ? const SizedBox(

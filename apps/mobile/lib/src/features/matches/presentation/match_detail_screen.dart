@@ -126,53 +126,44 @@ final class _MatchDetailView extends StatelessWidget {
           return Column(
             children: [
               Expanded(
-                child: Stack(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
                   children: [
-                    ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 150),
-                      children: [
-                        _StatusRow(status: m.status),
-                        const SizedBox(height: 12),
-                        Text(
-                          m.clubName ?? 'Partida sin sede',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        _LocationRow(match: m),
-                        _Banner(
-                          phase: phase,
-                          eloChange: loaded.viewerEloChange,
-                        ),
-                        const SizedBox(height: 14),
-                        _InfoTilesRow(
-                          match: m,
-                          exchangeRates: loaded.exchangeRates,
-                        ),
-                        const SizedBox(height: 12),
-                        _DetailChips(match: m),
-                        const SizedBox(height: 24),
-                        _CourtHeader(
-                          finished: phase == _Phase.played,
-                          filled: m.participantCount,
-                          total: m.maxParticipants,
-                        ),
-                        const SizedBox(height: 12),
-                        if (usesCourt)
-                          _CourtSection(loaded: loaded, phase: phase)
-                        else
-                          _PlayersFallback(match: m),
-                      ],
+                    _StatusRow(status: m.status),
+                    const SizedBox(height: 12),
+                    Text(
+                      m.clubName ?? 'Partida sin sede',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        height: 1.1,
+                      ),
                     ),
-                    Positioned(
-                      right: 0,
-                      bottom: 16,
-                      child: _ChatFab(matchId: m.id),
+                    const SizedBox(height: 6),
+                    _LocationRow(match: m),
+                    _Banner(
+                      phase: phase,
+                      eloChange: loaded.viewerEloChange,
                     ),
+                    const SizedBox(height: 14),
+                    _InfoTilesRow(
+                      match: m,
+                      exchangeRates: loaded.exchangeRates,
+                    ),
+                    const SizedBox(height: 12),
+                    _DetailChips(match: m),
+                    const SizedBox(height: 24),
+                    _CourtHeader(
+                      finished: phase == _Phase.played,
+                      filled: m.participantCount,
+                      total: m.maxParticipants,
+                    ),
+                    const SizedBox(height: 12),
+                    if (usesCourt)
+                      _CourtSection(loaded: loaded, phase: phase)
+                    else
+                      _PlayersFallback(match: m),
                   ],
                 ),
               ),
@@ -181,7 +172,7 @@ final class _MatchDetailView extends StatelessWidget {
                   message: loaded.actionMessage!,
                   isError: loaded.actionMessageIsError,
                 ),
-              _Footer(loaded: loaded, phase: phase, usesCourt: usesCourt),
+              _Footer(loaded: loaded, phase: phase),
             ],
           );
         },
@@ -190,7 +181,7 @@ final class _MatchDetailView extends StatelessWidget {
   }
 }
 
-// ─── Header actions (share + overflow) ────────────────────────────────────────
+// ─── Acciones del encabezado (chat + compartir + menú) ───────────────────────
 
 final class _DetailActions extends StatelessWidget {
   const _DetailActions();
@@ -204,6 +195,14 @@ final class _DetailActions extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            IconButton(
+              icon: const Icon(AppIcons.chat, size: 20),
+              tooltip: 'Chat de la partida',
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                context.push(Routes.matchChat(m.id));
+              },
+            ),
             IconButton(
               icon: const Icon(AppIcons.share, size: 20),
               tooltip: 'Compartir',
@@ -313,7 +312,7 @@ final class _Banner extends StatelessWidget {
         AppIcons.group,
         scheme.onSurfaceVariant,
         'Únete a esta partida',
-        'Elige tu lugar en la cancha 👇',
+        'Elige tu lugar en la cancha',
       ),
       _Phase.joined => (
         AppIcons.check,
@@ -685,7 +684,10 @@ final class _CourtSection extends StatelessWidget {
       teamBDrive: spot(2),
       teamBReves: spot(3),
       onJoin: joinableEmpty
-          ? (_, _) => context.read<MatchDetailCubit>().join()
+          ? (_, _) {
+              HapticFeedback.selectionClick();
+              context.read<MatchDetailCubit>().join();
+            }
           : null,
     );
   }
@@ -940,50 +942,13 @@ class _DashedBorderPainter extends CustomPainter {
   bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
 }
 
-// ─── Chat FAB ─────────────────────────────────────────────────────────────────
-
-final class _ChatFab extends StatelessWidget {
-  const _ChatFab({required this.matchId});
-
-  final String matchId;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 6,
-      shadowColor: Colors.black.withValues(alpha: 0.3),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push(Routes.matchChat(matchId)),
-        child: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: scheme.outlineVariant, width: 1.5),
-          ),
-          child: Icon(AppIcons.chat, size: 22, color: scheme.onSurface),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Phase footer ─────────────────────────────────────────────────────────────
+// ─── Pie según fase ───────────────────────────────────────────────────────────
 
 final class _Footer extends StatelessWidget {
-  const _Footer({
-    required this.loaded,
-    required this.phase,
-    required this.usesCourt,
-  });
+  const _Footer({required this.loaded, required this.phase});
 
   final MatchDetailLoaded loaded;
   final _Phase phase;
-  final bool usesCourt;
 
   @override
   Widget build(BuildContext context) {
@@ -1042,18 +1007,18 @@ final class _Footer extends StatelessWidget {
       case _Phase.browse:
         final canJoin = m.status == 'SCHEDULED' && m.openSpots > 0;
         if (!canJoin) {
-          return _DisabledCta(icon: AppIcons.group, label: 'Partida llena');
-        }
-        if (usesCourt) {
-          return _DisabledCta(
+          return const _DisabledCta(
             icon: AppIcons.group,
-            label: 'Toca un lugar para unirte',
+            label: 'Partida llena',
           );
         }
         return _PrimaryCta(
           icon: AppIcons.add,
-          label: 'Unirme a la partida',
-          onPressed: () => context.read<MatchDetailCubit>().join(),
+          label: 'Unirme a esta partida',
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            context.read<MatchDetailCubit>().join();
+          },
         );
 
       case _Phase.joined:
