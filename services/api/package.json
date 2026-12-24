@@ -23,6 +23,7 @@
     "prisma:generate": "prisma generate",
     "seed": "prisma db seed",
     "seed:caracas": "tsx scripts/seed-caracas-venues.ts",
+    "enrich:caracas": "tsx scripts/enrich-caracas-venues.ts",
     "backfill:multi-currency": "tsx scripts/backfill-multi-currency.ts",
     "backfill:reservation-ledger": "tsx scripts/backfill-reservation-ledger.ts",
     "reconcile:reservation-ledger": "tsx scripts/reconcile-reservation-ledger.ts",

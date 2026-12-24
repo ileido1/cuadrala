@@ -38,6 +38,8 @@ type CaracasVenueSeed = {
   longitude: number;
   phone: string | null;
   description: string | null;
+  averageRating?: number | null;
+  verifiedAt?: string;
   isPartner: boolean;
   openingHours: Record<string, { open: string; close: string }>;
   courts: CaracasCourtSeed[];
@@ -84,6 +86,8 @@ async function seedCaracasVenuesSV(): Promise<void> {
           longitude: ITEM.longitude,
           phone: ITEM.phone,
           description: ITEM.description,
+          averageRating: ITEM.averageRating ?? null,
+          geocodedAt: ITEM.verifiedAt ? new Date(ITEM.verifiedAt) : null,
           openingHours: ITEM.openingHours as Prisma.InputJsonValue,
           isPartner: ITEM.isPartner,
           displayCurrency: 'USD',
@@ -99,6 +103,8 @@ async function seedCaracasVenuesSV(): Promise<void> {
           latitude: ITEM.latitude,
           longitude: ITEM.longitude,
           description: ITEM.description,
+          ...(ITEM.averageRating !== undefined ? { averageRating: ITEM.averageRating } : {}),
+          ...(ITEM.verifiedAt ? { geocodedAt: new Date(ITEM.verifiedAt) } : {}),
           openingHours: ITEM.openingHours as Prisma.InputJsonValue,
           // Conserva el teléfono cargado manualmente si el JSON aún tiene null.
           ...(EXISTING?.phone == null && ITEM.phone !== null ? { phone: ITEM.phone } : {}),

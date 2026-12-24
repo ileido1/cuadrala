@@ -40,8 +40,8 @@ const CATALOG_PATH = resolve(CURRENT_DIR, '../../../prisma/data/caracas_venues.j
 describe('caracas_venues.json catalog', () => {
   const VENUES = JSON.parse(readFileSync(CATALOG_PATH, 'utf-8')) as CaracasVenueEntry[];
 
-  it('should contain at least 25 unique Caracas clubs in directory mode', () => {
-    expect(VENUES.length).toBeGreaterThanOrEqual(25);
+  it('should contain at least 35 unique Caracas clubs in directory mode', () => {
+    expect(VENUES.length).toBeGreaterThanOrEqual(35);
 
     const PLACE_IDS = new Set<string>();
     const NAMES = new Set<string>();
