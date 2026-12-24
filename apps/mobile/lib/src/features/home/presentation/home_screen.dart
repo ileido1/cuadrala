@@ -103,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     EmptyState(
                       title: 'Sin partidas cerca de ti',
                       message:
-                          'No hay partidas cerca de ti por ahora. ¡Explorá nuevas!',
+                          'No hay partidas cerca de ti por ahora. ¡Explora nuevas!',
                       ctaLabel: 'Explorar partidas',
                       onCtaPressed: () => context.push(Routes.discoverMatches),
                     )
@@ -706,7 +706,7 @@ final class _MyMatchesSection extends StatelessWidget {
                   child: Text(
                     myMatchesLoadFailed
                         ? 'No pudimos cargar tus partidas'
-                        : 'No tenés partidas. ¡Buscá una!',
+                        : 'No tienes partidas. ¡Busca una!',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,

@@ -105,7 +105,7 @@ final class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       _Setting(
                         icon: AppIcons.person,
                         label: 'Editar perfil',
-                        onTap: () => context.push(Routes.onboarding),
+                        onTap: () => context.push(Routes.onboardingEdit),
                       ),
                       _Setting(
                         icon: AppIcons.phone,

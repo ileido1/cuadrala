@@ -246,7 +246,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('No tenés partidas'), findsOneWidget);
+      expect(find.textContaining('No tienes partidas'), findsOneWidget);
     });
 
     testWidgets(
@@ -265,7 +265,7 @@ void main() {
           find.textContaining('No pudimos cargar tus partidas'),
           findsOneWidget,
         );
-        expect(find.textContaining('No tenés partidas'), findsNothing);
+        expect(find.textContaining('No tienes partidas'), findsNothing);
       },
     );
 

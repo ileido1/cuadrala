@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -187,7 +188,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 key: const Key('register.email'),
                 controller: _emailController,
                 enabled: !isLoading,
-                keyboardType: TextInputType.emailAddress,
+                // En Flutter Web, type="email" lanza InvalidStateError en setSelectionRange (CUADRALA-MOBILE-Q).
+                keyboardType: kIsWeb
+                    ? TextInputType.text
+                    : TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
                 inputFormatters: [LengthLimitingTextInputFormatter(254)],

@@ -13,6 +13,9 @@ String? authRedirectForLocation(SessionState session, String location) {
   final isWelcome = location == Routes.welcome;
   final isAuthRoute = isLoginOrRegister || isWelcome || location == '/';
   final isOnboardingRoute = location.startsWith(Routes.onboarding);
+  final isOnboardingEdit =
+      isOnboardingRoute &&
+      Uri.tryParse(location)?.queryParameters['edit'] == '1';
 
   final isProtected = location.startsWith(Routes.home) ||
       location.startsWith(Routes.partidas) ||
@@ -36,8 +39,11 @@ String? authRedirectForLocation(SessionState session, String location) {
           if (isProtected || isAuthRoute) return Routes.onboarding;
           return null;
         }
-        // Onboarding completo: si va a auth/onboarding, lo mandamos a home.
-        if (isOnboardingRoute || isAuthRoute) return Routes.home;
+        // Onboarding completo: si va a auth/onboarding, lo mandamos a home,
+        // salvo cuando el usuario abrió explícitamente "Editar perfil" (?edit=1).
+        if ((isOnboardingRoute && !isOnboardingEdit) || isAuthRoute) {
+          return Routes.home;
+        }
         return null;
       }(),
     SessionUnauthenticated() => () {

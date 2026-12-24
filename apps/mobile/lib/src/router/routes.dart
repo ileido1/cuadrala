@@ -6,6 +6,7 @@ final class Routes {
   static const login = '/login';
   static const register = '/register';
   static const onboarding = '/onboarding';
+  static const onboardingEdit = '/onboarding?edit=1';
   static const settings = '/perfil/ajustes';
   static const publicProfile = '/perfil/publico';
   static const home = '/home';
@@ -72,6 +73,15 @@ final class Routes {
       context.pop();
     } else {
       context.go(partidas);
+    }
+  }
+
+  /// Fallback seguro cuando se abre una pantalla sin stack previo en GoRouter.
+  static void popOrGoHome(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(home);
     }
   }
 }

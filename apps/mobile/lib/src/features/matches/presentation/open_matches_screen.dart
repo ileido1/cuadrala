@@ -10,6 +10,7 @@ import '../../../core/formatting/scheduled_label.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../router/routes.dart';
+import '../../../shared/widgets/info_badge.dart';
 import '../../../shared/widgets/match_card.dart';
 import '../../../shared/widgets/segmented_control.dart';
 import '../data/models/open_match_dto.dart';
@@ -112,7 +113,7 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
                           loaded.segment == PartidasSegment.upcoming
-                              ? 'No tenés partidas próximas.'
+                              ? 'No tienes partidas próximas.'
                               : 'Aún no hay partidas en tu historial.',
                           style: Theme.of(context).textTheme.bodyLarge,
                           textAlign: TextAlign.center,
@@ -195,12 +196,24 @@ final class _MyMatchCard extends StatelessWidget {
         ? localCalendarDateIsoSV(scheduled)
         : localCalendarDateIsoSV(DateTime.now());
 
+    final perPlayerMinor = match.maxParticipants > 0
+        ? (match.pricePerPlayerCents / match.maxParticipants).toInt()
+        : match.pricePerPlayerCents;
+    final isCancelled = match.status == 'CANCELLED';
+
     return MatchCard(
       dowLabel: scheduled == null ? '—' : shortDateLabel(scheduled),
       timeLabel: scheduled == null ? '—' : formatTimeHm(scheduled),
       subDateLabel: scheduled == null ? '—' : compactCalendarDate(scheduled),
       title: openMatchTitleLine(match),
       category: match.categoryName ?? 'Cat. ${idPreview(match.categoryId)}',
+      leadingBadge: isCancelled
+          ? InfoBadge(
+              label: 'Cancelada',
+              color: Theme.of(context).colorScheme.error,
+            )
+          : null,
+      participantSummaryLabel: isCancelled ? 'Cancelada' : null,
       locationLabel: match.locationLabel,
       participantInitials: match.participantPreview
           .map((p) => _initialsFrom(p.displayName))
@@ -208,12 +221,9 @@ final class _MyMatchCard extends StatelessWidget {
           .toList(),
       participantCount: match.participantCount,
       maxParticipants: match.maxParticipants,
-      primaryPriceLabel: formatMoneyLabel(
-        match.pricePerPlayerCents,
-        currency,
-      ),
+      primaryPriceLabel: formatMoneyLabel(perPlayerMinor, currency),
       secondaryPriceLabel: secondaryBsLabelSV(
-        primaryMinor: match.pricePerPlayerCents,
+        primaryMinor: perPlayerMinor,
         primaryCurrency: currency,
         rates: exchangeRates,
         effectiveDateIso: dateIso,

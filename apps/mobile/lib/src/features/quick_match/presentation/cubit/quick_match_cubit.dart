@@ -8,6 +8,7 @@ import '../../../../core/formatting/money_conversion.dart';
 import '../../../catalog/data/catalog_repository.dart';
 import '../../../catalog/data/models/category_dto.dart';
 import '../../../catalog/data/models/sport_dto.dart';
+import '../../../onboarding/data/onboarding_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../data/models/quick_match_search_dto.dart';
 import '../../data/quick_match_repository.dart';
@@ -18,14 +19,18 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
     required QuickMatchRepository repository,
     required CatalogRepository catalogRepository,
     ProfileRepository? profileRepository,
+    OnboardingRepository? onboardingRepository,
   }) : _repository = repository,
        _catalogRepository = catalogRepository,
        _profileRepository = profileRepository,
+       _onboardingRepository = onboardingRepository,
        super(const QuickMatchInitial());
 
   final QuickMatchRepository _repository;
   final CatalogRepository _catalogRepository;
   final ProfileRepository? _profileRepository;
+  final OnboardingRepository? _onboardingRepository;
+  List<ExchangeRateRow> _cachedExchangeRates = const [];
 
   Future<void> load() async {
     emit(const QuickMatchLoading());
@@ -36,10 +41,11 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
       ]);
       final search = results[0] as QuickMatchSearchDto?;
       final rates = results[1] as List<ExchangeRateRow>;
+      if (rates.isNotEmpty) _cachedExchangeRates = rates;
       emit(
         search == null
             ? const QuickMatchIdle()
-            : QuickMatchActive(search, exchangeRates: rates),
+            : QuickMatchActive(search, exchangeRates: _cachedExchangeRates),
       );
     } on AppFailure catch (e) {
       emit(QuickMatchFailure(e.message));
@@ -57,15 +63,14 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
     final current = state;
     if (current is QuickMatchActive && current.actionBusy) return;
     try {
-      final results = await Future.wait([
-        _repository.current(),
-        loadExchangeRatesSafelySV(),
-      ]);
+      final search = await _repository.current();
       if (isClosed) return;
       final latest = state;
       if (latest is QuickMatchActive && latest.actionBusy) return;
-      final search = results[0] as QuickMatchSearchDto?;
-      final rates = results[1] as List<ExchangeRateRow>;
+      final rates =
+          latest is QuickMatchActive && latest.exchangeRates.isNotEmpty
+          ? latest.exchangeRates
+          : _cachedExchangeRates;
       emit(
         search == null
             ? const QuickMatchIdle()
@@ -85,7 +90,8 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
       ]);
       final search = results[0] as QuickMatchSearchDto;
       final rates = results[1] as List<ExchangeRateRow>;
-      emit(QuickMatchActive(search, exchangeRates: rates));
+      if (rates.isNotEmpty) _cachedExchangeRates = rates;
+      emit(QuickMatchActive(search, exchangeRates: _cachedExchangeRates));
     } on AppFailure catch (e) {
       emit(QuickMatchFailure(e.message));
     } catch (_) {
@@ -249,6 +255,20 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
 
   Future<QuickMatchConfiguration?> defaultConfiguration() async {
     final userCategoryIds = <String>{};
+    final userSportIds = <String>{};
+    if (_onboardingRepository != null) {
+      try {
+        final sportProfiles = await _onboardingRepository.listSportProfiles();
+        for (final sp in sportProfiles) {
+          userSportIds.add(sp.sportId);
+          if (sp.categoryId != null && sp.categoryId!.isNotEmpty) {
+            userCategoryIds.add(sp.categoryId!);
+          }
+        }
+      } catch (_) {
+        // Respaldo: continúa con ratings/catálogo si falla la lectura de perfiles deportivos.
+      }
+    }
     if (_profileRepository != null) {
       try {
         final me = await _profileRepository.getMe();
@@ -271,7 +291,7 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
         sportId: sport.id,
       );
       if (categories.isNotEmpty) {
-        // Prioriza la categoría real del perfil del jugador para evitar 403 al confirmar OPEN_MATCH.
+        // Prioriza la categoría real del perfil del jugador para evitar 403/400 al iniciar o confirmar.
         final matching = categories
             .where((c) => userCategoryIds.contains(c.id))
             .toList();
@@ -285,6 +305,14 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
           QuickMatchSportOption(sport: sport, categories: ordered),
         );
       }
+    }
+    // Coloca primero los deportes que el jugador configuró en su perfil.
+    if (userSportIds.isNotEmpty) {
+      options.sort((a, b) {
+        final aHas = userSportIds.contains(a.sport.id) ? 0 : 1;
+        final bHas = userSportIds.contains(b.sport.id) ? 0 : 1;
+        return aHas.compareTo(bHas);
+      });
     }
     return options.isEmpty ? null : QuickMatchConfiguration(options);
   }

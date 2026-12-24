@@ -130,7 +130,7 @@ class _DiscoverMatchesScreenState extends State<DiscoverMatchesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _DiscoverHeader(onBack: () => context.pop()),
+            _DiscoverHeader(onBack: () => Routes.popOrGoHome(context)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: TextField(

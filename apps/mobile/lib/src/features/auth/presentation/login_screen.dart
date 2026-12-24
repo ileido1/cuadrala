@@ -389,7 +389,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 key: const Key('login.email'),
                 controller: _emailController,
                 enabled: !isBusy,
-                keyboardType: TextInputType.emailAddress,
+                // En Flutter Web, type="email" lanza InvalidStateError en setSelectionRange (CUADRALA-MOBILE-Q).
+                keyboardType: kIsWeb
+                    ? TextInputType.text
+                    : TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
                 style: const TextStyle(

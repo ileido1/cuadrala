@@ -203,6 +203,11 @@ class _OnboardingIdentityPageState extends State<OnboardingIdentityPage> {
                         const SizedBox(height: 16),
                         PhoneFormField(
                           controller: _phoneController,
+                          onChanged: (_) {
+                            if (_phoneError != null) {
+                              setState(() => _phoneError = null);
+                            }
+                          },
                           decoration: InputDecoration(
                             labelText: 'Teléfono (WhatsApp)',
                             hintText: '+58 412 555 1234',

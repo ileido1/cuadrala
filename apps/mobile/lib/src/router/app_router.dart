@@ -322,7 +322,14 @@ final class AppRouter {
 
           // ------------------------------------------------------------------
           // Notification routes — outside the shell (full-screen detail)
+          // IMPORTANT: /notifications/prefs MUST be registered BEFORE
+          // /notifications/:notificationId so GoRouter matches prefs first.
           // ------------------------------------------------------------------
+          GoRoute(
+            name: 'notificationPrefs',
+            path: Routes.notificationPrefs,
+            builder: (context, state) => const NotificationPrefsScreen(),
+          ),
           GoRoute(
             name: 'notificationDetail',
             path: '/notifications/:notificationId',
@@ -331,11 +338,6 @@ final class AppRouter {
                   state.pathParameters['notificationId'] ?? '';
               return NotificationDetailScreen(notificationId: notificationId);
             },
-          ),
-          GoRoute(
-            name: 'notificationPrefs',
-            path: Routes.notificationPrefs,
-            builder: (context, state) => const NotificationPrefsScreen(),
           ),
 
           // ------------------------------------------------------------------

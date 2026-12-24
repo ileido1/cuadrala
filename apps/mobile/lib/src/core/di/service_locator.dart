@@ -169,6 +169,7 @@ Future<void> setupDependencies() async {
       repository: getIt<QuickMatchRepository>(),
       catalogRepository: getIt<CatalogRepository>(),
       profileRepository: getIt<ProfileRepository>(),
+      onboardingRepository: getIt<OnboardingRepository>(),
     ),
   );
 

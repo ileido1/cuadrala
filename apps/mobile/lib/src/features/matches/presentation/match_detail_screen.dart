@@ -148,6 +148,7 @@ final class _MatchDetailView extends StatelessWidget {
                     _Banner(
                       phase: phase,
                       eloChange: loaded.viewerEloChange,
+                      venueIsPartner: m.venueIsPartner,
                     ),
                     if (!m.venueIsPartner) ...[
                       const SizedBox(height: 10),
@@ -302,9 +303,14 @@ final class _LocationRow extends StatelessWidget {
 // ─── Phase banner ─────────────────────────────────────────────────────────────
 
 final class _Banner extends StatelessWidget {
-  const _Banner({required this.phase, this.eloChange});
+  const _Banner({
+    required this.phase,
+    this.eloChange,
+    this.venueIsPartner = true,
+  });
 
   final _Phase phase;
+  final bool venueIsPartner;
 
   /// Cambio de ELO del viewer para este match, si el resultado ya quedó
   /// finalizado (issue #129). `null` mientras sigue pendiente de
@@ -337,7 +343,9 @@ final class _Banner extends StatelessWidget {
         AppIcons.check,
         scheme.primary,
         'Ya estás anotado',
-        'Tu pago está confirmado',
+        venueIsPartner
+            ? 'Tu pago está confirmado'
+            : 'Cupo confirmado · coordina la cancha con el club',
       ),
       _Phase.inProgress => (
         AppIcons.play,
@@ -703,9 +711,12 @@ final class _CourtSection extends StatelessWidget {
       if (index < parts.length) {
         final p = parts[index];
         final isYou = p.userId == loaded.viewerUserId;
-        final confirmed = isYou
-            ? loaded.viewerHasConfirmedPayment
-            : (loaded.participantsConfirmedPayment[p.userId] ?? false);
+        final requiresInAppPayment =
+            m.pricePerPlayerCents > 0 && m.venueIsPartner;
+        final confirmed = !requiresInAppPayment ||
+            (isYou
+                ? loaded.viewerHasConfirmedPayment
+                : (loaded.participantsConfirmedPayment[p.userId] ?? false));
         final status = confirmed
             ? CourtPlayerStatus.paid
             : CourtPlayerStatus.pending;

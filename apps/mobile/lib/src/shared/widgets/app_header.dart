@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_icons.dart';
+import '../../router/routes.dart';
 
 final class AppHeader extends StatelessWidget {
   const AppHeader({
@@ -52,7 +52,8 @@ final class AppHeader extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: showBack
                       ? IconButton(
-                          onPressed: onBack ?? () => context.pop(),
+                          onPressed:
+                              onBack ?? () => Routes.popOrGoHome(context),
                           icon: const Icon(AppIcons.chevronLeft, size: 28),
                         )
                       : null,

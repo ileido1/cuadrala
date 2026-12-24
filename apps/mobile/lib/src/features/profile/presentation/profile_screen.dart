@@ -260,7 +260,7 @@ final class _EditProfileAction extends StatelessWidget {
         child: InkWell(
           key: const ValueKey('profile-edit-action'),
           borderRadius: BorderRadius.circular(16),
-          onTap: () => context.push(Routes.onboarding),
+          onTap: () => context.push(Routes.onboardingEdit),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
@@ -576,7 +576,7 @@ final class _RecentForm extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(14),
               child: Text(
-                'La API actual no expone rival, marcador ni resultados de los últimos partidos.',
+                'Juega y registra tus primeros resultados para ver tu racha reciente.',
                 style: TextStyle(
                   fontSize: 12.5,
                   color: scheme.onSurfaceVariant,
@@ -795,7 +795,7 @@ final class _Tournaments extends StatelessWidget {
                             latest?.tournament.name ??
                                 (vm.tournamentsLoadFailed
                                     ? 'No pudimos cargar tus torneos'
-                                    : 'Todavía no tenés torneos'),
+                                    : 'Todavía no tienes torneos'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
