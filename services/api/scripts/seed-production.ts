@@ -21,7 +21,7 @@ import {
   seedFeeRuleSV,
   seedSportCategoriesSV,
 } from '../prisma/seed_base_catalog.js';
-import type { PrismaClient } from '../src/generated/prisma/client.js';
+import type { Prisma, PrismaClient } from '../src/generated/prisma/client.js';
 import { createPrismaPgAdapterSV } from '../src/infrastructure/prisma_pg_adapter.js';
 import { importCaracasVenuesSV } from './seed-caracas-venues.js';
 
@@ -56,7 +56,7 @@ async function purgeQaSeedDataSV(_prisma: PrismaClient): Promise<void> {
         : [];
     const QA_COURT_IDS = QA_COURTS.map((_c) => _c.id);
 
-    const MATCH_OR = [
+    const MATCH_OR: Prisma.MatchWhereInput[] = [
       ...(QA_COURT_IDS.length > 0 ? [{ courtId: { in: QA_COURT_IDS } }] : []),
       ...(QA_USER_IDS.length > 0 ? [{ organizerUserId: { in: QA_USER_IDS } }] : []),
     ];
@@ -66,7 +66,7 @@ async function purgeQaSeedDataSV(_prisma: PrismaClient): Promise<void> {
         : [];
     const QA_MATCH_IDS = QA_MATCHES.map((_m) => _m.id);
 
-    const TOURNAMENT_OR = [
+    const TOURNAMENT_OR: Prisma.TournamentWhereInput[] = [
       ...(QA_VENUE_IDS.length > 0 ? [{ venueId: { in: QA_VENUE_IDS } }] : []),
       ...(QA_USER_IDS.length > 0 ? [{ organizerUserId: { in: QA_USER_IDS } }] : []),
     ];
@@ -76,9 +76,10 @@ async function purgeQaSeedDataSV(_prisma: PrismaClient): Promise<void> {
         : [];
     const QA_TOURNAMENT_IDS = QA_TOURNAMENTS.map((_t) => _t.id);
 
-    const RESERVATION_OR = [
+    const RESERVATION_OR: Prisma.ReservationWhereInput[] = [
       ...(QA_VENUE_IDS.length > 0 ? [{ venueId: { in: QA_VENUE_IDS } }] : []),
-      ...(QA_USER_IDS.length > 0 ? [{ userId: { in: QA_USER_IDS } }] : []),
+      ...(QA_USER_IDS.length > 0 ? [{ createdByUserId: { in: QA_USER_IDS } }] : []),
+      ...(QA_USER_IDS.length > 0 ? [{ organizerUserId: { in: QA_USER_IDS } }] : []),
       ...(QA_MATCH_IDS.length > 0 ? [{ matchId: { in: QA_MATCH_IDS } }] : []),
     ];
     const QA_RESERVATIONS =
@@ -88,11 +89,10 @@ async function purgeQaSeedDataSV(_prisma: PrismaClient): Promise<void> {
     const QA_RESERVATION_IDS = QA_RESERVATIONS.map((_r) => _r.id);
 
     // 1. Limpiar tablas financieras con ON DELETE RESTRICT antes de borrar reservas/partidos/usuarios.
-    const TX_OR = [
+    const TX_OR: Prisma.TransactionWhereInput[] = [
       ...(QA_USER_IDS.length > 0 ? [{ userId: { in: QA_USER_IDS } }] : []),
       ...(QA_MATCH_IDS.length > 0 ? [{ matchId: { in: QA_MATCH_IDS } }] : []),
       ...(QA_RESERVATION_IDS.length > 0 ? [{ reservationId: { in: QA_RESERVATION_IDS } }] : []),
-      ...(QA_TOURNAMENT_IDS.length > 0 ? [{ tournamentId: { in: QA_TOURNAMENT_IDS } }] : []),
     ];
     const QA_TRANSACTIONS =
       TX_OR.length > 0
@@ -100,21 +100,32 @@ async function purgeQaSeedDataSV(_prisma: PrismaClient): Promise<void> {
         : [];
     const QA_TX_IDS = QA_TRANSACTIONS.map((_t) => _t.id);
 
-    if (QA_RESERVATION_IDS.length > 0 || QA_TX_IDS.length > 0) {
-      await _tx.reservationPaymentLedger.deleteMany({
-        where: {
-          OR: [
-            ...(QA_RESERVATION_IDS.length > 0
-              ? [{ reservationId: { in: QA_RESERVATION_IDS } }]
-              : []),
-            ...(QA_TX_IDS.length > 0 ? [{ transactionId: { in: QA_TX_IDS } }] : []),
-          ],
-        },
-      });
+    const LEDGER_OR: Prisma.ReservationPaymentLedgerWhereInput[] = [
+      ...(QA_RESERVATION_IDS.length > 0
+        ? [{ reservationId: { in: QA_RESERVATION_IDS } }]
+        : []),
+      ...(QA_TX_IDS.length > 0 ? [{ transactionId: { in: QA_TX_IDS } }] : []),
+      ...(QA_USER_IDS.length > 0 ? [{ actorUserId: { in: QA_USER_IDS } }] : []),
+    ];
+    if (LEDGER_OR.length > 0) {
+      await _tx.reservationPaymentLedger.deleteMany({ where: { OR: LEDGER_OR } });
     }
 
     if (QA_TX_IDS.length > 0) {
-      await _tx.transactionReceipt.deleteMany({ where: { transactionId: { in: QA_TX_IDS } } });
+      await _tx.currencyConversionRecord.deleteMany({
+        where: { transactionId: { in: QA_TX_IDS } },
+      });
+    }
+
+    const RECEIPT_OR: Prisma.TransactionReceiptWhereInput[] = [
+      ...(QA_TX_IDS.length > 0 ? [{ transactionId: { in: QA_TX_IDS } }] : []),
+      ...(QA_USER_IDS.length > 0 ? [{ uploaderUserId: { in: QA_USER_IDS } }] : []),
+    ];
+    if (RECEIPT_OR.length > 0) {
+      await _tx.transactionReceipt.deleteMany({ where: { OR: RECEIPT_OR } });
+    }
+
+    if (QA_TX_IDS.length > 0) {
       await _tx.transaction.deleteMany({ where: { id: { in: QA_TX_IDS } } });
     }
 
