@@ -13,19 +13,76 @@
     "description": "Complejo de pádel (Ciudad Pádel) en la terraza del CCCT con canchas techadas y al aire libre.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "06:30", "close": "23:00" },
-      "tuesday": { "open": "06:30", "close": "23:00" },
-      "wednesday": { "open": "06:30", "close": "23:00" },
-      "thursday": { "open": "06:30", "close": "23:00" },
-      "friday": { "open": "06:30", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "07:00", "close": "21:00" }
+      "monday": {
+        "open": "06:30",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "06:30",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "06:30",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "06:30",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "06:30",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1 (Techada)", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2 (Techada)", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3 (Exterior)", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 4 (Exterior)", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1 (Techada)",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2 (Techada)",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3 (Exterior)",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 4 (Exterior)",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -42,18 +99,66 @@
     "description": "Centro de pádel en Santa Fe con canchas panorámicas y academia.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "07:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Panorámica 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Panorámica 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Panorámica 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Panorámica 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Panorámica 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Panorámica 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -70,18 +175,66 @@
     "description": "Club de pádel ubicado en Los Palos Grandes con canchas iluminadas.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -98,18 +251,66 @@
     "description": "Club de pádel en la zona de La Florencia / Sebucán.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -126,18 +327,66 @@
     "description": "Club de pádel ubicado en la Avenida Orinoco de Las Mercedes.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "08:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -154,18 +403,66 @@
     "description": "Club de pádel y pickleball en Las Mercedes.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "08:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pádel 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -182,18 +479,66 @@
     "description": "Club de pádel en San Luis, El Cafetal.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -210,17 +555,56 @@
     "description": "Club de pádel al aire libre en Caurimare / El Cafetal.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -237,19 +621,76 @@
     "description": "Canchas de pádel en el campus de la UCAB, zona oeste de Caracas.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:00" },
-      "tuesday": { "open": "07:00", "close": "22:00" },
-      "wednesday": { "open": "07:00", "close": "22:00" },
-      "thursday": { "open": "07:00", "close": "22:00" },
-      "friday": { "open": "07:00", "close": "22:00" },
-      "saturday": { "open": "07:00", "close": "21:00" },
-      "sunday": { "open": "08:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Arena 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 3",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Arena 1",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -266,19 +707,76 @@
     "description": "Club de pádel y pickleball en la terraza del CC Parque Cerro Verde.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "08:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 2", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pádel 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 2",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -295,17 +793,56 @@
     "description": "Club de pádel en La Lagunita, El Hatillo.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -322,17 +859,56 @@
     "description": "Centro de pádel en Boleíta / Los Dos Caminos.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -349,17 +925,56 @@
     "description": "Club de pádel en La Carlota / Los Dos Caminos.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -376,19 +991,76 @@
     "description": "Complejo multideportivo en Caicaguana con canchas de pádel, beach tennis y pickleball.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:00" },
-      "tuesday": { "open": "07:00", "close": "22:00" },
-      "wednesday": { "open": "07:00", "close": "22:00" },
-      "thursday": { "open": "07:00", "close": "22:00" },
-      "friday": { "open": "07:00", "close": "22:00" },
-      "saturday": { "open": "07:00", "close": "21:00" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pádel 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Beach Tennis 1",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -405,18 +1077,66 @@
     "description": "Club especializado en pickleball con canchas techadas indoor.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:00" },
-      "tuesday": { "open": "07:00", "close": "22:00" },
-      "wednesday": { "open": "07:00", "close": "22:00" },
-      "thursday": { "open": "07:00", "close": "22:00" },
-      "friday": { "open": "07:00", "close": "22:00" },
-      "saturday": { "open": "07:00", "close": "21:00" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Indoor 1", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 2", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 3", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Indoor 1",
+        "sportType": "PICKLEBALL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 2",
+        "sportType": "PICKLEBALL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 3",
+        "sportType": "PICKLEBALL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -433,17 +1153,56 @@
     "description": "Canchas de pickleball en el Boulevard de El Cafetal.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:00" },
-      "tuesday": { "open": "07:00", "close": "22:00" },
-      "wednesday": { "open": "07:00", "close": "22:00" },
-      "thursday": { "open": "07:00", "close": "22:00" },
-      "friday": { "open": "07:00", "close": "22:00" },
-      "saturday": { "open": "07:00", "close": "21:00" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 2", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 2",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -460,17 +1219,56 @@
     "description": "Club y academia de beach tennis en Caracas.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:00" },
-      "tuesday": { "open": "07:00", "close": "22:00" },
-      "wednesday": { "open": "07:00", "close": "22:00" },
-      "thursday": { "open": "07:00", "close": "22:00" },
-      "friday": { "open": "07:00", "close": "22:00" },
-      "saturday": { "open": "07:00", "close": "21:00" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Arena 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Arena 2", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Arena 1",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Arena 2",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -487,18 +1285,66 @@
     "description": "Club tradicional de tenis y pádel en Altamira (acceso según normas del club).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "06:30", "close": "21:30" },
-      "tuesday": { "open": "06:30", "close": "21:30" },
-      "wednesday": { "open": "06:30", "close": "21:30" },
-      "thursday": { "open": "06:30", "close": "21:30" },
-      "friday": { "open": "06:30", "close": "21:30" },
-      "saturday": { "open": "06:30", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "06:30",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arcilla", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arcilla",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -515,18 +1361,66 @@
     "description": "Club de deportes de raqueta en La Castellana con canchas de tenis y pickleball.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -543,18 +1437,66 @@
     "description": "Club social y deportivo en Prados del Este con canchas de tenis, beach tennis y pickleball (acceso para socios e invitados).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Beach Tennis 1",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Pickleball 1",
+        "sportType": "PICKLEBALL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Acrílico",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -571,17 +1513,56 @@
     "description": "Club social y deportivo en Macaracuay con canchas de tenis y beach tennis (acceso para socios e invitados).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Beach Tennis 1",
+        "sportType": "BEACH_TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arena",
+        "durationMinutes": 60,
+        "pricePerHourCents": 3000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -598,17 +1579,56 @@
     "description": "Club deportivo en Valle Arriba con canchas de tenis (acceso según normas del club).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "06:30", "close": "21:30" },
-      "tuesday": { "open": "06:30", "close": "21:30" },
-      "wednesday": { "open": "06:30", "close": "21:30" },
-      "thursday": { "open": "06:30", "close": "21:30" },
-      "friday": { "open": "06:30", "close": "21:30" },
-      "saturday": { "open": "06:30", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "06:30",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "06:30",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      }
     ]
   },
   {
@@ -625,17 +1645,56 @@
     "description": "Club en La Lagunita con canchas de tenis (acceso para socios e invitados).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:00" },
-      "tuesday": { "open": "07:00", "close": "21:00" },
-      "wednesday": { "open": "07:00", "close": "21:00" },
-      "thursday": { "open": "07:00", "close": "21:00" },
-      "friday": { "open": "07:00", "close": "21:00" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arcilla", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Arcilla",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      }
     ]
   },
   {
@@ -652,17 +1711,56 @@
     "description": "Centro deportivo en Los Naranjos con canchas de tenis al aire libre.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "08:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      }
     ]
   },
   {
@@ -679,18 +1777,66 @@
     "description": "Centro deportivo en San Luis, El Cafetal, con canchas de tenis.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "08:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -707,18 +1853,66 @@
     "description": "Club de pádel 100% indoor (bajo techo) en el Centro Comercial Macaracuay.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "08:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Indoor 1", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 2", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 3", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Indoor 1",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 2",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 3",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -735,17 +1929,56 @@
     "description": "Club de pádel en el sureste de Caracas con canchas iluminadas y cafetería.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -762,17 +1995,56 @@
     "description": "Centro de pádel indoor climatizado en La Trinidad.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "23:00" },
-      "tuesday": { "open": "07:00", "close": "23:00" },
-      "wednesday": { "open": "07:00", "close": "23:00" },
-      "thursday": { "open": "07:00", "close": "23:00" },
-      "friday": { "open": "07:00", "close": "23:00" },
-      "saturday": { "open": "07:00", "close": "22:00" },
-      "sunday": { "open": "08:00", "close": "21:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "21:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Indoor 1", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 2", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Indoor 1",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 2",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -789,17 +2061,56 @@
     "description": "Canchas de pádel en el C.C. Millennium Mall, Los Dos Caminos.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -816,17 +2127,56 @@
     "description": "Centro deportivo con canchas de pádel en Los Dos Caminos.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -843,17 +2193,56 @@
     "description": "Club de pádel en el municipio Chacao.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -870,17 +2259,56 @@
     "description": "Club de pádel en el municipio Chacao.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha 2",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -897,17 +2325,56 @@
     "description": "Canchas de pádel bajo techo en La Florida.",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "22:30" },
-      "tuesday": { "open": "07:00", "close": "22:30" },
-      "wednesday": { "open": "07:00", "close": "22:30" },
-      "thursday": { "open": "07:00", "close": "22:30" },
-      "friday": { "open": "07:00", "close": "22:30" },
-      "saturday": { "open": "07:00", "close": "21:30" },
-      "sunday": { "open": "08:00", "close": "20:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "22:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "sunday": {
+        "open": "08:00",
+        "close": "20:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Indoor 1", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
-      { "name": "Cancha Indoor 2", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Indoor 1",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      },
+      {
+        "name": "Cancha Indoor 2",
+        "sportType": "PADEL",
+        "indoor": true,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   },
   {
@@ -924,17 +2391,56 @@
     "description": "Club tradicional de tenis en la Urbanización Miranda (acceso según normas del club).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:00" },
-      "tuesday": { "open": "07:00", "close": "21:00" },
-      "wednesday": { "open": "07:00", "close": "21:00" },
-      "thursday": { "open": "07:00", "close": "21:00" },
-      "friday": { "open": "07:00", "close": "21:00" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:00"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Tenis 2",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      }
     ]
   },
   {
@@ -951,17 +2457,56 @@
     "description": "Club social y deportivo en Maripérez con canchas de tenis y pádel (acceso para socios e invitados).",
     "isPartner": false,
     "openingHours": {
-      "monday": { "open": "07:00", "close": "21:30" },
-      "tuesday": { "open": "07:00", "close": "21:30" },
-      "wednesday": { "open": "07:00", "close": "21:30" },
-      "thursday": { "open": "07:00", "close": "21:30" },
-      "friday": { "open": "07:00", "close": "21:30" },
-      "saturday": { "open": "07:00", "close": "20:00" },
-      "sunday": { "open": "07:00", "close": "19:00" }
+      "monday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "tuesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "wednesday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "thursday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "friday": {
+        "open": "07:00",
+        "close": "21:30"
+      },
+      "saturday": {
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "sunday": {
+        "open": "07:00",
+        "close": "19:00"
+      }
     },
     "courts": [
-      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
-      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+      {
+        "name": "Cancha Tenis 1",
+        "sportType": "TENNIS",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Dura",
+        "durationMinutes": 60,
+        "pricePerHourCents": 2500,
+        "capacity": "1v1 / 2v2"
+      },
+      {
+        "name": "Cancha Pádel 1",
+        "sportType": "PADEL",
+        "indoor": false,
+        "lighting": true,
+        "surfaceType": "Césped sintético",
+        "durationMinutes": 90,
+        "pricePerHourCents": 4000,
+        "capacity": "2v2"
+      }
     ]
   }
 ]

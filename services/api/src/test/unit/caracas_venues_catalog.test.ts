@@ -78,7 +78,7 @@ describe('caracas_venues.json catalog', () => {
     }
   });
 
-  it('should define at least one active-ready court with price 0 and valid sport per club', () => {
+  it('should define at least one active-ready court with reference price and valid sport per club', () => {
     const SPORTS_COVERED = new Set<string>();
 
     for (const VENUE of VENUES) {
@@ -94,7 +94,7 @@ describe('caracas_venues.json catalog', () => {
         SPORTS_COVERED.add(COURT.sportType);
 
         expect(COURT.durationMinutes).toBeGreaterThanOrEqual(60);
-        expect(COURT.pricePerHourCents).toBe(0);
+        expect(COURT.pricePerHourCents).toBeGreaterThan(0);
       }
     }
 

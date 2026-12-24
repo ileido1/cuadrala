@@ -125,25 +125,25 @@ const DEFAULT_OPENING_HOURS: OpeningHoursMap = {
 function defaultCourtsForSportSV(_sport: CaracasSportCode): CaracasCourtSeed[] {
   if (_sport === 'PADEL') {
     return [
-      { name: 'Cancha 1', sportType: 'PADEL', indoor: false, lighting: true, surfaceType: 'Césped sintético', durationMinutes: 90, pricePerHourCents: 0, capacity: '2v2' },
-      { name: 'Cancha 2', sportType: 'PADEL', indoor: false, lighting: true, surfaceType: 'Césped sintético', durationMinutes: 90, pricePerHourCents: 0, capacity: '2v2' },
+      { name: 'Cancha 1', sportType: 'PADEL', indoor: false, lighting: true, surfaceType: 'Césped sintético', durationMinutes: 90, pricePerHourCents: 4000, capacity: '2v2' },
+      { name: 'Cancha 2', sportType: 'PADEL', indoor: false, lighting: true, surfaceType: 'Césped sintético', durationMinutes: 90, pricePerHourCents: 4000, capacity: '2v2' },
     ];
   }
   if (_sport === 'TENNIS') {
     return [
-      { name: 'Cancha Tenis 1', sportType: 'TENNIS', indoor: false, lighting: true, surfaceType: 'Dura', durationMinutes: 60, pricePerHourCents: 0, capacity: '1v1 / 2v2' },
-      { name: 'Cancha Tenis 2', sportType: 'TENNIS', indoor: false, lighting: true, surfaceType: 'Dura', durationMinutes: 60, pricePerHourCents: 0, capacity: '1v1 / 2v2' },
+      { name: 'Cancha Tenis 1', sportType: 'TENNIS', indoor: false, lighting: true, surfaceType: 'Dura', durationMinutes: 60, pricePerHourCents: 2500, capacity: '1v1 / 2v2' },
+      { name: 'Cancha Tenis 2', sportType: 'TENNIS', indoor: false, lighting: true, surfaceType: 'Dura', durationMinutes: 60, pricePerHourCents: 2500, capacity: '1v1 / 2v2' },
     ];
   }
   if (_sport === 'PICKLEBALL') {
     return [
-      { name: 'Cancha Pickleball 1', sportType: 'PICKLEBALL', indoor: false, lighting: true, surfaceType: 'Acrílico', durationMinutes: 60, pricePerHourCents: 0, capacity: '2v2' },
-      { name: 'Cancha Pickleball 2', sportType: 'PICKLEBALL', indoor: false, lighting: true, surfaceType: 'Acrílico', durationMinutes: 60, pricePerHourCents: 0, capacity: '2v2' },
+      { name: 'Cancha Pickleball 1', sportType: 'PICKLEBALL', indoor: false, lighting: true, surfaceType: 'Acrílico', durationMinutes: 60, pricePerHourCents: 2500, capacity: '2v2' },
+      { name: 'Cancha Pickleball 2', sportType: 'PICKLEBALL', indoor: false, lighting: true, surfaceType: 'Acrílico', durationMinutes: 60, pricePerHourCents: 2500, capacity: '2v2' },
     ];
   }
   return [
-    { name: 'Cancha Arena 1', sportType: 'BEACH_TENNIS', indoor: false, lighting: true, surfaceType: 'Arena', durationMinutes: 60, pricePerHourCents: 0, capacity: '2v2' },
-    { name: 'Cancha Arena 2', sportType: 'BEACH_TENNIS', indoor: false, lighting: true, surfaceType: 'Arena', durationMinutes: 60, pricePerHourCents: 0, capacity: '2v2' },
+    { name: 'Cancha Arena 1', sportType: 'BEACH_TENNIS', indoor: false, lighting: true, surfaceType: 'Arena', durationMinutes: 60, pricePerHourCents: 3000, capacity: '2v2' },
+    { name: 'Cancha Arena 2', sportType: 'BEACH_TENNIS', indoor: false, lighting: true, surfaceType: 'Arena', durationMinutes: 60, pricePerHourCents: 3000, capacity: '2v2' },
   ];
 }
 

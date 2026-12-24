@@ -506,7 +506,7 @@ final class _InfoTilesRow extends StatelessWidget {
           Expanded(
             child: _InfoTile(
               icon: AppIcons.info,
-              label: 'Precio',
+              label: m.venueIsPartner ? 'Precio' : 'Precio ref.',
               child: hasPrice
                   ? DualPrice(
                       alignEnd: false,

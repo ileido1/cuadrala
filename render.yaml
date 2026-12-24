@@ -21,8 +21,9 @@ services:
     # igual (typescript entra como transitiva) y falla con TS7016 en cada
     # import de express.
     # `postinstall` ya corre `prisma generate`; migrate deploy aplica las
-    # migraciones pendientes antes de compilar.
-    buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run build
+    # migraciones pendientes y seed:prod barre datos QA e importa clubes reales
+    # de Caracas de forma idempotente antes de compilar.
+    buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run seed:prod && npm run build
     startCommand: npm start
     healthCheckPath: /api/v1/health
     envVars:

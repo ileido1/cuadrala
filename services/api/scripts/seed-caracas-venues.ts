@@ -127,12 +127,22 @@ export async function importCaracasVenuesSV(_prisma: PrismaClient): Promise<{
 
     const EXISTING_COURTS = await _prisma.court.findMany({
       where: { venueId: VENUE.id },
-      select: { name: true },
+      select: { id: true, name: true, pricePerHourCents: true },
     });
-    const EXISTING_NAMES = new Set(EXISTING_COURTS.map((_c) => _c.name));
+    const EXISTING_BY_NAME = new Map(EXISTING_COURTS.map((_c) => [_c.name, _c]));
 
     for (const COURT of ITEM.courts) {
-      if (EXISTING_NAMES.has(COURT.name)) continue;
+      const EXISTING_COURT = EXISTING_BY_NAME.get(COURT.name);
+      if (EXISTING_COURT !== undefined) {
+        // Si la cancha estaba sin precio (0/null), carga el precio referencial del catálogo.
+        if ((EXISTING_COURT.pricePerHourCents ?? 0) === 0 && COURT.pricePerHourCents > 0) {
+          await _prisma.court.update({
+            where: { id: EXISTING_COURT.id },
+            data: { pricePerHourCents: COURT.pricePerHourCents },
+          });
+        }
+        continue;
+      }
       await _prisma.court.create({
         data: {
           venueId: VENUE.id,
