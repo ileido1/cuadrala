@@ -72,6 +72,8 @@ export type MatchDetailDTO = MatchListItemDTO & {
   blockEndsAt: Date | null;
   courtId: string | null;
   venueId: string | null;
+  /** `true` si la sede asociada está afiliada con pagos in-app; `false` si es club de directorio. */
+  venueIsPartner?: boolean;
   clubName?: string | null | undefined;
   courtName?: string | null | undefined;
   locationLabel?: string | null | undefined;

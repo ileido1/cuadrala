@@ -144,6 +144,7 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
               select: {
                 id: true,
                 name: true,
+                isPartner: true,
                 pricingCurrency: true,
                 displayCurrency: true,
                 addressLine1: true,
@@ -212,6 +213,9 @@ export class PrismaMatchQueryRepository implements MatchQueryRepository {
         : matchBlockEndsAtSV(ROW.scheduledAt, ROW.reservation?.durationMinutes ?? null),
       courtId: ROW.courtId,
       venueId: ROW.court?.venue.id ?? null,
+      ...(ROW.court?.venue !== undefined
+        ? { venueIsPartner: ROW.court.venue.isPartner }
+        : {}),
       ...(CLUB_NAME !== undefined ? { clubName: CLUB_NAME } : {}),
       ...(COURT_NAME !== undefined ? { courtName: COURT_NAME } : {}),
       ...(LOCATION_LABEL !== undefined ? { locationLabel: LOCATION_LABEL } : {}),

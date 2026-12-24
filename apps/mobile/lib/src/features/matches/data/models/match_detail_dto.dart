@@ -50,6 +50,7 @@ final class MatchDetailDto {
     this.organizerUserId,
     this.blockEndsAt,
     this.resultDraftStatus,
+    this.venueIsPartner = true,
   });
 
   final String id;
@@ -85,6 +86,9 @@ final class MatchDetailDto {
 
   /// Estado del último borrador de resultado (`DRAFT`, `REJECTED`, `FINALIZED`), si existe.
   final String? resultDraftStatus;
+
+  /// `true` si la sede está afiliada (pagos/reservas in-app); `false` si es club de directorio.
+  final bool venueIsPartner;
 
   //? Las APIs viejas no mandan `organizerUserId`; ahí se mantiene la regla
   //? anterior (el primer participante es quien creó la partida).
@@ -148,6 +152,7 @@ final class MatchDetailDto {
       resultDraftStatus: json['resultDraft'] is Map<String, Object?>
           ? (json['resultDraft'] as Map<String, Object?>)['status'] as String?
           : null,
+      venueIsPartner: json['venueIsPartner'] as bool? ?? true,
     );
   }
 }

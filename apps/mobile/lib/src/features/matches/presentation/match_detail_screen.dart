@@ -39,8 +39,11 @@ _Phase _phaseFor(MatchDetailLoaded l) {
   if (m.status == 'FINISHED') return _Phase.played;
   if (m.status == 'IN_PROGRESS') return _Phase.inProgress;
   if (!l.isParticipant) return _Phase.browse;
-  final hasPrice = m.pricePerPlayerCents > 0;
-  if (!hasPrice || l.viewerHasConfirmedPayment) return _Phase.confirmed;
+  // Los clubes de directorio (no afiliados) omiten la pasarela de pago in-app.
+  final requiresInAppPayment = m.pricePerPlayerCents > 0 && m.venueIsPartner;
+  if (!requiresInAppPayment || l.viewerHasConfirmedPayment) {
+    return _Phase.confirmed;
+  }
   if (l.viewerHasPendingPayment) return _Phase.pending;
   return _Phase.joined;
 }
@@ -146,6 +149,10 @@ final class _MatchDetailView extends StatelessWidget {
                       phase: phase,
                       eloChange: loaded.viewerEloChange,
                     ),
+                    if (!m.venueIsPartner) ...[
+                      const SizedBox(height: 10),
+                      const _DirectoryVenueNotice(),
+                    ],
                     const SizedBox(height: 14),
                     _InfoTilesRow(
                       match: m,
@@ -406,6 +413,42 @@ final class _Banner extends StatelessWidget {
     final delta = next - previous;
     final sign = delta >= 0 ? '+' : '';
     return 'Tu ELO: $previous → $next ($sign$delta)';
+  }
+}
+
+/// Aviso informativo cuando la sede pertenece al directorio y aún no está afiliada.
+final class _DirectoryVenueNotice extends StatelessWidget {
+  const _DirectoryVenueNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('match.detail.directory_notice'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(AppIcons.info, size: 18, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Club en directorio: coordina y reserva la cancha directamente con el club.',
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.35,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

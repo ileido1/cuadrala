@@ -1,0 +1,163 @@
+/**
+ * Importador idempotente del directorio de clubes de Caracas (Fase 1).
+ *
+ * Crea o actualiza los clubes definidos en `prisma/data/caracas_venues.json`
+ * usando `placeId` como llave natural única, sin sobreescribir `isPartner`
+ * ni `phone` cuando una sede ya fue actualizada manualmente en producción.
+ *
+ * Ejecutar: `npm run seed:caracas` (requiere DATABASE_URL).
+ */
+import 'dotenv/config';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import type { Prisma, SportType } from '../src/generated/prisma/client.js';
+import { createPrismaPgAdapterSV } from '../src/infrastructure/prisma_pg_adapter.js';
+
+type CaracasCourtSeed = {
+  name: string;
+  sportType: SportType;
+  indoor: boolean;
+  lighting: boolean;
+  surfaceType: string | null;
+  durationMinutes: number;
+  pricePerHourCents: number;
+  capacity: string | null;
+};
+
+type CaracasVenueSeed = {
+  placeId: string;
+  name: string;
+  address: string;
+  addressLine1: string;
+  addressCity: string;
+  addressState: string;
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+  phone: string | null;
+  description: string | null;
+  isPartner: boolean;
+  openingHours: Record<string, { open: string; close: string }>;
+  courts: CaracasCourtSeed[];
+};
+
+const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
+const CATALOG_PATH = resolve(CURRENT_DIR, '../prisma/data/caracas_venues.json');
+
+async function seedCaracasVenuesSV(): Promise<void> {
+  const DATABASE_URL = process.env.DATABASE_URL;
+  if (DATABASE_URL === undefined || DATABASE_URL === '') {
+    throw new Error('DATABASE_URL es obligatoria para importar los clubes de Caracas.');
+  }
+
+  const RAW = readFileSync(CATALOG_PATH, 'utf-8');
+  const VENUES = JSON.parse(RAW) as CaracasVenueSeed[];
+
+  const { prisma: PRISMA, pool: POOL } = createPrismaPgAdapterSV(DATABASE_URL);
+
+  let venuesCreated = 0;
+  let venuesUpdated = 0;
+  let courtsCreated = 0;
+
+  try {
+    for (const ITEM of VENUES) {
+      const EXISTING = await PRISMA.venue.findUnique({
+        where: { placeId: ITEM.placeId },
+        select: { id: true, phone: true },
+      });
+
+      const VENUE = await PRISMA.venue.upsert({
+        where: { placeId: ITEM.placeId },
+        create: {
+          placeId: ITEM.placeId,
+          name: ITEM.name,
+          address: ITEM.address,
+          formattedAddress: ITEM.address,
+          addressLine1: ITEM.addressLine1,
+          addressCity: ITEM.addressCity,
+          addressState: ITEM.addressState,
+          addressCountry: 'Venezuela',
+          countryCode: ITEM.countryCode,
+          latitude: ITEM.latitude,
+          longitude: ITEM.longitude,
+          phone: ITEM.phone,
+          description: ITEM.description,
+          openingHours: ITEM.openingHours as Prisma.InputJsonValue,
+          isPartner: ITEM.isPartner,
+          displayCurrency: 'USD',
+          pricingCurrency: 'USD',
+        },
+        update: {
+          name: ITEM.name,
+          address: ITEM.address,
+          formattedAddress: ITEM.address,
+          addressLine1: ITEM.addressLine1,
+          addressCity: ITEM.addressCity,
+          addressState: ITEM.addressState,
+          latitude: ITEM.latitude,
+          longitude: ITEM.longitude,
+          description: ITEM.description,
+          openingHours: ITEM.openingHours as Prisma.InputJsonValue,
+          // Conserva el teléfono cargado manualmente si el JSON aún tiene null.
+          ...(EXISTING?.phone == null && ITEM.phone !== null ? { phone: ITEM.phone } : {}),
+        },
+        select: { id: true },
+      });
+
+      if (EXISTING === null) {
+        venuesCreated += 1;
+      } else {
+        venuesUpdated += 1;
+      }
+
+      // Asegura configuración de zona horaria de Caracas para el cálculo de bloques.
+      await PRISMA.venueMonetizationSettings.upsert({
+        where: { venueId: VENUE.id },
+        create: {
+          venueId: VENUE.id,
+          timezone: 'America/Caracas',
+        },
+        update: {},
+      });
+
+      const EXISTING_COURTS = await PRISMA.court.findMany({
+        where: { venueId: VENUE.id },
+        select: { name: true },
+      });
+      const EXISTING_NAMES = new Set(EXISTING_COURTS.map((_c) => _c.name));
+
+      for (const COURT of ITEM.courts) {
+        if (EXISTING_NAMES.has(COURT.name)) continue;
+        await PRISMA.court.create({
+          data: {
+            venueId: VENUE.id,
+            name: COURT.name,
+            sportType: COURT.sportType,
+            indoor: COURT.indoor,
+            lighting: COURT.lighting,
+            surfaceType: COURT.surfaceType,
+            durationMinutes: COURT.durationMinutes,
+            pricePerHourCents: COURT.pricePerHourCents,
+            capacity: COURT.capacity,
+            status: 'ACTIVE',
+          },
+        });
+        courtsCreated += 1;
+      }
+    }
+
+    console.info(
+      `[seed:caracas] Listo: ${venuesCreated} clubes creados, ${venuesUpdated} actualizados, ${courtsCreated} canchas nuevas (total catálogo: ${VENUES.length}).`,
+    );
+  } finally {
+    await PRISMA.$disconnect();
+    await POOL.end();
+  }
+}
+
+seedCaracasVenuesSV().catch((_err) => {
+  console.error('[seed:caracas] Error importando clubes de Caracas:', _err);
+  process.exitCode = 1;
+});

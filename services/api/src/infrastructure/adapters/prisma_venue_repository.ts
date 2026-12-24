@@ -25,6 +25,7 @@ const VENUE_LIST_SELECT = {
   openingHours: true,
   courts: { where: { status: 'ACTIVE' as const }, select: { sportType: true } },
   countryCode: true,
+  isPartner: true,
   monetizationSettings: { select: { timezone: true } },
 } as const;
 
@@ -67,6 +68,7 @@ type VenueListRow = {
   courts: { sportType: string }[];
   distanceKm?: number | null;
   countryCode: string;
+  isPartner?: boolean;
   monetizationSettings: { timezone: string } | null;
 };
 
@@ -92,6 +94,7 @@ export function mapVenueListItemSV(_venue: VenueListRow): VenueListItemDTO {
     countryCode: _venue.countryCode,
     // A7: sin fallback silencioso en la API — null se resuelve en el consumidor web.
     timezone: _venue.monetizationSettings?.timezone ?? null,
+    isPartner: _venue.isPartner ?? false,
   };
 }
 
@@ -115,6 +118,7 @@ function mapVenueDetailSV(_venue: {
   countryCode: string;
   imageUrl: string | null;
   averageRating: number | null;
+  isPartner: boolean;
   monetizationSettings: { timezone: string } | null;
   _count: { courts: number };
   courts: { sportType: string }[];
@@ -149,6 +153,7 @@ function mapVenueDetailSV(_venue: {
     imageUrl: _venue.imageUrl,
     averageRating: _venue.averageRating,
     sports: [...new Set(_venue.courts.map((_c) => _c.sportType))],
+    isPartner: _venue.isPartner,
   };
 }
 
@@ -373,6 +378,7 @@ export class PrismaVenueRepository implements VenueRepository {
         countryCode: true,
         imageUrl: true,
         averageRating: true,
+        isPartner: true,
         monetizationSettings: { select: { timezone: true } },
         _count: { select: { courts: true } },
         courts: { where: { status: 'ACTIVE' }, select: { sportType: true } },

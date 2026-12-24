@@ -651,6 +651,9 @@ model Venue {
   countryCode       String       @default("VE")
   /// Moneda de obligación / pricing (Modelo C — capa comercial).
   pricingCurrency   CurrencyCode @default(BS)
+  /// Indica si la sede está afiliada a Cuádrala (pagos/reservas in-app).
+  /// `false` = club en directorio informativo (Fase 1); los jugadores coordinan cancha directo.
+  isPartner         Boolean      @default(false)
   /// Usuario propietario de la sede (nullable para compatibilidad hacia atrás).
   ownerUserId       String?      @unique
   owner             User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)

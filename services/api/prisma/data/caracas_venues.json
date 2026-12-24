@@ -1,0 +1,694 @@
+[
+  {
+    "placeId": "caracas:vip-padel-club-ccct",
+    "name": "VIP Pádel Club CCCT",
+    "address": "CCCT Nivel Terraza, Chuao, Municipio Chacao, Caracas",
+    "addressLine1": "CCCT Nivel Terraza, Chuao",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4847,
+    "longitude": -66.8543,
+    "phone": null,
+    "description": "Complejo de pádel (Ciudad Pádel) en la terraza del CCCT con canchas techadas y al aire libre.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "06:30", "close": "23:00" },
+      "tuesday": { "open": "06:30", "close": "23:00" },
+      "wednesday": { "open": "06:30", "close": "23:00" },
+      "thursday": { "open": "06:30", "close": "23:00" },
+      "friday": { "open": "06:30", "close": "23:00" },
+      "saturday": { "open": "07:00", "close": "22:00" },
+      "sunday": { "open": "07:00", "close": "21:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1 (Techada)", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2 (Techada)", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3 (Exterior)", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 4 (Exterior)", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:capital-sports-padel-center",
+    "name": "Capital Sports Padel Center",
+    "address": "Urb. Santa Fe, Municipio Baruta, Caracas",
+    "addressLine1": "Urb. Santa Fe",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4535,
+    "longitude": -66.8758,
+    "phone": null,
+    "description": "Centro de pádel en Santa Fe con canchas panorámicas y academia.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "23:00" },
+      "tuesday": { "open": "07:00", "close": "23:00" },
+      "wednesday": { "open": "07:00", "close": "23:00" },
+      "thursday": { "open": "07:00", "close": "23:00" },
+      "friday": { "open": "07:00", "close": "23:00" },
+      "saturday": { "open": "07:00", "close": "22:00" },
+      "sunday": { "open": "07:00", "close": "21:00" }
+    },
+    "courts": [
+      { "name": "Cancha Panorámica 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Panorámica 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Panorámica 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:caracas-padel-club",
+    "name": "Caracas Padel Club",
+    "address": "2da Av. Los Palos Grandes, entre 5ta y 6ta Transversal, Municipio Chacao, Caracas",
+    "addressLine1": "2da Av. Los Palos Grandes, entre 5ta y 6ta Transv.",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4998,
+    "longitude": -66.8439,
+    "phone": null,
+    "description": "Club de pádel ubicado en Los Palos Grandes con canchas iluminadas.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:club-padel-venezuela",
+    "name": "Club Padel Venezuela",
+    "address": "Calle La Florencia, Urb. La Florencia / Sebucán, Municipio Sucre, Caracas",
+    "addressLine1": "Calle La Florencia, Urb. La Florencia",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4946,
+    "longitude": -66.8321,
+    "phone": null,
+    "description": "Club de pádel en la zona de La Florencia / Sebucán.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:top-padel-las-mercedes",
+    "name": "Top Padel Las Mercedes",
+    "address": "Av. Orinoco, Urb. Las Mercedes, Municipio Baruta, Caracas",
+    "addressLine1": "Av. Orinoco, Las Mercedes",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4812,
+    "longitude": -66.8615,
+    "phone": null,
+    "description": "Club de pádel ubicado en la Avenida Orinoco de Las Mercedes.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "23:00" },
+      "tuesday": { "open": "07:00", "close": "23:00" },
+      "wednesday": { "open": "07:00", "close": "23:00" },
+      "thursday": { "open": "07:00", "close": "23:00" },
+      "friday": { "open": "07:00", "close": "23:00" },
+      "saturday": { "open": "07:00", "close": "22:00" },
+      "sunday": { "open": "08:00", "close": "21:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:las-mercedes-padel-club",
+    "name": "Las Mercedes Padel Club",
+    "address": "Urb. Las Mercedes, Municipio Baruta, Caracas",
+    "addressLine1": "Urb. Las Mercedes",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4789,
+    "longitude": -66.8592,
+    "phone": null,
+    "description": "Club de pádel y pickleball en Las Mercedes.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "23:00" },
+      "tuesday": { "open": "07:00", "close": "23:00" },
+      "wednesday": { "open": "07:00", "close": "23:00" },
+      "thursday": { "open": "07:00", "close": "23:00" },
+      "friday": { "open": "07:00", "close": "23:00" },
+      "saturday": { "open": "07:00", "close": "22:00" },
+      "sunday": { "open": "08:00", "close": "21:00" }
+    },
+    "courts": [
+      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:padel-159-san-luis",
+    "name": "Padel 159 San Luis",
+    "address": "Av. Principal de San Luis, El Cafetal, Municipio Baruta, Caracas",
+    "addressLine1": "Av. Principal de San Luis, El Cafetal",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4678,
+    "longitude": -66.8351,
+    "phone": null,
+    "description": "Club de pádel en San Luis, El Cafetal.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:wild-padel-caurimare",
+    "name": "Wild Padel",
+    "address": "Av. La Guairita, Calle Reyna, Caurimare / El Cafetal, Municipio Baruta, Caracas",
+    "addressLine1": "Av. La Guairita, Calle Reyna, Caurimare",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4649,
+    "longitude": -66.8245,
+    "phone": null,
+    "description": "Club de pádel al aire libre en Caurimare / El Cafetal.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:padel-ucab",
+    "name": "Padel UCAB",
+    "address": "Av. Teherán, Urb. Montalbán, Campus UCAB, Municipio Libertador, Caracas",
+    "addressLine1": "Av. Teherán, Campus UCAB, Montalbán",
+    "addressCity": "Caracas",
+    "addressState": "Distrito Capital",
+    "countryCode": "VE",
+    "latitude": 10.4643,
+    "longitude": -66.9765,
+    "phone": null,
+    "description": "Canchas de pádel en el campus de la UCAB, zona oeste de Caracas.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:00" },
+      "tuesday": { "open": "07:00", "close": "22:00" },
+      "wednesday": { "open": "07:00", "close": "22:00" },
+      "thursday": { "open": "07:00", "close": "22:00" },
+      "friday": { "open": "07:00", "close": "22:00" },
+      "saturday": { "open": "07:00", "close": "21:00" },
+      "sunday": { "open": "08:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 3", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:venplay-cerro-verde",
+    "name": "Venplay Padel & Pickleball Club",
+    "address": "CC Parque Cerro Verde, Nivel Techo (Piso 5), Los Naranjos, Municipio El Hatillo, Caracas",
+    "addressLine1": "CC Parque Cerro Verde, Nivel Techo (Piso 5), Los Naranjos",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4538,
+    "longitude": -66.8359,
+    "phone": null,
+    "description": "Club de pádel y pickleball en la terraza del CC Parque Cerro Verde.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "23:00" },
+      "tuesday": { "open": "07:00", "close": "23:00" },
+      "wednesday": { "open": "07:00", "close": "23:00" },
+      "thursday": { "open": "07:00", "close": "23:00" },
+      "friday": { "open": "07:00", "close": "23:00" },
+      "saturday": { "open": "07:00", "close": "22:00" },
+      "sunday": { "open": "08:00", "close": "21:00" }
+    },
+    "courts": [
+      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 2", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:alto-padel-caracas",
+    "name": "Alto Padel Caracas",
+    "address": "Av. Central de La Lagunita, Municipio El Hatillo, Caracas",
+    "addressLine1": "Av. Central de La Lagunita",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4274,
+    "longitude": -66.8198,
+    "phone": null,
+    "description": "Club de pádel en La Lagunita, El Hatillo.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:ace-padel-center",
+    "name": "Ace Padel Center",
+    "address": "Urb. Boleíta / Los Dos Caminos, Municipio Sucre, Caracas",
+    "addressLine1": "Urb. Boleíta / Los Dos Caminos",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4932,
+    "longitude": -66.8264,
+    "phone": null,
+    "description": "Centro de pádel en Boleíta / Los Dos Caminos.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": true, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:black-padel-caracas",
+    "name": "Black Padel",
+    "address": "Urb. La Carlota / Los Dos Caminos, Municipio Sucre, Caracas",
+    "addressLine1": "Urb. La Carlota / Los Dos Caminos",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4879,
+    "longitude": -66.8342,
+    "phone": null,
+    "description": "Club de pádel en La Carlota / Los Dos Caminos.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:30" },
+      "tuesday": { "open": "07:00", "close": "22:30" },
+      "wednesday": { "open": "07:00", "close": "22:30" },
+      "thursday": { "open": "07:00", "close": "22:30" },
+      "friday": { "open": "07:00", "close": "22:30" },
+      "saturday": { "open": "07:00", "close": "21:30" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:caicaguana-sport-park",
+    "name": "Caicaguana Sport Park",
+    "address": "Calle La Cima, Urb. Caicaguana, Municipio El Hatillo, Caracas",
+    "addressLine1": "Calle La Cima, Urb. Caicaguana",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4316,
+    "longitude": -66.7995,
+    "phone": null,
+    "description": "Complejo multideportivo en Caicaguana con canchas de pádel, beach tennis y pickleball.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:00" },
+      "tuesday": { "open": "07:00", "close": "22:00" },
+      "wednesday": { "open": "07:00", "close": "22:00" },
+      "thursday": { "open": "07:00", "close": "22:00" },
+      "friday": { "open": "07:00", "close": "22:00" },
+      "saturday": { "open": "07:00", "close": "21:00" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pádel 2", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:picklebox-caracas",
+    "name": "Picklebox",
+    "address": "Calle Las Canteras, Galpón N° 1, Macaracuay / Hacienda El Encantado, Municipio El Hatillo, Caracas",
+    "addressLine1": "Calle Las Canteras, Galpón N° 1, El Encantado",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4581,
+    "longitude": -66.8092,
+    "phone": null,
+    "description": "Club especializado en pickleball con canchas techadas indoor.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:00" },
+      "tuesday": { "open": "07:00", "close": "22:00" },
+      "wednesday": { "open": "07:00", "close": "22:00" },
+      "thursday": { "open": "07:00", "close": "22:00" },
+      "friday": { "open": "07:00", "close": "22:00" },
+      "saturday": { "open": "07:00", "close": "21:00" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha Indoor 1", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Indoor 2", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Indoor 3", "sportType": "PICKLEBALL", "indoor": true, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:las-canchitas-el-cafetal",
+    "name": "Las Canchitas by La Cocina",
+    "address": "Final Av. Raúl Leoni, Boulevard de El Cafetal, Municipio Baruta, Caracas",
+    "addressLine1": "Final Av. Raúl Leoni, Boulevard de El Cafetal",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4671,
+    "longitude": -66.8315,
+    "phone": null,
+    "description": "Canchas de pickleball en el Boulevard de El Cafetal.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:00" },
+      "tuesday": { "open": "07:00", "close": "22:00" },
+      "wednesday": { "open": "07:00", "close": "22:00" },
+      "thursday": { "open": "07:00", "close": "22:00" },
+      "friday": { "open": "07:00", "close": "22:00" },
+      "saturday": { "open": "07:00", "close": "21:00" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 2", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:playa-seca-sports",
+    "name": "Playa Seca Sports",
+    "address": "Zona Este de Caracas, Municipio Baruta, Caracas",
+    "addressLine1": "Zona Este de Caracas",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4712,
+    "longitude": -66.8476,
+    "phone": null,
+    "description": "Club y academia de beach tennis en Caracas.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "22:00" },
+      "tuesday": { "open": "07:00", "close": "22:00" },
+      "wednesday": { "open": "07:00", "close": "22:00" },
+      "thursday": { "open": "07:00", "close": "22:00" },
+      "friday": { "open": "07:00", "close": "22:00" },
+      "saturday": { "open": "07:00", "close": "21:00" },
+      "sunday": { "open": "08:00", "close": "20:00" }
+    },
+    "courts": [
+      { "name": "Cancha Arena 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Arena 2", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:altamira-tennis-club",
+    "name": "Altamira Tennis Club (ATC)",
+    "address": "Av. San Juan Bosco, Altamira, Municipio Chacao, Caracas",
+    "addressLine1": "Av. San Juan Bosco, Altamira",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.5048,
+    "longitude": -66.8489,
+    "phone": null,
+    "description": "Club tradicional de tenis y pádel en Altamira (acceso según normas del club).",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "06:30", "close": "21:30" },
+      "tuesday": { "open": "06:30", "close": "21:30" },
+      "wednesday": { "open": "06:30", "close": "21:30" },
+      "thursday": { "open": "06:30", "close": "21:30" },
+      "friday": { "open": "06:30", "close": "21:30" },
+      "saturday": { "open": "06:30", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arcilla", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Pádel 1", "sportType": "PADEL", "indoor": false, "lighting": true, "surfaceType": "Césped sintético", "durationMinutes": 90, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:caracas-racquet-club",
+    "name": "Caracas Racquet Club",
+    "address": "Urb. La Castellana, Municipio Chacao, Caracas",
+    "addressLine1": "Urb. La Castellana",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.5021,
+    "longitude": -66.8548,
+    "phone": null,
+    "description": "Club de deportes de raqueta en La Castellana con canchas de tenis y pickleball.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:30" },
+      "tuesday": { "open": "07:00", "close": "21:30" },
+      "wednesday": { "open": "07:00", "close": "21:30" },
+      "thursday": { "open": "07:00", "close": "21:30" },
+      "friday": { "open": "07:00", "close": "21:30" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:centro-italo-venezolano",
+    "name": "Centro Ítalo Venezolano (CIV)",
+    "address": "Av. Río Paragua, Urb. Prados del Este, Municipio Baruta, Caracas",
+    "addressLine1": "Av. Río Paragua, Prados del Este",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4436,
+    "longitude": -66.8794,
+    "phone": null,
+    "description": "Club social y deportivo en Prados del Este con canchas de tenis, beach tennis y pickleball (acceso para socios e invitados).",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:30" },
+      "tuesday": { "open": "07:00", "close": "21:30" },
+      "wednesday": { "open": "07:00", "close": "21:30" },
+      "thursday": { "open": "07:00", "close": "21:30" },
+      "friday": { "open": "07:00", "close": "21:30" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" },
+      { "name": "Cancha Pickleball 1", "sportType": "PICKLEBALL", "indoor": false, "lighting": true, "surfaceType": "Acrílico", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:centro-portugues-caracas",
+    "name": "Centro Portugués",
+    "address": "Av. Luis de Camoes, Urb. Macaracuay, Municipio Sucre, Caracas",
+    "addressLine1": "Av. Luis de Camoes, Macaracuay",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4648,
+    "longitude": -66.8152,
+    "phone": null,
+    "description": "Club social y deportivo en Macaracuay con canchas de tenis y beach tennis (acceso para socios e invitados).",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:30" },
+      "tuesday": { "open": "07:00", "close": "21:30" },
+      "wednesday": { "open": "07:00", "close": "21:30" },
+      "thursday": { "open": "07:00", "close": "21:30" },
+      "friday": { "open": "07:00", "close": "21:30" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Beach Tennis 1", "sportType": "BEACH_TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arena", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:valle-arriba-athletic-club",
+    "name": "Valle Arriba Athletic Club",
+    "address": "Urb. Valle Arriba, Municipio Baruta, Caracas",
+    "addressLine1": "Urb. Valle Arriba",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4706,
+    "longitude": -66.8672,
+    "phone": null,
+    "description": "Club deportivo en Valle Arriba con canchas de tenis (acceso según normas del club).",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "06:30", "close": "21:30" },
+      "tuesday": { "open": "06:30", "close": "21:30" },
+      "wednesday": { "open": "06:30", "close": "21:30" },
+      "thursday": { "open": "06:30", "close": "21:30" },
+      "friday": { "open": "06:30", "close": "21:30" },
+      "saturday": { "open": "06:30", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:la-lagunita-country-club",
+    "name": "La Lagunita Country Club",
+    "address": "Av. Principal de La Lagunita, Municipio El Hatillo, Caracas",
+    "addressLine1": "Av. Principal de La Lagunita",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4229,
+    "longitude": -66.8235,
+    "phone": null,
+    "description": "Club en La Lagunita con canchas de tenis (acceso para socios e invitados).",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:00" },
+      "tuesday": { "open": "07:00", "close": "21:00" },
+      "wednesday": { "open": "07:00", "close": "21:00" },
+      "thursday": { "open": "07:00", "close": "21:00" },
+      "friday": { "open": "07:00", "close": "21:00" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "07:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Arcilla", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:sport-center-los-naranjos",
+    "name": "Sport Center Los Naranjos",
+    "address": "Urb. Los Naranjos del Cafetal, Municipio El Hatillo, Caracas",
+    "addressLine1": "Urb. Los Naranjos del Cafetal",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4519,
+    "longitude": -66.8327,
+    "phone": null,
+    "description": "Centro deportivo en Los Naranjos con canchas de tenis al aire libre.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:30" },
+      "tuesday": { "open": "07:00", "close": "21:30" },
+      "wednesday": { "open": "07:00", "close": "21:30" },
+      "thursday": { "open": "07:00", "close": "21:30" },
+      "friday": { "open": "07:00", "close": "21:30" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "08:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+    ]
+  },
+  {
+    "placeId": "caracas:centro-deportivo-san-luis",
+    "name": "Centro Deportivo San Luis",
+    "address": "Urb. San Luis, El Cafetal, Municipio Baruta, Caracas",
+    "addressLine1": "Urb. San Luis, El Cafetal",
+    "addressCity": "Caracas",
+    "addressState": "Miranda",
+    "countryCode": "VE",
+    "latitude": 10.4685,
+    "longitude": -66.8364,
+    "phone": null,
+    "description": "Centro deportivo en San Luis, El Cafetal, con canchas de tenis.",
+    "isPartner": false,
+    "openingHours": {
+      "monday": { "open": "07:00", "close": "21:30" },
+      "tuesday": { "open": "07:00", "close": "21:30" },
+      "wednesday": { "open": "07:00", "close": "21:30" },
+      "thursday": { "open": "07:00", "close": "21:30" },
+      "friday": { "open": "07:00", "close": "21:30" },
+      "saturday": { "open": "07:00", "close": "20:00" },
+      "sunday": { "open": "08:00", "close": "19:00" }
+    },
+    "courts": [
+      { "name": "Cancha Tenis 1", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" },
+      { "name": "Cancha Tenis 2", "sportType": "TENNIS", "indoor": false, "lighting": true, "surfaceType": "Dura", "durationMinutes": 60, "pricePerHourCents": 0, "capacity": "1v1 / 2v2" }
+    ]
+  }
+]

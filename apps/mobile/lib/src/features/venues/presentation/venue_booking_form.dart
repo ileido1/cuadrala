@@ -137,6 +137,50 @@ class _VenueBookingFormState extends State<VenueBookingForm> {
                 controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
                 children: [
+                  if (!state.venue.isPartner) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                      child: Container(
+                        key: const Key('venue.booking.directory_notice'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              AppIcons.info,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Este club aún no está integrado: Cuádrala cuadra la partida y tú reservas la cancha directo con el club.',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.35,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   // ── Cuándo ───────────────────────────────────────────────
                   //? La tira de fechas trae su propio padding lateral de 20,
                   //? pero la cabecera no: se sangra igual que las demás.

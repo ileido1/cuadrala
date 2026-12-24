@@ -53,6 +53,8 @@ export type VenueListItemDTO = {
   countryCode: string;
   /** IANA tz de monetizationSettings. null = sin configurar (el cliente decide el fallback, A7). */
   timezone: string | null;
+  /** `true` si la sede está afiliada con pagos/reservas in-app; `false` si es club de directorio. */
+  isPartner?: boolean;
 };
 
 export type VenueDetailDTO = {
@@ -83,6 +85,8 @@ export type VenueDetailDTO = {
   imageUrl?: string | null;
   averageRating?: number | null;
   sports: string[];
+  /** `true` si la sede está afiliada con pagos/reservas in-app; `false` si es club de directorio. */
+  isPartner?: boolean;
 };
 
 export type VenuePaymentInfoWithNameDTO = VenuePaymentInfoDTO & {

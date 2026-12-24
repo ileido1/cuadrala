@@ -18,6 +18,7 @@ final class VenueDto {
     this.description,
     this.averageRating,
     this.sports = const [],
+    this.isPartner = true,
   });
 
   final String id;
@@ -36,6 +37,7 @@ final class VenueDto {
   final String? description;
   final double? averageRating;
   final List<String> sports;
+  final bool isPartner;
 
   static VenueDto fromJson(Map<String, Object?> json) {
     final latRaw = json['latitude'];
@@ -62,6 +64,7 @@ final class VenueDto {
       sports: sportsRaw is List
           ? sportsRaw.whereType<String>().toList(growable: false)
           : const [],
+      isPartner: json['isPartner'] as bool? ?? true,
     );
   }
 }
