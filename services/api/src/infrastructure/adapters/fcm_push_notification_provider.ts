@@ -49,8 +49,9 @@ export class FcmPushNotificationProvider implements PushNotificationProvider {
     const SERVICE_ACCOUNT = parseServiceAccountFromBase64SV(this._serviceAccountJsonBase64);
 
     // Import diferido para evitar requerir firebase-admin en contextos unit/contract.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const ADMIN = await import('firebase-admin');
+    // En ESM ("type": "module"), firebase-admin expone el SDK bajo `.default`.
+    const ADMIN_MOD = await import('firebase-admin');
+    const ADMIN = ADMIN_MOD.default ?? ADMIN_MOD;
 
     if (ADMIN.apps.length === 0) {
       ADMIN.initializeApp({

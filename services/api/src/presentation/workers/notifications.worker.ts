@@ -140,12 +140,15 @@ export function startNotificationsWorkerSV(
       if (IS_TIMEOUT) {
         NOTIFICATIONS_OBSERVABILITY.onWarningSV({ kind: 'TICK_TIMEOUT', tickElapsedMs: ELAPSED_MS });
       }
+      const ERROR_MESSAGE =
+        _error instanceof Error ? _error.message.slice(0, 240) : String(_error).slice(0, 240);
       console.log(
         JSON.stringify({
           kind: 'notifications.dispatch.tick',
           status: 'FAILED',
           elapsedMs: ELAPSED_MS,
           errorCode: IS_TIMEOUT ? 'tick_timeout' : 'tick_failed',
+          errorMessage: ERROR_MESSAGE,
         }),
       );
     } finally {
