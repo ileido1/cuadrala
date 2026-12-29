@@ -14,6 +14,44 @@ import '../../data/models/quick_match_search_dto.dart';
 import '../../data/quick_match_repository.dart';
 import 'quick_match_state.dart';
 
+/// Parámetros para entrar automáticamente a una cola desde una notificación push/in-app.
+final class QuickMatchAutoJoinParams {
+  const QuickMatchAutoJoinParams({
+    required this.sportId,
+    required this.categoryId,
+    required this.date,
+    required this.slots,
+  });
+
+  final String sportId;
+  final String categoryId;
+  final String date;
+  final List<String> slots;
+
+  static QuickMatchAutoJoinParams? tryParse(Map<String, String> query) {
+    if (query['join'] != '1') return null;
+    final sportId = query['sportId']?.trim() ?? '';
+    final categoryId = query['categoryId']?.trim() ?? '';
+    final date = query['date']?.trim() ?? '';
+    final rawSlots = query['slots']?.trim() ?? '';
+    if (sportId.isEmpty || categoryId.isEmpty || date.isEmpty || rawSlots.isEmpty) {
+      return null;
+    }
+    final slots = rawSlots
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s == 'MORNING' || s == 'AFTERNOON' || s == 'EVENING')
+        .toList();
+    if (slots.isEmpty) return null;
+    return QuickMatchAutoJoinParams(
+      sportId: sportId,
+      categoryId: categoryId,
+      date: date,
+      slots: slots,
+    );
+  }
+}
+
 final class QuickMatchCubit extends Cubit<QuickMatchState> {
   QuickMatchCubit({
     required QuickMatchRepository repository,
@@ -32,7 +70,7 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
   final OnboardingRepository? _onboardingRepository;
   List<ExchangeRateRow> _cachedExchangeRates = const [];
 
-  Future<void> load() async {
+  Future<void> load({QuickMatchAutoJoinParams? autoJoin}) async {
     emit(const QuickMatchLoading());
     try {
       final results = await Future.wait([
@@ -42,6 +80,19 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
       final search = results[0] as QuickMatchSearchDto?;
       final rates = results[1] as List<ExchangeRateRow>;
       if (rates.isNotEmpty) _cachedExchangeRates = rates;
+      if (search == null && autoJoin != null) {
+        await start({
+          'sportId': autoJoin.sportId,
+          'categoryId': autoJoin.categoryId,
+          'day': 'CUSTOM',
+          'date': autoJoin.date,
+          'slots': autoJoin.slots,
+          'widenLevel': false,
+          'zoneKm': 15,
+          'includeOpenMatches': true,
+        });
+        return;
+      }
       emit(
         search == null
             ? const QuickMatchIdle()

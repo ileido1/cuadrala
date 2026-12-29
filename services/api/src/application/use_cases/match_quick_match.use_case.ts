@@ -130,7 +130,9 @@ export class MatchQuickMatchUseCase {
       userIds: RECIPIENTS,
       proposalType: 'NEW_GROUP',
       kind: 'QUEUE_DEMAND',
+      sportId: _search.sportId,
       sportName: TARGETS.sportName,
+      targetDate: _search.targetDate.toISOString().slice(0, 10),
       slots: _search.slots,
     });
   }

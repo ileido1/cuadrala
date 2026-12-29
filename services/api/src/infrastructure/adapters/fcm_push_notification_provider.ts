@@ -43,7 +43,21 @@ function webPushLinkForDataSV(_data?: Record<string, string>): string | undefine
   if (TOURNAMENT_ID !== undefined && TOURNAMENT_ID.length > 0) {
     route = `/tournaments/${TOURNAMENT_ID}?invitation=pending`;
   } else if (EVENT_TYPE === 'QUICK_MATCH_PROPOSAL') {
-    route = '/quick-match';
+    const SPORT_ID = _data?.sportId;
+    const CATEGORY_ID = _data?.categoryId;
+    const TARGET_DATE = _data?.targetDate;
+    const SLOTS = _data?.slots;
+    if (
+      _data?.kind === 'QUEUE_DEMAND' &&
+      SPORT_ID &&
+      CATEGORY_ID &&
+      TARGET_DATE &&
+      SLOTS
+    ) {
+      route = `/quick-match?join=1&sportId=${encodeURIComponent(SPORT_ID)}&categoryId=${encodeURIComponent(CATEGORY_ID)}&date=${encodeURIComponent(TARGET_DATE)}&slots=${encodeURIComponent(SLOTS)}`;
+    } else {
+      route = '/quick-match';
+    }
   } else if (MATCH_ID !== undefined && MATCH_ID.length > 0) {
     route = EVENT_TYPE === 'CHAT_MESSAGE' ? `/matches/${MATCH_ID}/chat` : `/matches/${MATCH_ID}`;
   }

@@ -37,8 +37,25 @@ function deepLinkForEventSV(_event: {
   type: string;
   matchId: string | null;
   tournamentId: string | null;
+  categoryId: string;
+  payload: unknown;
 }): string | null {
-  if (_event.type === 'QUICK_MATCH_PROPOSAL') return '/quick-match';
+  if (_event.type === 'QUICK_MATCH_PROPOSAL') {
+    const P = _event.payload !== null && typeof _event.payload === 'object' ? (_event.payload as Record<string, unknown>) : {};
+    if (
+      P.kind === 'QUEUE_DEMAND' &&
+      typeof P.sportId === 'string' &&
+      typeof P.targetDate === 'string' &&
+      Array.isArray(P.slots) &&
+      P.slots.length > 0
+    ) {
+      const SLOTS = P.slots.filter((_s): _s is string => typeof _s === 'string').join(',');
+      if (SLOTS.length > 0) {
+        return `/quick-match?join=1&sportId=${encodeURIComponent(P.sportId)}&categoryId=${encodeURIComponent(_event.categoryId)}&date=${encodeURIComponent(P.targetDate)}&slots=${encodeURIComponent(SLOTS)}`;
+      }
+    }
+    return '/quick-match';
+  }
   if (_event.tournamentId !== null) return `/tournaments/${_event.tournamentId}`;
   if (_event.matchId !== null) return `/matches/${_event.matchId}`;
   return null;

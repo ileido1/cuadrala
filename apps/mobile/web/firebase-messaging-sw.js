@@ -21,7 +21,24 @@
     if (tournamentEvents.has(eventType) && isSafeId(tournamentId)) {
       return `/tournaments/${tournamentId}?invitation=pending`;
     }
-    if (eventType === 'QUICK_MATCH_PROPOSAL') return '/quick-match';
+    if (eventType === 'QUICK_MATCH_PROPOSAL') {
+      const sportId = data.sportId;
+      const categoryId = data.categoryId;
+      const targetDate = data.targetDate;
+      const slots = data.slots;
+      if (
+        data.kind === 'QUEUE_DEMAND' &&
+        isSafeId(sportId) &&
+        isSafeId(categoryId) &&
+        typeof targetDate === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(targetDate) &&
+        typeof slots === 'string' &&
+        /^(MORNING|AFTERNOON|EVENING)(,(MORNING|AFTERNOON|EVENING))*$/.test(slots)
+      ) {
+        return `/quick-match?join=1&sportId=${sportId}&categoryId=${categoryId}&date=${targetDate}&slots=${slots}`;
+      }
+      return '/quick-match';
+    }
     if (!isSafeId(matchId)) return fallbackRoute;
 
     switch (eventType) {
@@ -41,6 +58,9 @@
   const isSafeRoute = (value) =>
     value === fallbackRoute ||
     value === '/quick-match' ||
+    /^\/quick-match\?join=1&sportId=[A-Za-z0-9_-]+&categoryId=[A-Za-z0-9_-]+&date=\d{4}-\d{2}-\d{2}&slots=(?:MORNING|AFTERNOON|EVENING)(?:(?:,|%2C)(?:MORNING|AFTERNOON|EVENING))*$/.test(
+      value,
+    ) ||
     /^\/matches\/[A-Za-z0-9_-]+(?:\/chat)?$/.test(value) ||
     /^\/tournaments\/[A-Za-z0-9_-]+\?invitation=pending$/.test(value);
 

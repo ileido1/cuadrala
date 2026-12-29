@@ -115,3 +115,33 @@ test('should route native FCM_MSG QUICK_MATCH_PROPOSAL click to /quick-match', a
   assert.equal(closed, true);
   assert.deepEqual(worker.openedWindows, ['https://app.example/quick-match']);
 });
+
+test('should route QUEUE_DEMAND FCM_MSG click to /quick-match with auto-join params', async () => {
+  const worker = await loadWorker();
+  const click = worker.listeners.get('notificationclick');
+  let waitUntil;
+
+  click({
+    notification: {
+      data: {
+        FCM_MSG: {
+          data: {
+            eventType: 'QUICK_MATCH_PROPOSAL',
+            kind: 'QUEUE_DEMAND',
+            sportId: 'sport_1',
+            categoryId: 'cat_1',
+            targetDate: '2026-12-29',
+            slots: 'EVENING',
+          },
+        },
+      },
+      close: () => {},
+    },
+    waitUntil: (promise) => { waitUntil = promise; },
+  });
+  await waitUntil;
+
+  assert.deepEqual(worker.openedWindows, [
+    'https://app.example/quick-match?join=1&sportId=sport_1&categoryId=cat_1&date=2026-12-29&slots=EVENING',
+  ]);
+});

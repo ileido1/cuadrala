@@ -202,6 +202,22 @@ export class DispatchNotificationsUseCase {
       //? El payload decide el texto de partida rápida (igual que la lista in-app).
       const CONTENT = notificationContentForTypeSV(EVENT.type, EVENT.payload);
 
+      const PAYLOAD_OBJ =
+        EVENT.payload !== null && typeof EVENT.payload === 'object'
+          ? (EVENT.payload as Record<string, unknown>)
+          : {};
+      const QUEUE_DEMAND_DATA: Record<string, string> =
+        EVENT.type === 'QUICK_MATCH_PROPOSAL' && PAYLOAD_OBJ.kind === 'QUEUE_DEMAND'
+          ? {
+              kind: 'QUEUE_DEMAND',
+              ...(typeof PAYLOAD_OBJ.sportId === 'string' ? { sportId: PAYLOAD_OBJ.sportId } : {}),
+              ...(typeof PAYLOAD_OBJ.targetDate === 'string' ? { targetDate: PAYLOAD_OBJ.targetDate } : {}),
+              ...(Array.isArray(PAYLOAD_OBJ.slots) && PAYLOAD_OBJ.slots.length > 0
+                ? { slots: PAYLOAD_OBJ.slots.filter((_s): _s is string => typeof _s === 'string').join(',') }
+                : {}),
+            }
+          : {};
+
       const PUSH_RESULT = await this._pushNotificationProvider.sendToDeviceTokensSV(tokensToSend, {
         title: CONTENT.title,
         body: CONTENT.body,
@@ -212,6 +228,7 @@ export class DispatchNotificationsUseCase {
           ...(EVENT.matchId !== null ? { matchId: EVENT.matchId } : {}),
           ...(EVENT.tournamentId !== null ? { tournamentId: EVENT.tournamentId } : {}),
           categoryId: EVENT.categoryId,
+          ...QUEUE_DEMAND_DATA,
         },
       });
       const BATCH_ELAPSED_MS = Date.now() - BATCH_STARTED_AT;

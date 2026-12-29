@@ -8,6 +8,7 @@ void navigateFromPushData(GoRouter router, Map<String, dynamic> data) {
     eventType: data['eventType'] as String? ?? '',
     matchId: data['matchId'] as String?,
     tournamentId: data['tournamentId'] as String?,
+    data: data,
   );
 
   if (destination.replacesStack) {

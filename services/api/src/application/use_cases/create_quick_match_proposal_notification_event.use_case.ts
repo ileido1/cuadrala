@@ -10,7 +10,7 @@ export class CreateQuickMatchProposalNotificationEventUseCase {
     private readonly _notificationSubscriptionRepository: NotificationSubscriptionRepository,
   ) {}
 
-  /** `kind`, `memberCount`, `sportName` y `slots` viajan en el payload para construir el aviso. */
+  /** `kind`, `memberCount`, `sportId`, `sportName`, `targetDate` y `slots` viajan en el payload. */
   async executeSV(_dto: {
     quickMatchSearchId: string;
     categoryId: string;
@@ -18,7 +18,9 @@ export class CreateQuickMatchProposalNotificationEventUseCase {
     proposalType: string;
     kind?: QuickMatchNotificationKind;
     memberCount?: number;
+    sportId?: string;
     sportName?: string | null;
+    targetDate?: string;
     slots?: string[];
   }): Promise<void> {
     const USER_IDS = await this._notificationSubscriptionRepository.filterEnabledUserIdsForEventSV([...new Set(_dto.userIds)], 'QUICK_MATCH_PROPOSAL');
@@ -30,7 +32,9 @@ export class CreateQuickMatchProposalNotificationEventUseCase {
         proposalType: _dto.proposalType,
         kind: _dto.kind ?? 'READY_CHECK',
         ...(_dto.memberCount === undefined ? {} : { memberCount: _dto.memberCount }),
+        ...(_dto.sportId === undefined ? {} : { sportId: _dto.sportId }),
         ...(_dto.sportName === undefined || _dto.sportName === null ? {} : { sportName: _dto.sportName }),
+        ...(_dto.targetDate === undefined ? {} : { targetDate: _dto.targetDate }),
         ...(_dto.slots === undefined ? {} : { slots: _dto.slots }),
       },
     });

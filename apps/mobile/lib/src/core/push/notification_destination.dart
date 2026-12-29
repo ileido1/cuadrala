@@ -26,6 +26,7 @@ NotificationDestination notificationDestination({
   required String eventType,
   required String? matchId,
   required String? tournamentId,
+  Map<String, dynamic>? data,
 }) {
   //? Los de torneo se resuelven por el sujeto y no por el tipo: los cuatro van
   //? a la misma pantalla, y una quinta notificación de torneo va a querer lo
@@ -38,6 +39,32 @@ NotificationDestination notificationDestination({
 
   if (notificationTypeFromWire(eventType) ==
       NotificationType.quickMatchProposal) {
+    final kind = data?['kind'] as String?;
+    final sportId = data?['sportId'] as String?;
+    final categoryId = data?['categoryId'] as String?;
+    final targetDate = data?['targetDate'] as String?;
+    final slots = data?['slots'] as String?;
+    if (kind == 'QUEUE_DEMAND' &&
+        sportId != null &&
+        sportId.isNotEmpty &&
+        categoryId != null &&
+        categoryId.isNotEmpty &&
+        targetDate != null &&
+        targetDate.isNotEmpty &&
+        slots != null &&
+        slots.isNotEmpty) {
+      final uri = Uri(
+        path: Routes.quickMatch,
+        queryParameters: {
+          'join': '1',
+          'sportId': sportId,
+          'categoryId': categoryId,
+          'date': targetDate,
+          'slots': slots,
+        },
+      );
+      return NotificationDestination(uri.toString());
+    }
     return const NotificationDestination(Routes.quickMatch);
   }
 
@@ -75,8 +102,9 @@ NotificationDestination? notificationDestinationFromDeepLink(
   required String eventType,
 }) {
   if (deepLink == null) return null;
-  if (deepLink == Routes.quickMatch) {
-    return const NotificationDestination(Routes.quickMatch);
+  if (deepLink == Routes.quickMatch ||
+      deepLink.startsWith('${Routes.quickMatch}?')) {
+    return NotificationDestination(deepLink);
   }
 
   final tournamentId = _idAfter(deepLink, '/tournaments/');

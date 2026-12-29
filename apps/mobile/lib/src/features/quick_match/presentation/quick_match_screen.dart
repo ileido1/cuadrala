@@ -64,7 +64,9 @@ Future<void> _leaveQueue(BuildContext context) async {
 const _groupSize = 4;
 
 final class QuickMatchScreen extends StatefulWidget {
-  const QuickMatchScreen({super.key});
+  const QuickMatchScreen({super.key, this.autoJoin});
+
+  final QuickMatchAutoJoinParams? autoJoin;
 
   @override
   State<QuickMatchScreen> createState() => _QuickMatchScreenState();
@@ -129,7 +131,7 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<QuickMatchCubit>().load();
+    context.read<QuickMatchCubit>().load(autoJoin: widget.autoJoin);
   }
 
   @override

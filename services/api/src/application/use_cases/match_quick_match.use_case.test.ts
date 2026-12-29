@@ -120,7 +120,9 @@ describe('MatchQuickMatchUseCase', () => {
       userIds: ['p2', 'p3', 'p4', 'p5'],
       proposalType: 'NEW_GROUP',
       kind: 'QUEUE_DEMAND',
+      sportId: 'sport',
       sportName: 'Pádel',
+      targetDate: SEARCH.targetDate.toISOString().slice(0, 10),
       slots: ['EVENING'],
     }]);
   });

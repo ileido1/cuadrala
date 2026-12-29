@@ -118,10 +118,15 @@ final class AppRouter {
           GoRoute(
             name: 'quickMatch',
             path: Routes.quickMatch,
-            builder: (context, state) => BlocProvider<QuickMatchCubit>(
-              create: (_) => getIt<QuickMatchCubit>(),
-              child: const QuickMatchScreen(),
-            ),
+            builder: (context, state) {
+              final autoJoin = QuickMatchAutoJoinParams.tryParse(
+                state.uri.queryParameters,
+              );
+              return BlocProvider<QuickMatchCubit>(
+                create: (_) => getIt<QuickMatchCubit>(),
+                child: QuickMatchScreen(autoJoin: autoJoin),
+              );
+            },
           ),
           GoRoute(
             name: 'createMatch',
