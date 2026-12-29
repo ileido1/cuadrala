@@ -96,3 +96,22 @@ test('should remain inactive without complete public Firebase configuration', as
 
   assert.equal(worker.backgroundHandler, undefined);
 });
+
+test('should route native FCM_MSG QUICK_MATCH_PROPOSAL click to /quick-match', async () => {
+  const worker = await loadWorker();
+  const click = worker.listeners.get('notificationclick');
+  let closed = false;
+  let waitUntil;
+
+  click({
+    notification: {
+      data: {FCM_MSG: {data: {eventType: 'QUICK_MATCH_PROPOSAL'}}},
+      close: () => { closed = true; },
+    },
+    waitUntil: (promise) => { waitUntil = promise; },
+  });
+  await waitUntil;
+
+  assert.equal(closed, true);
+  assert.deepEqual(worker.openedWindows, ['https://app.example/quick-match']);
+});

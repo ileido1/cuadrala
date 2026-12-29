@@ -46,15 +46,28 @@
 
   self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const route = isSafeRoute(event.notification.data?.url)
-      ? event.notification.data.url
-      : fallbackRoute;
+    const rawUrl =
+      event.notification.data?.url ??
+      (event.notification.data?.FCM_MSG?.data
+        ? routeForPayload(event.notification.data.FCM_MSG.data)
+        : undefined);
+    const route = isSafeRoute(rawUrl) ? rawUrl : fallbackRoute;
 
     event.waitUntil(
       self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((clients) => {
         const destination = new URL(route, self.location.origin).href;
         for (const client of clients) {
           if (client.url === destination && 'focus' in client) return client.focus();
+        }
+        for (const client of clients) {
+          if (
+            typeof client.url === 'string' &&
+            client.url.startsWith(self.location.origin) &&
+            'navigate' in client &&
+            'focus' in client
+          ) {
+            return client.navigate(destination).then(() => client.focus());
+          }
         }
         return self.clients.openWindow(destination);
       }),

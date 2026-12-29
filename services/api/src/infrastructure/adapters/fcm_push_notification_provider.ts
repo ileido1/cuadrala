@@ -1,6 +1,7 @@
-import { AppError } from '../../domain/errors/app_error.js';
 import { Buffer } from 'node:buffer';
 import type { Messaging } from 'firebase-admin/messaging';
+import { ENV_CONST } from '../../config/env.js';
+import { AppError } from '../../domain/errors/app_error.js';
 import type {
   PushNotificationMessageDTO,
   PushNotificationProvider,
@@ -30,6 +31,23 @@ function parseServiceAccountFromBase64SV(_b64: string): ServiceAccountDTO {
       cause: _error,
     });
   }
+}
+
+function webPushLinkForDataSV(_data?: Record<string, string>): string | undefined {
+  const BASE = ENV_CONST.PUBLIC_WEB_URL.replace(/\/+$/, '');
+  if (!BASE.startsWith('https://')) return undefined;
+  const EVENT_TYPE = _data?.eventType ?? '';
+  const MATCH_ID = _data?.matchId;
+  const TOURNAMENT_ID = _data?.tournamentId;
+  let route = '/avisos';
+  if (TOURNAMENT_ID !== undefined && TOURNAMENT_ID.length > 0) {
+    route = `/tournaments/${TOURNAMENT_ID}?invitation=pending`;
+  } else if (EVENT_TYPE === 'QUICK_MATCH_PROPOSAL') {
+    route = '/quick-match';
+  } else if (MATCH_ID !== undefined && MATCH_ID.length > 0) {
+    route = EVENT_TYPE === 'CHAT_MESSAGE' ? `/matches/${MATCH_ID}/chat` : `/matches/${MATCH_ID}`;
+  }
+  return `${BASE}${route}`;
 }
 
 export class FcmPushNotificationProvider implements PushNotificationProvider {
@@ -84,6 +102,7 @@ export class FcmPushNotificationProvider implements PushNotificationProvider {
       };
     }
 
+    const WEB_LINK = webPushLinkForDataSV(_message.data);
     const RES = await this._messaging.sendEachForMulticast(
       {
         tokens: _deviceTokens,
@@ -91,6 +110,7 @@ export class FcmPushNotificationProvider implements PushNotificationProvider {
         data: _message.data,
         android: { priority: 'high' },
         apns: { headers: { 'apns-priority': '10' } },
+        ...(WEB_LINK === undefined ? {} : { webpush: { fcmOptions: { link: WEB_LINK } } }),
         fcmOptions: { analyticsLabel: 'dispatch' },
       },
       this._dryRun,
