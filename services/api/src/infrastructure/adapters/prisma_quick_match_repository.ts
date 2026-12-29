@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../../domain/errors/app_error.js';
+import {
+  haversineDistanceKmSV,
+  kmToLatitudeDeltaSV,
+  kmToLongitudeDeltaSV,
+} from '../../domain/geo/geo_distance.js';
 import { wallClockNowSV } from '../../domain/match_lifecycle/match_block.js';
 import { QUICK_MATCH_HOLD_MS } from '../../domain/ports/quick_match_repository.js';
 import type {
@@ -827,6 +832,100 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       }
       await _tx.quickMatchSearch.update({ where: { id: CURRENT.id }, data: { status: 'CANCELLED' } });
     });
+  }
+
+  async findQueueDemandTargetsSV(
+    _search: QuickMatchSearchDTO,
+    _searcherUserId: string,
+  ): Promise<{ userIds: string[]; sportName: string | null }> {
+    const MAX_TARGETS = 100;
+    const COOLDOWN_MS = 2 * 60 * 60 * 1000;
+    const DAY_OF_WEEK = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][_search.targetDate.getUTCDay()]!;
+
+    const [SPORT, SEARCHER_LOCATION] = await Promise.all([
+      PRISMA.sport.findUnique({ where: { id: _search.sportId }, select: { name: true } }),
+      PRISMA.userLocation.findUnique({ where: { userId: _searcherUserId }, select: { latitude: true, longitude: true } }),
+    ]);
+
+    const ORIGIN_LAT = SEARCHER_LOCATION !== null ? Number(SEARCHER_LOCATION.latitude) : null;
+    const ORIGIN_LNG = SEARCHER_LOCATION !== null ? Number(SEARCHER_LOCATION.longitude) : null;
+    const LOCATION_WHERE = ORIGIN_LAT !== null && ORIGIN_LNG !== null
+      ? {
+          location: {
+            is: {
+              latitude: {
+                gte: ORIGIN_LAT - kmToLatitudeDeltaSV(_search.zoneKm),
+                lte: ORIGIN_LAT + kmToLatitudeDeltaSV(_search.zoneKm),
+              },
+              longitude: {
+                gte: ORIGIN_LNG - kmToLongitudeDeltaSV(_search.zoneKm, ORIGIN_LAT),
+                lte: ORIGIN_LNG + kmToLongitudeDeltaSV(_search.zoneKm, ORIGIN_LAT),
+              },
+            },
+          },
+        }
+      : {};
+
+    const AVAILABILITY_ROWS = await PRISMA.userAvailability.findMany({
+      where: {
+        dayOfWeek: DAY_OF_WEEK as never,
+        slot: { in: _search.slots },
+        user: {
+          is: {
+            id: { not: _searcherUserId },
+            sportCategories: { some: { sportId: _search.sportId, categoryId: _search.categoryId } },
+            ...LOCATION_WHERE,
+            OR: [
+              { quickMatchSearch: { is: null } },
+              { quickMatchSearch: { is: { status: { notIn: ACTIVE_SEARCH_STATUSES } } } },
+            ],
+          },
+        },
+      },
+      distinct: ['userId'],
+      orderBy: { createdAt: 'asc' },
+      take: MAX_TARGETS,
+      select: {
+        userId: true,
+        user: { select: { location: { select: { latitude: true, longitude: true } } } },
+      },
+    });
+
+    let candidateIds = AVAILABILITY_ROWS.map((_row) => _row.userId);
+    if (ORIGIN_LAT !== null && ORIGIN_LNG !== null && candidateIds.length > 0) {
+      candidateIds = AVAILABILITY_ROWS
+        .filter((_row) => {
+          const LOC = _row.user.location;
+          if (LOC === null) return false;
+          return haversineDistanceKmSV(ORIGIN_LAT, ORIGIN_LNG, Number(LOC.latitude), Number(LOC.longitude)) <= _search.zoneKm;
+        })
+        .map((_row) => _row.userId);
+    }
+
+    if (candidateIds.length === 0) {
+      return { userIds: [], sportName: SPORT?.name ?? null };
+    }
+
+    // Cooldown anti-spam: evita enviar otra alerta QUEUE_DEMAND de la misma categoría dentro de 2 horas.
+    const COOLDOWN_SINCE = new Date(Date.now() - COOLDOWN_MS);
+    const RECENT_DELIVERIES = await PRISMA.notificationDelivery.findMany({
+      where: {
+        userId: { in: candidateIds },
+        createdAt: { gte: COOLDOWN_SINCE },
+        event: {
+          type: 'QUICK_MATCH_PROPOSAL',
+          categoryId: _search.categoryId,
+          payload: { path: ['kind'], equals: 'QUEUE_DEMAND' },
+        },
+      },
+      distinct: ['userId'],
+      select: { userId: true },
+    });
+    const RECENT_SET = new Set(RECENT_DELIVERIES.map((_d) => _d.userId));
+    return {
+      userIds: candidateIds.filter((_id) => !RECENT_SET.has(_id)),
+      sportName: SPORT?.name ?? null,
+    };
   }
 
   private async expireProposalForUserSV(_userId: string): Promise<void> {

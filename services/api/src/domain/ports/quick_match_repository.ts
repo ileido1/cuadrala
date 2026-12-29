@@ -89,4 +89,13 @@ export interface QuickMatchRepository {
    * el ready check con `_expiresAt` (S2). null si no hay cupos o el grupo no existe.
    */
   refillGroupSV(_groupKey: string, _expiresAt: Date): Promise<QuickMatchRefillDTO | null>;
+  /**
+   * Jugadores compatibles en la zona para recibir alerta abierta de demanda
+   * en cola (sin crearles búsqueda ni propuesta), excluyendo a quienes ya
+   * están activos o recibieron una alerta reciente (cooldown anti-spam).
+   */
+  findQueueDemandTargetsSV?(
+    _search: QuickMatchSearchDTO,
+    _searcherUserId: string,
+  ): Promise<{ userIds: string[]; sportName: string | null }>;
 }

@@ -1,15 +1,41 @@
 import { TOURNAMENT_NOTIFICATION_EVENT_TYPES } from './tournament_notification_events.js';
 
 /** Qué anuncia un evento QUICK_MATCH_PROPOSAL (va en `payload.kind`). */
-export type QuickMatchNotificationKind = 'READY_CHECK' | 'INVITATION' | 'LOBBY_JOINED';
+export type QuickMatchNotificationKind = 'READY_CHECK' | 'INVITATION' | 'LOBBY_JOINED' | 'QUEUE_DEMAND';
+
+const QUICK_MATCH_SLOT_LABELS: Record<string, string> = {
+  MORNING: 'mañana',
+  AFTERNOON: 'tarde',
+  EVENING: 'noche',
+};
+
+function quickMatchSlotLabelSV(_slots: unknown): string {
+  if (!Array.isArray(_slots)) return '';
+  const LABELS = _slots
+    .map((_s) => (typeof _s === 'string' ? QUICK_MATCH_SLOT_LABELS[_s] : undefined))
+    .filter((_label): _label is string => _label !== undefined);
+  return [...new Set(LABELS)].join(' / ');
+}
 
 /**
  * Partida rápida comparte un solo tipo de evento: el payload dice si es el
- * ready check, una invitación por disponibilidad (S12) o que se sumó alguien
- * al lobby (S13). Sin `kind` (eventos viejos) se lee como propuesta.
+ * ready check, una invitación por disponibilidad (S12), que se sumó alguien
+ * al lobby (S13) o una alerta abierta de demanda en la cola (`QUEUE_DEMAND`).
+ * Sin `kind` (eventos viejos) se lee como propuesta.
  */
 function quickMatchContentSV(_payload: unknown): { title: string; body: string } {
   const PAYLOAD = _payload !== null && typeof _payload === 'object' ? _payload as Record<string, unknown> : {};
+  if (PAYLOAD.kind === 'QUEUE_DEMAND') {
+    const SPORT = typeof PAYLOAD.sportName === 'string' && PAYLOAD.sportName.trim().length > 0 ? PAYLOAD.sportName.trim() : null;
+    const SLOT_LABEL = quickMatchSlotLabelSV(PAYLOAD.slots);
+    const TITLE = SPORT !== null
+      ? `Alguien busca jugar ${SPORT}${SLOT_LABEL.length > 0 ? ` (${SLOT_LABEL})` : ''}`
+      : 'Alguien busca partida en tu horario';
+    return {
+      title: TITLE,
+      body: 'Coincide con tu disponibilidad. Toca para entrar a la cola.',
+    };
+  }
   if (PAYLOAD.kind === 'INVITATION') {
     return { title: 'Hay un grupo armándose a tu horario, ¿te sumás?', body: 'Aceptá la invitación para entrar al grupo de partida rápida.' };
   }

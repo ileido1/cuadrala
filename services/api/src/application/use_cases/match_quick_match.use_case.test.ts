@@ -105,4 +105,34 @@ describe('MatchQuickMatchUseCase', () => {
     await UC.notifyAfterAcceptSV({ ...LOBBY_SEARCH, status: 'PROPOSAL', proposal: { ...LOBBY_SEARCH.proposal!, status: 'PENDING', playerIds: ['a', 'b', 'c', 'guest'] } }, 'guest');
     expect(SENT).toEqual([{ userIds: ['a', 'b'], kind: 'LOBBY_JOINED', memberCount: 3 }, { userIds: ['a', 'b', 'c'], kind: 'READY_CHECK' }]);
   });
+
+  it('should broadcast QUEUE_DEMAND to all compatible players when search stays SEARCHING', async () => {
+    const SENT: Array<Record<string, unknown>> = [];
+    const NOTIFIER = { executeSV: async (_dto: Record<string, unknown>) => { SENT.push(_dto); } } as never;
+    const UC = new MatchQuickMatchUseCase(repositorySV({
+      findQueueDemandTargetsSV: async () => ({ userIds: ['p2', 'p3', 'p4', 'p5'], sportName: 'Pádel' }),
+    }), NOTIFIER);
+
+    await UC.broadcastQueueDemandSV(SEARCH, 'searcher');
+    expect(SENT).toEqual([{
+      quickMatchSearchId: 's',
+      categoryId: 'cat',
+      userIds: ['p2', 'p3', 'p4', 'p5'],
+      proposalType: 'NEW_GROUP',
+      kind: 'QUEUE_DEMAND',
+      sportName: 'Pádel',
+      slots: ['EVENING'],
+    }]);
+  });
+
+  it('should not broadcast QUEUE_DEMAND when the search already moved to PROPOSAL or CONFIRMED', async () => {
+    const SENT: Array<Record<string, unknown>> = [];
+    const NOTIFIER = { executeSV: async (_dto: Record<string, unknown>) => { SENT.push(_dto); } } as never;
+    const UC = new MatchQuickMatchUseCase(repositorySV({
+      findQueueDemandTargetsSV: async () => { throw new Error('should not query targets'); },
+    }), NOTIFIER);
+
+    await UC.broadcastQueueDemandSV({ ...SEARCH, status: 'PROPOSAL' }, 'searcher');
+    expect(SENT).toEqual([]);
+  });
 });

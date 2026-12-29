@@ -12,6 +12,19 @@ describe('Quick match notification content', () => {
     expect(notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', { kind: 'LOBBY_JOINED', memberCount: 3 }).title).toBe('Se sumó un jugador (3 de 4)');
   });
 
+  it('should announce open queue demand with sport and slot when kind is QUEUE_DEMAND', () => {
+    const WITH_SPORT = notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', {
+      kind: 'QUEUE_DEMAND',
+      sportName: 'Pádel',
+      slots: ['EVENING'],
+    });
+    expect(WITH_SPORT.title).toBe('Alguien busca jugar Pádel (noche)');
+    expect(WITH_SPORT.body).toBe('Coincide con tu disponibilidad. Toca para entrar a la cola.');
+
+    const GENERIC = notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', { kind: 'QUEUE_DEMAND' });
+    expect(GENERIC.title).toBe('Alguien busca partida en tu horario');
+  });
+
   it('should keep the match-found text for the ready check and for events without a kind', () => {
     expect(notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', { kind: 'READY_CHECK' }).title).toBe('Encontramos una partida');
     expect(notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', { proposalType: 'NEW_GROUP' }).title).toBe('Encontramos una partida');

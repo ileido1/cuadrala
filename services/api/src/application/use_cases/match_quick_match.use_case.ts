@@ -114,6 +114,27 @@ export class MatchQuickMatchUseCase {
     await this.notifySV(_refill.notifySearchId, _refill.categoryId, _refill.invitedUserIds.filter(NOT_TRIGGER), 'INVITATION');
   }
 
+  /**
+   * Notifica a todos los jugadores compatibles en la zona (con cooldown anti-spam)
+   * cuando alguien entra a la cola y el partido todavía necesita jugadores.
+   */
+  async broadcastQueueDemandSV(_search: QuickMatchSearchDTO, _userId: string): Promise<void> {
+    if (this._notifyProposal === null || _search.status !== 'SEARCHING') return;
+    if (typeof this._repository.findQueueDemandTargetsSV !== 'function') return;
+    const TARGETS = await this._repository.findQueueDemandTargetsSV(_search, _userId);
+    const RECIPIENTS = TARGETS.userIds.filter((_id) => _id !== _userId);
+    if (RECIPIENTS.length === 0) return;
+    await this._notifyProposal.executeSV({
+      quickMatchSearchId: _search.id,
+      categoryId: _search.categoryId,
+      userIds: RECIPIENTS,
+      proposalType: 'NEW_GROUP',
+      kind: 'QUEUE_DEMAND',
+      sportName: TARGETS.sportName,
+      slots: _search.slots,
+    });
+  }
+
   private async notifyOpenMatchSV(_search: QuickMatchSearchDTO, _userId?: string): Promise<void> {
     if (this._notifyProposal === null || _search.proposal === null || _userId === undefined) return;
     await this._notifyProposal.executeSV({ quickMatchSearchId: _search.id, categoryId: _search.categoryId, userIds: [_userId], proposalType: 'OPEN_MATCH' });
