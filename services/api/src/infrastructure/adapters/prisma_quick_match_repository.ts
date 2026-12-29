@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ENV_CONST } from '../../config/env.js';
 import { AppError } from '../../domain/errors/app_error.js';
 import {
   haversineDistanceKmSV,
@@ -839,7 +840,7 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
     _searcherUserId: string,
   ): Promise<{ userIds: string[]; sportName: string | null }> {
     const MAX_TARGETS = 100;
-    const COOLDOWN_MS = 2 * 60 * 60 * 1000;
+    const COOLDOWN_MS = ENV_CONST.QUICK_MATCH_DEMAND_COOLDOWN_MINUTES * 60 * 1000;
     const DAY_OF_WEEK = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][_search.targetDate.getUTCDay()]!;
 
     const [SPORT, SEARCHER_LOCATION] = await Promise.all([
@@ -902,11 +903,11 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
         .map((_row) => _row.userId);
     }
 
-    if (candidateIds.length === 0) {
-      return { userIds: [], sportName: SPORT?.name ?? null };
+    if (candidateIds.length === 0 || COOLDOWN_MS <= 0) {
+      return { userIds: candidateIds, sportName: SPORT?.name ?? null };
     }
 
-    // Cooldown anti-spam: evita enviar otra alerta QUEUE_DEMAND de la misma categoría dentro de 2 horas.
+    // Cooldown anti-spam configurable por env (QUICK_MATCH_DEMAND_COOLDOWN_MINUTES).
     const COOLDOWN_SINCE = new Date(Date.now() - COOLDOWN_MS);
     const RECENT_DELIVERIES = await PRISMA.notificationDelivery.findMany({
       where: {
