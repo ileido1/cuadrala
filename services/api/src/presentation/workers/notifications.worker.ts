@@ -66,74 +66,91 @@ export function startNotificationsWorkerSV(
     isRunning = true;
     const LOCK_NAME = 'notifications_dispatch_worker';
     const TICK_STARTED_AT = Date.now();
+    let acquiredManualLock = false;
     try {
+      const RUN_BODY_SV = async (): Promise<void> => {
+        //? Antes del dispatch, no despues: el barrido crea eventos de aviso, y
+        //? corriendolo primero salen en este mismo tick en vez de esperar al
+        //? siguiente. Su error se traga aparte porque despachar lo que ya esta
+        //? encolado importa mas que soltar canchas.
+        if (_expireTournamentSlotHoldsUC !== null) {
+          try {
+            await withTimeoutSV(_expireTournamentSlotHoldsUC.executeSV(), TICK_TIMEOUT_MS);
+          } catch {
+            NOTIFICATIONS_OBSERVABILITY.onWarningSV({ kind: 'HOLD_SWEEP_FAILED' });
+          }
+        }
+
+        const RES = await withTimeoutSV(
+          _dispatchNotificationsUC.executeSV(LIMIT_EVENTS, LIMIT_DELIVERIES, LIMIT_TOKENS),
+          TICK_TIMEOUT_MS,
+        );
+
+        if (lastBacklogEvents !== null && RES.backlogEvents > lastBacklogEvents) {
+          if (RES.backlogEvents >= ALERT_BACKLOG_EVENTS) {
+            NOTIFICATIONS_OBSERVABILITY.onWarningSV({
+              kind: 'BACKLOG_GROWING',
+              backlogEvents: RES.backlogEvents,
+              backlogDeliveries: RES.backlogDeliveries,
+            });
+          }
+        }
+        if (lastBacklogDeliveries !== null && RES.backlogDeliveries > lastBacklogDeliveries) {
+          if (RES.backlogDeliveries >= ALERT_BACKLOG_DELIVERIES) {
+            NOTIFICATIONS_OBSERVABILITY.onWarningSV({
+              kind: 'BACKLOG_GROWING',
+              backlogEvents: RES.backlogEvents,
+              backlogDeliveries: RES.backlogDeliveries,
+            });
+          }
+        }
+
+        lastBacklogEvents = RES.backlogEvents;
+        lastBacklogDeliveries = RES.backlogDeliveries;
+
+        const ATTEMPTED = RES.attemptedDeliveries;
+        const FAILED = RES.failedDeliveries;
+        if (ATTEMPTED >= ALERT_FAILURE_RATE_MIN_ATTEMPTS) {
+          const FAILURE_RATE_PCT = ATTEMPTED === 0 ? 0 : Math.round((FAILED / ATTEMPTED) * 100);
+          if (FAILURE_RATE_PCT >= ALERT_FAILURE_RATE_PCT) {
+            NOTIFICATIONS_OBSERVABILITY.onWarningSV({
+              kind: 'FAILURE_RATE_HIGH',
+              attemptedDeliveries: ATTEMPTED,
+              failedDeliveries: FAILED,
+            });
+          }
+        }
+
+        const TICK_ELAPSED_MS = Date.now() - TICK_STARTED_AT;
+        if (TICK_TIMEOUT_MS > 0 && TICK_ELAPSED_MS > TICK_TIMEOUT_MS) {
+          NOTIFICATIONS_OBSERVABILITY.onWarningSV({
+            kind: 'TICK_TIMEOUT',
+            tickElapsedMs: TICK_ELAPSED_MS,
+          });
+        }
+      };
+
       if (_distributedLockRepository !== null) {
+        if (typeof _distributedLockRepository.withLockSV === 'function') {
+          const LOCKED = await _distributedLockRepository.withLockSV(
+            LOCK_NAME,
+            RUN_BODY_SV,
+            TICK_TIMEOUT_MS + 5_000,
+          );
+          if (!LOCKED) {
+            NOTIFICATIONS_OBSERVABILITY.onWarningSV({ kind: 'OVERLAP_SKIPPED' });
+          }
+          return;
+        }
         const LOCKED = await _distributedLockRepository.tryAcquireSV(LOCK_NAME);
         if (!LOCKED) {
           NOTIFICATIONS_OBSERVABILITY.onWarningSV({ kind: 'OVERLAP_SKIPPED' });
           return;
         }
+        acquiredManualLock = true;
       }
 
-      //? Antes del dispatch, no despues: el barrido crea eventos de aviso, y
-      //? corriendolo primero salen en este mismo tick en vez de esperar al
-      //? siguiente. Su error se traga aparte porque despachar lo que ya esta
-      //? encolado importa mas que soltar canchas.
-      if (_expireTournamentSlotHoldsUC !== null) {
-        try {
-          await withTimeoutSV(_expireTournamentSlotHoldsUC.executeSV(), TICK_TIMEOUT_MS);
-        } catch {
-          NOTIFICATIONS_OBSERVABILITY.onWarningSV({ kind: 'HOLD_SWEEP_FAILED' });
-        }
-      }
-
-      const RES = await withTimeoutSV(
-        _dispatchNotificationsUC.executeSV(LIMIT_EVENTS, LIMIT_DELIVERIES, LIMIT_TOKENS),
-        TICK_TIMEOUT_MS,
-      );
-
-      if (lastBacklogEvents !== null && RES.backlogEvents > lastBacklogEvents) {
-        if (RES.backlogEvents >= ALERT_BACKLOG_EVENTS) {
-          NOTIFICATIONS_OBSERVABILITY.onWarningSV({
-            kind: 'BACKLOG_GROWING',
-            backlogEvents: RES.backlogEvents,
-            backlogDeliveries: RES.backlogDeliveries,
-          });
-        }
-      }
-      if (lastBacklogDeliveries !== null && RES.backlogDeliveries > lastBacklogDeliveries) {
-        if (RES.backlogDeliveries >= ALERT_BACKLOG_DELIVERIES) {
-          NOTIFICATIONS_OBSERVABILITY.onWarningSV({
-            kind: 'BACKLOG_GROWING',
-            backlogEvents: RES.backlogEvents,
-            backlogDeliveries: RES.backlogDeliveries,
-          });
-        }
-      }
-
-      lastBacklogEvents = RES.backlogEvents;
-      lastBacklogDeliveries = RES.backlogDeliveries;
-
-      const ATTEMPTED = RES.attemptedDeliveries;
-      const FAILED = RES.failedDeliveries;
-      if (ATTEMPTED >= ALERT_FAILURE_RATE_MIN_ATTEMPTS) {
-        const FAILURE_RATE_PCT = ATTEMPTED === 0 ? 0 : Math.round((FAILED / ATTEMPTED) * 100);
-        if (FAILURE_RATE_PCT >= ALERT_FAILURE_RATE_PCT) {
-          NOTIFICATIONS_OBSERVABILITY.onWarningSV({
-            kind: 'FAILURE_RATE_HIGH',
-            attemptedDeliveries: ATTEMPTED,
-            failedDeliveries: FAILED,
-          });
-        }
-      }
-
-      const TICK_ELAPSED_MS = Date.now() - TICK_STARTED_AT;
-      if (TICK_TIMEOUT_MS > 0 && TICK_ELAPSED_MS > TICK_TIMEOUT_MS) {
-        NOTIFICATIONS_OBSERVABILITY.onWarningSV({
-          kind: 'TICK_TIMEOUT',
-          tickElapsedMs: TICK_ELAPSED_MS,
-        });
-      }
+      await RUN_BODY_SV();
     } catch (_error) {
       const ELAPSED_MS = Date.now() - TICK_STARTED_AT;
       const IS_TIMEOUT = _error instanceof Error && _error.message === 'tick_timeout';
@@ -152,7 +169,7 @@ export function startNotificationsWorkerSV(
         }),
       );
     } finally {
-      if (_distributedLockRepository !== null) {
+      if (acquiredManualLock && _distributedLockRepository !== null) {
         try {
           await _distributedLockRepository.releaseSV(LOCK_NAME);
         } catch {

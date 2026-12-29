@@ -144,6 +144,7 @@ export class NotificationsObservabilityAdapter implements NotificationsObservabi
     this._metrics.updateFromWarningSV(_warning);
     safeJsonLogSV({
       ..._warning,
+      warningKind: _warning.kind,
       kind: 'notifications.dispatch.warning',
       status: 'WARNING',
     });

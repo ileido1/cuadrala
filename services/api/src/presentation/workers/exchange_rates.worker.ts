@@ -47,7 +47,38 @@ export function startExchangeRatesWorkerSV(
     let lockAcquired = false;
 
     try {
+      const RUN_BODY_SV = async (): Promise<void> => {
+        const RES = await Promise.race([
+          _refreshExchangeRatesUC.executeSV(COUNTRY_CODE),
+          new Promise<never>(
+            (_resolve, _reject) =>
+              setTimeout(() => _reject(new Error('tick_timeout')), TICK_TIMEOUT_MS),
+          ),
+        ]);
+
+        console.log(
+          JSON.stringify({
+            kind: 'exchange_rates.refresh.tick',
+            status: 'SUCCESS',
+            countryCode: COUNTRY_CODE,
+            updatedCount: RES.items.length,
+            elapsedMs: Date.now() - TICK_STARTED_AT,
+          }),
+        );
+      };
+
       if (_distributedLockRepository !== null) {
+        if (typeof _distributedLockRepository.withLockSV === 'function') {
+          const LOCKED = await _distributedLockRepository.withLockSV(
+            LOCK_KEY,
+            RUN_BODY_SV,
+            TICK_TIMEOUT_MS + 5_000,
+          );
+          if (!LOCKED) {
+            console.log('[worker] Exchange rates: no adquirió lock (otra instancia ejecutando).');
+          }
+          return;
+        }
         lockAcquired = await _distributedLockRepository.tryAcquireSV(LOCK_KEY);
         if (!lockAcquired) {
           console.log('[worker] Exchange rates: no adquirió lock (otra instancia ejecutando).');
@@ -55,23 +86,7 @@ export function startExchangeRatesWorkerSV(
         }
       }
 
-      const RES = await Promise.race([
-        _refreshExchangeRatesUC.executeSV(COUNTRY_CODE),
-        new Promise<never>(
-          (_resolve, _reject) =>
-            setTimeout(() => _reject(new Error('tick_timeout')), TICK_TIMEOUT_MS),
-        ),
-      ]);
-
-      console.log(
-        JSON.stringify({
-          kind: 'exchange_rates.refresh.tick',
-          status: 'SUCCESS',
-          countryCode: COUNTRY_CODE,
-          updatedCount: RES.items.length,
-          elapsedMs: Date.now() - TICK_STARTED_AT,
-        }),
-      );
+      await RUN_BODY_SV();
     } catch (_error) {
       //? El proveedor es externo: se cae, cambia de formato o tarda. Un tick
       //? fallido se registra y se sigue — matar el worker dejaría las tasas

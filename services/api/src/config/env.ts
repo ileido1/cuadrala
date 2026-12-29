@@ -51,7 +51,7 @@ const ENV_SCHEMA = z.object({
     .optional()
     .transform((_v) => _v === 'true')
     .default(false),
-  NOTIFICATIONS_WORKER_INTERVAL_MS: z.coerce.number().int().positive().default(60_000),
+  NOTIFICATIONS_WORKER_INTERVAL_MS: z.coerce.number().int().positive().default(15_000),
   NOTIFICATIONS_WORKER_LIMIT_EVENTS: z.coerce.number().int().positive().default(100),
   NOTIFICATIONS_WORKER_LIMIT_DELIVERIES: z.coerce.number().int().positive().default(1000),
   NOTIFICATIONS_WORKER_LIMIT_TOKENS: z.coerce.number().int().positive().default(5000),

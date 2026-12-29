@@ -34,37 +34,54 @@ export function startMatchStatusWorkerSV(
     isRunning = true;
     const TICK_STARTED_AT = Date.now();
 
+    let acquiredManualLock = false;
     try {
+      const RUN_BODY_SV = async (): Promise<void> => {
+        const RES = await Promise.race([
+          _updateMatchStatusUC.execute(),
+          new Promise<never>(
+            (_resolve, _reject) =>
+              setTimeout(() => _reject(new Error('tick_timeout')), TICK_TIMEOUT_MS),
+          ),
+        ]);
+
+        if (RES.updatedCount > 0 || RES.cancelledCount > 0 || RES.finishedCount > 0 || RES.notificationFailures > 0) {
+          console.log(
+            JSON.stringify({
+              kind: 'match_status.update.tick',
+              status: 'SUCCESS',
+              updatedCount: RES.updatedCount,
+              cancelledCount: RES.cancelledCount,
+              finishedCount: RES.finishedCount,
+              remindedCount: RES.remindedCount,
+              notificationFailures: RES.notificationFailures,
+              elapsedMs: Date.now() - TICK_STARTED_AT,
+            }),
+          );
+        }
+      };
+
       if (_distributedLockRepository !== null) {
+        if (typeof _distributedLockRepository.withLockSV === 'function') {
+          const LOCKED = await _distributedLockRepository.withLockSV(
+            'match_status_update_worker',
+            RUN_BODY_SV,
+            TICK_TIMEOUT_MS + 5_000,
+          );
+          if (!LOCKED) {
+            console.log('[worker] Match status: no adquirió lock (otra instancia ejecutando).');
+          }
+          return;
+        }
         const LOCKED = await _distributedLockRepository.tryAcquireSV('match_status_update_worker');
         if (!LOCKED) {
           console.log('[worker] Match status: no adquirió lock (otra instancia ejecutando).');
           return;
         }
+        acquiredManualLock = true;
       }
 
-      const RES = await Promise.race([
-        _updateMatchStatusUC.execute(),
-        new Promise<never>(
-          (_resolve, _reject) =>
-            setTimeout(() => _reject(new Error('tick_timeout')), TICK_TIMEOUT_MS),
-        ),
-      ]);
-
-      if (RES.updatedCount > 0 || RES.cancelledCount > 0 || RES.finishedCount > 0 || RES.notificationFailures > 0) {
-        console.log(
-          JSON.stringify({
-            kind: 'match_status.update.tick',
-            status: 'SUCCESS',
-            updatedCount: RES.updatedCount,
-            cancelledCount: RES.cancelledCount,
-            finishedCount: RES.finishedCount,
-            remindedCount: RES.remindedCount,
-            notificationFailures: RES.notificationFailures,
-            elapsedMs: Date.now() - TICK_STARTED_AT,
-          }),
-        );
-      }
+      await RUN_BODY_SV();
     } catch (_error) {
       const ELAPSED_MS = Date.now() - TICK_STARTED_AT;
       const IS_TIMEOUT = _error instanceof Error && _error.message === 'tick_timeout';
@@ -79,7 +96,7 @@ export function startMatchStatusWorkerSV(
         }),
       );
     } finally {
-      if (_distributedLockRepository !== null) {
+      if (acquiredManualLock && _distributedLockRepository !== null) {
         try {
           await _distributedLockRepository.releaseSV('match_status_update_worker');
         } catch {

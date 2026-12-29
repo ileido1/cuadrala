@@ -16,5 +16,23 @@ export class PrismaDistributedLockRepository implements DistributedLockRepositor
       SELECT pg_advisory_unlock(hashtext(${_lockName}))
     `;
   }
+
+  async withLockSV(
+    _lockName: string,
+    _fn: () => Promise<void>,
+    _timeoutMs = 60_000,
+  ): Promise<boolean> {
+    return PRISMA.$transaction(
+      async (_tx) => {
+        const RES = await _tx.$queryRaw<TryLockRowDTO[]>`
+          SELECT pg_try_advisory_xact_lock(hashtext(${_lockName})) AS locked
+        `;
+        if (!(RES[0]?.locked ?? false)) return false;
+        await _fn();
+        return true;
+      },
+      { maxWait: 5_000, timeout: _timeoutMs },
+    );
+  }
 }
 
