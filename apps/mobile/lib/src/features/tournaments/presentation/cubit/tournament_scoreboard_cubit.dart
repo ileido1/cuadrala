@@ -18,19 +18,23 @@ class TournamentScoreboardCubit extends Cubit<TournamentScoreboardState> {
   final String _tournamentId;
 
   Future<void> load() async {
+    if (isClosed) return;
     emit(const TournamentScoreboardLoading());
     try {
       final scoreboard = await _tournamentsRepository.getTournamentScoreboard(
         tournamentId: _tournamentId,
       );
+      if (isClosed) return;
       if (scoreboard.rows.isEmpty) {
         emit(const TournamentScoreboardEmpty());
         return;
       }
       emit(TournamentScoreboardSuccess(scoreboard: scoreboard));
     } on AppFailure catch (e) {
+      if (isClosed) return;
       emit(TournamentScoreboardError(message: e.message));
     } catch (_) {
+      if (isClosed) return;
       emit(
         const TournamentScoreboardError(message: 'No se pudo cargar la tabla.'),
       );

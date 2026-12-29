@@ -170,16 +170,40 @@ export class GetTournamentBracketUseCase {
       }
     }
 
-    // Construir DTO con mapeo de jugadores
+    // Construir DTO con mapeo de jugadores (usando REAL_STATE.sides para rondas avanzadas).
+    const REGISTRATION_BY_USER_ID = new Map(
+      REGISTRATIONS.filter((_r) => _r.userId !== null).map((_r) => [_r.userId!, _r]),
+    );
+    const resolveSideRegistrationSV = (
+      _scheduledRegId: string | null,
+      _realState: TournamentMatchStateSV | undefined,
+      _sideIndex: number,
+    ) => {
+      if (_scheduledRegId !== null) {
+        return REGISTRATION_BY_ID.get(_scheduledRegId) ?? null;
+      }
+      const SIDE = _realState?.sides[_sideIndex];
+      if (SIDE === undefined) return null;
+      for (const REG_ID of SIDE.registrationIds) {
+        const FOUND = REGISTRATION_BY_ID.get(REG_ID);
+        if (FOUND !== undefined) return FOUND;
+      }
+      for (const UID of SIDE.userIds) {
+        if (UID === null) continue;
+        const FOUND = REGISTRATION_BY_USER_ID.get(UID);
+        if (FOUND !== undefined) return FOUND;
+      }
+      return null;
+    };
+
     const ROUNDS: BracketRoundDTO[] = SCHEDULE.rounds.map((_round) => ({
       roundNumber: _round.roundNumber,
       name: _round.name,
       matches: _round.matches.map((_match) => {
-        const PLAYER_A_REGISTRATION =
-          _match.playerA === null ? null : REGISTRATION_BY_ID.get(_match.playerA);
-        const PLAYER_B_REGISTRATION =
-          _match.playerB === null ? null : REGISTRATION_BY_ID.get(_match.playerB);
-        const PLAYER_A_SLOT: PlayerBracketSlotDTO = PLAYER_A_REGISTRATION === undefined || PLAYER_A_REGISTRATION === null
+        const REAL_STATE = MATCH_STATE_BY_SLOT.get(`${_round.roundNumber}:${_match.matchNumber}`);
+        const PLAYER_A_REGISTRATION = resolveSideRegistrationSV(_match.playerA, REAL_STATE, 0);
+        const PLAYER_B_REGISTRATION = resolveSideRegistrationSV(_match.playerB, REAL_STATE, 1);
+        const PLAYER_A_SLOT: PlayerBracketSlotDTO = PLAYER_A_REGISTRATION === null
           ? null
           : {
               registrationId: PLAYER_A_REGISTRATION.id,
@@ -187,7 +211,7 @@ export class GetTournamentBracketUseCase {
               displayName: PLAYER_A_REGISTRATION.userName ?? PLAYER_A_REGISTRATION.guestName ?? 'Jugador desconocido',
               seedPosition: _match.seedPositionA ?? 0,
             };
-        const PLAYER_B_SLOT: PlayerBracketSlotDTO = PLAYER_B_REGISTRATION === undefined || PLAYER_B_REGISTRATION === null
+        const PLAYER_B_SLOT: PlayerBracketSlotDTO = PLAYER_B_REGISTRATION === null
           ? null
           : {
               registrationId: PLAYER_B_REGISTRATION.id,
@@ -195,8 +219,6 @@ export class GetTournamentBracketUseCase {
               displayName: PLAYER_B_REGISTRATION.userName ?? PLAYER_B_REGISTRATION.guestName ?? 'Jugador desconocido',
               seedPosition: _match.seedPositionB ?? 0,
             };
-
-        const REAL_STATE = MATCH_STATE_BY_SLOT.get(`${_round.roundNumber}:${_match.matchNumber}`);
 
         return {
           matchNumber: _match.matchNumber,

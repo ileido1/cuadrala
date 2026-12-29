@@ -714,7 +714,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('removes Cancelar torneo from a draft tournament', (
+    testWidgets('shows Cancelar torneo for a draft tournament', (
       tester,
     ) async {
       await pumpOrganizerPublishTab(
@@ -723,7 +723,7 @@ void main() {
         status: 'DRAFT',
       );
 
-      expect(find.text('Cancelar torneo'), findsNothing);
+      expect(find.text('Cancelar torneo'), findsOneWidget);
     });
 
     testWidgets('removes Finalizar torneo from an in-progress tournament', (

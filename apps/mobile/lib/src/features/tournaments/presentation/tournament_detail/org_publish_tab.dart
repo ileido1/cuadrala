@@ -713,6 +713,63 @@ final class _OrganizerStatusSegmented extends StatelessWidget {
                 style: TextStyle(color: scheme.error, fontSize: 12),
               ),
             ],
+            if (state.status == 'DRAFT' || state.status == 'OPEN') ...[
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('tournament.cancelButton'),
+                  onPressed: state.submitting
+                      ? null
+                      : () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Cancelar torneo'),
+                              content: const Text(
+                                '¿Seguro que quieres cancelar este torneo? Esta acción no se puede deshacer.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(false),
+                                  child: const Text('Volver'),
+                                ),
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor:
+                                        Theme.of(dialogContext).colorScheme.error,
+                                  ),
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(true),
+                                  child: const Text('Cancelar torneo'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true || !context.mounted) return;
+                          final cubit = context.read<TournamentPublishCubit>();
+                          await cubit.updateStatus('CANCELLED');
+                          if (!context.mounted) return;
+                          if (cubit.state.error == null &&
+                              cubit.state.status == 'CANCELLED') {
+                            onUpdated?.call();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Torneo cancelado.'),
+                              ),
+                            );
+                          }
+                        },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: scheme.error,
+                    side: BorderSide(color: scheme.error.withValues(alpha: 0.5)),
+                  ),
+                  icon: const Icon(AppIcons.closeCircle, size: 16),
+                  label: const Text('Cancelar torneo'),
+                ),
+              ),
+            ],
           ],
         );
       },
@@ -732,6 +789,8 @@ String _statusLabel(String status) => switch (status) {
   'DRAFT' => 'Borrador',
   'OPEN' => 'Abierta',
   'IN_PROGRESS' => 'En juego',
+  'COMPLETED' => 'Finalizado',
+  'CANCELLED' => 'Cancelado',
   _ => status,
 };
 

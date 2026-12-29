@@ -474,6 +474,23 @@ final class TournamentDetailBody extends StatelessWidget {
                       const SizedBox(width: 6),
                       const _OrgBadge(),
                     ],
+                    if (tournament != null) ...[
+                      const SizedBox(width: 2),
+                      IconButton(
+                        key: const Key('tournament.detail.chat'),
+                        onPressed: () => context.push(
+                          Routes.tournamentChat(tournament!.id),
+                        ),
+                        icon: const Icon(AppIcons.chat, size: 18),
+                        tooltip: 'Chat del torneo',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
                     // Issue #77: sharing a private tournament's scoreboard
                     // makes no sense — nobody but its own participants could
                     // open it — so the action only shows up for PUBLIC ones.
