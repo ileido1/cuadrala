@@ -68,15 +68,25 @@ class _MatchChatViewState extends State<_MatchChatView> {
           Expanded(
             child: BlocListener<MatchChatCubit, MatchChatState>(
               listenWhen: (prev, curr) {
-                if (curr is! MatchChatLoaded || curr.items.isEmpty) {
-                  return false;
+                if (curr is! MatchChatLoaded) return false;
+                final prevError = prev is MatchChatLoaded ? prev.sendError : null;
+                if (curr.sendError != null && curr.sendError != prevError) {
+                  return true;
                 }
+                if (curr.items.isEmpty) return false;
                 if (prev is MatchChatLoading) return true;
                 if (prev is! MatchChatLoaded) return false;
                 return (prev.sending && !curr.sending) ||
                     curr.items.length > prev.items.length;
               },
-              listener: (_, _) {
+              listener: (context, state) {
+                if (state is! MatchChatLoaded) return;
+                if (state.sendError != null) {
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(SnackBar(content: Text(state.sendError!)));
+                  return;
+                }
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   scrollChatToBottom(_scroll);
                 });
@@ -148,6 +158,7 @@ class _MatchChatViewState extends State<_MatchChatView> {
           ),
           BlocBuilder<MatchChatCubit, MatchChatState>(
             builder: (context, state) {
+              final canSend = state is MatchChatLoaded && !state.sending;
               final sending = state is MatchChatLoaded && state.sending;
               return SafeArea(
                 top: false,
@@ -158,8 +169,9 @@ class _MatchChatViewState extends State<_MatchChatView> {
                       Expanded(
                         child: TextField(
                           controller: _controller,
+                          enabled: canSend,
                           textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(context),
+                          onSubmitted: canSend ? (_) => _send(context) : null,
                           decoration: const InputDecoration(
                             hintText: 'Escribe un mensaje…',
                             border: OutlineInputBorder(),
@@ -178,7 +190,7 @@ class _MatchChatViewState extends State<_MatchChatView> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          onPressed: sending ? null : () => _send(context),
+                          onPressed: canSend ? () => _send(context) : null,
                           child: sending
                               ? const SizedBox(
                                   height: 18,
@@ -199,10 +211,17 @@ class _MatchChatViewState extends State<_MatchChatView> {
     );
   }
 
-  void _send(BuildContext context) {
-    final text = _controller.text;
-    _controller.clear();
-    context.read<MatchChatCubit>().send(text);
+  Future<void> _send(BuildContext context) async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    final cubit = context.read<MatchChatCubit>();
+    await cubit.send(text);
+    if (!mounted) return;
+    final current = cubit.state;
+    // Solo limpia el campo si el envío fue exitoso (sin sendError).
+    if (current is MatchChatLoaded && current.sendError == null) {
+      _controller.clear();
+    }
   }
 }
 

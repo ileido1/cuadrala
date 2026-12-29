@@ -22,8 +22,7 @@ export function createApp(): express.Express {
   APP.use(DOCS_ROUTER);
   APP.use('/api/v1', API_V1_ROUTER);
   // Después de todas las rutas, antes del error middleware propio: captura
-  // el error en Sentry y lo propaga con next(err) para que errorMiddleware
-  // siga armando la respuesta de siempre.
+  // el error en Sentry (filtrado en instrument.ts) y lo propaga con next(err).
   Sentry.setupExpressErrorHandler(APP);
   APP.use(errorMiddleware);
 
