@@ -119,6 +119,16 @@
 
 
 
+  <script id="sw-push-navigation-bridge">
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', function (event) {
+        var msg = event && event.data;
+        if (msg && msg.type === 'CUADRALA_NAVIGATE' && typeof msg.route === 'string' && msg.route.startsWith('/')) {
+          window.location.hash = '#' + msg.route;
+        }
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async=""></script>
 
 

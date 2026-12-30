@@ -145,3 +145,60 @@ test('should route QUEUE_DEMAND FCM_MSG click to /quick-match with auto-join par
     'https://app.example/#/quick-match?join=1&sportId=sport_1&categoryId=cat_1&date=2026-12-29&slots=EVENING',
   ]);
 });
+
+test('should stop propagation and postMessage an open PWA window on notification click', async () => {
+  const source = await readFile(workerPath, 'utf8');
+  const listeners = new Map();
+  const posted = [];
+  let focused = false;
+  let stopped = false;
+
+  const scope = {
+    __FIREBASE_WEB_CONFIG__: null,
+    addEventListener: (type, listener) => listeners.set(type, listener),
+    clients: {
+      matchAll: async () => [
+        {
+          url: 'https://app.example/#/home',
+          postMessage: (msg) => posted.push(msg),
+          focus: async () => { focused = true; },
+        },
+      ],
+      openWindow: async () => { throw new Error('should focus existing window'); },
+    },
+    location: {origin: 'https://app.example'},
+  };
+  vm.runInNewContext(source, {self: scope, importScripts: () => {}, URL});
+
+  const click = listeners.get('notificationclick');
+  let waitUntil;
+  click({
+    stopImmediatePropagation: () => { stopped = true; },
+    notification: {
+      data: {
+        FCM_MSG: {
+          data: {
+            eventType: 'QUICK_MATCH_PROPOSAL',
+            kind: 'QUEUE_DEMAND',
+            sportId: 'sport_1',
+            categoryId: 'cat_1',
+            targetDate: '2026-12-30',
+            slots: 'EVENING',
+          },
+        },
+      },
+      close: () => {},
+    },
+    waitUntil: (promise) => { waitUntil = promise; },
+  });
+  await waitUntil;
+
+  assert.equal(stopped, true);
+  assert.equal(focused, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(posted)), [
+    {
+      type: 'CUADRALA_NAVIGATE',
+      route: '/quick-match?join=1&sportId=sport_1&categoryId=cat_1&date=2026-12-30&slots=EVENING',
+    },
+  ]);
+});

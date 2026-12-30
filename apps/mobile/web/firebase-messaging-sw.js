@@ -64,13 +64,39 @@
     /^\/matches\/[A-Za-z0-9_-]+(?:\/chat)?$/.test(value) ||
     /^\/tournaments\/[A-Za-z0-9_-]+\?invitation=pending$/.test(value);
 
+  self.addEventListener('install', () => {
+    if (typeof self.skipWaiting === 'function') self.skipWaiting();
+  });
+
+  self.addEventListener('activate', (event) => {
+    if (typeof self.clients?.claim === 'function') {
+      event.waitUntil(self.clients.claim());
+    }
+  });
+
   self.addEventListener('notificationclick', (event) => {
+    if (typeof event.stopImmediatePropagation === 'function') {
+      event.stopImmediatePropagation();
+    }
     event.notification.close();
+    const fcmLink = event.notification.data?.FCM_MSG?.fcmOptions?.link;
+    let routeFromFcmLink;
+    if (typeof fcmLink === 'string') {
+      try {
+        const parsed = new URL(fcmLink);
+        if (parsed.hash && parsed.hash.startsWith('#/')) {
+          routeFromFcmLink = parsed.hash.slice(1);
+        }
+      } catch {
+        // ignore invalid URL
+      }
+    }
     const rawUrl =
       event.notification.data?.url ??
       (event.notification.data?.FCM_MSG?.data
         ? routeForPayload(event.notification.data.FCM_MSG.data)
-        : undefined);
+        : undefined) ??
+      routeFromFcmLink;
     const route = isSafeRoute(rawUrl) ? rawUrl : fallbackRoute;
 
     event.waitUntil(
@@ -78,16 +104,13 @@
         // Flutter Web usa HashUrlStrategy por defecto (`/#/...`); sin `#`, GoRouter cae en `/home`.
         const destination = new URL(`/#${route}`, self.location.origin).href;
         for (const client of clients) {
-          if (client.url === destination && 'focus' in client) return client.focus();
-        }
-        for (const client of clients) {
-          if (
-            typeof client.url === 'string' &&
-            client.url.startsWith(self.location.origin) &&
-            'navigate' in client &&
-            'focus' in client
-          ) {
-            return client.navigate(destination).then(() => client.focus());
+          if (typeof client.url === 'string' && client.url.startsWith(self.location.origin)) {
+            if (typeof client.postMessage === 'function') {
+              client.postMessage({type: 'CUADRALA_NAVIGATE', route});
+            }
+            if ('focus' in client) {
+              return Promise.resolve(client.focus()).catch(() => self.clients.openWindow(destination));
+            }
           }
         }
         return self.clients.openWindow(destination);
