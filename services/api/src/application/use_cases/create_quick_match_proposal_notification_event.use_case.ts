@@ -22,6 +22,7 @@ export class CreateQuickMatchProposalNotificationEventUseCase {
     sportName?: string | null;
     targetDate?: string;
     slots?: string[];
+    isDuo?: boolean;
   }): Promise<void> {
     const USER_IDS = await this._notificationSubscriptionRepository.filterEnabledUserIdsForEventSV([...new Set(_dto.userIds)], 'QUICK_MATCH_PROPOSAL');
     if (USER_IDS.length === 0) return;
@@ -36,6 +37,7 @@ export class CreateQuickMatchProposalNotificationEventUseCase {
         ...(_dto.sportName === undefined || _dto.sportName === null ? {} : { sportName: _dto.sportName }),
         ...(_dto.targetDate === undefined ? {} : { targetDate: _dto.targetDate }),
         ...(_dto.slots === undefined ? {} : { slots: _dto.slots }),
+        ...(_dto.isDuo === true ? { isDuo: true } : {}),
       },
     });
     await this._notificationDeliveryRepository.createManyIdempotentSV(

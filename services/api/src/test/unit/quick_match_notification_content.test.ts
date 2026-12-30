@@ -21,6 +21,14 @@ describe('Quick match notification content', () => {
     expect(WITH_SPORT.title).toBe('Alguien busca jugar Pádel (noche)');
     expect(WITH_SPORT.body).toBe('Coincide con tu disponibilidad. Toca para entrar a la cola.');
 
+    const DUO = notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', {
+      kind: 'QUEUE_DEMAND',
+      sportName: 'Pádel',
+      slots: ['EVENING'],
+      isDuo: true,
+    });
+    expect(DUO.title).toBe('Una dupla busca 2 jugadores para Pádel (noche)');
+
     const GENERIC = notificationContentForTypeSV('QUICK_MATCH_PROPOSAL', { kind: 'QUEUE_DEMAND' });
     expect(GENERIC.title).toBe('Alguien busca partida en tu horario');
   });

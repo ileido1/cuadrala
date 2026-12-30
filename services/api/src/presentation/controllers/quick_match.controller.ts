@@ -48,6 +48,9 @@ export async function postQuickMatchCON(_req: Request, _res: Response): Promise<
   const USER_ID = actorUserIdSV(_req);
   const SEARCH = await START_QUICK_MATCH_UC.executeSV(USER_ID, BODY);
   const MATCHED = await MATCH_QUICK_MATCH_UC.executeSV(SEARCH, USER_ID);
+  if (BODY.partnerEmail !== undefined) {
+    await MATCH_QUICK_MATCH_UC.notifyDuoStartSV(MATCHED, USER_ID);
+  }
   // Alerta abierta a los demás jugadores compatibles en la zona para invitarlos a entrar a la cola.
   await MATCH_QUICK_MATCH_UC.broadcastQueueDemandSV(MATCHED, USER_ID);
   triggerImmediateNotificationsDispatchSV();

@@ -37,6 +37,7 @@ export class StartQuickMatchUseCase {
     widenLevel: boolean;
     zoneKm: number;
     includeOpenMatches: boolean;
+    partnerEmail?: string | undefined;
   }): Promise<QuickMatchSearchDTO> {
     if (this._userCategoryRepository !== null) {
       const HAS_CATEGORY = await this._userCategoryRepository.userHasCategoryForSportSV(
@@ -60,7 +61,8 @@ export class StartQuickMatchUseCase {
       slots: _input.slots,
       widenLevel: _input.widenLevel,
       zoneKm: _input.zoneKm,
-      includeOpenMatches: _input.includeOpenMatches,
+      includeOpenMatches: _input.partnerEmail !== undefined ? false : _input.includeOpenMatches,
+      ...(_input.partnerEmail !== undefined ? { partnerEmail: _input.partnerEmail } : {}),
     });
   }
 }

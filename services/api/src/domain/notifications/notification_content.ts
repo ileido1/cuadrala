@@ -28,9 +28,14 @@ function quickMatchContentSV(_payload: unknown): { title: string; body: string }
   if (PAYLOAD.kind === 'QUEUE_DEMAND') {
     const SPORT = typeof PAYLOAD.sportName === 'string' && PAYLOAD.sportName.trim().length > 0 ? PAYLOAD.sportName.trim() : null;
     const SLOT_LABEL = quickMatchSlotLabelSV(PAYLOAD.slots);
+    const IS_DUO = PAYLOAD.isDuo === true;
     const TITLE = SPORT !== null
-      ? `Alguien busca jugar ${SPORT}${SLOT_LABEL.length > 0 ? ` (${SLOT_LABEL})` : ''}`
-      : 'Alguien busca partida en tu horario';
+      ? IS_DUO
+        ? `Una dupla busca 2 jugadores para ${SPORT}${SLOT_LABEL.length > 0 ? ` (${SLOT_LABEL})` : ''}`
+        : `Alguien busca jugar ${SPORT}${SLOT_LABEL.length > 0 ? ` (${SLOT_LABEL})` : ''}`
+      : IS_DUO
+        ? 'Una dupla busca 2 jugadores en tu horario'
+        : 'Alguien busca partida en tu horario';
     return {
       title: TITLE,
       body: 'Coincide con tu disponibilidad. Toca para entrar a la cola.',

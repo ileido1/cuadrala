@@ -45,7 +45,10 @@ export type QuickMatchSearchDTO = {
   invitedByAvailability: boolean;
 };
 
-export type StartQuickMatchInput = Omit<QuickMatchSearchDTO, 'id' | 'status' | 'noMatchYet' | 'dismissedMatchIds' | 'proposal' | 'acceptedCount' | 'invitedByAvailability'>;
+export type StartQuickMatchInput = Omit<QuickMatchSearchDTO, 'id' | 'status' | 'noMatchYet' | 'dismissedMatchIds' | 'proposal' | 'acceptedCount' | 'invitedByAvailability'> & {
+  /** Correo opcional de una dupla registrada para entrar ocupando 2 cupos en el mismo equipo. */
+  partnerEmail?: string;
+};
 
 export type QuickMatchOpenCandidateDTO = {
   matchId: string;

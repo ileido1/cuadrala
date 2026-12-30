@@ -115,6 +115,22 @@ export class MatchQuickMatchUseCase {
   }
 
   /**
+   * Avisos al iniciar en modo dupla: si la dupla completó 4 (`2+2`), dispara
+   * READY_CHECK a los otros 3; si quedó en lobby, avisa a los compañeros.
+   */
+  async notifyDuoStartSV(_search: QuickMatchSearchDTO, _userId: string): Promise<void> {
+    const PROPOSAL = _search.proposal;
+    if (PROPOSAL?.type !== 'NEW_GROUP') return;
+    const OTHERS = PROPOSAL.playerIds.filter((_id) => _id !== _userId);
+    if (OTHERS.length === 0) return;
+    if (PROPOSAL.status === 'PENDING' && PROPOSAL.playerIds.length === GROUP_SIZE) {
+      await this.notifySV(_search.id, _search.categoryId, OTHERS, 'READY_CHECK');
+    } else if (PROPOSAL.status === 'LOBBY') {
+      await this.notifySV(_search.id, _search.categoryId, OTHERS, 'LOBBY_JOINED', PROPOSAL.playerIds.length);
+    }
+  }
+
+  /**
    * Notifica a todos los jugadores compatibles en la zona (con cooldown anti-spam)
    * cuando alguien entra a la cola y el partido todavía necesita jugadores.
    */
@@ -124,6 +140,7 @@ export class MatchQuickMatchUseCase {
     const TARGETS = await this._repository.findQueueDemandTargetsSV(_search, _userId);
     const RECIPIENTS = TARGETS.userIds.filter((_id) => _id !== _userId);
     if (RECIPIENTS.length === 0) return;
+    const IS_DUO = _search.proposal?.type === 'NEW_GROUP' && _search.proposal.playerIds.length === 2;
     await this._notifyProposal.executeSV({
       quickMatchSearchId: _search.id,
       categoryId: _search.categoryId,
@@ -134,6 +151,7 @@ export class MatchQuickMatchUseCase {
       sportName: TARGETS.sportName,
       targetDate: _search.targetDate.toISOString().slice(0, 10),
       slots: _search.slots,
+      ...(IS_DUO ? { isDuo: true } : {}),
     });
   }
 

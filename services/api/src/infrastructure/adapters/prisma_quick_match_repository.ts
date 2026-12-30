@@ -441,7 +441,28 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
   }
 
   async startForUserSV(_userId: string, _input: StartQuickMatchInput): Promise<QuickMatchSearchDTO> {
+    const PARTNER_EMAIL = _input.partnerEmail?.trim().toLowerCase();
     const SEARCH = await PRISMA.$transaction(async (_tx) => {
+      //? 0. Si busca con dupla, valida la cuenta del compañero antes de tocar la cola
+      let partnerUserId: string | null = null;
+      if (PARTNER_EMAIL !== undefined && PARTNER_EMAIL.length > 0) {
+        const PARTNER = await _tx.user.findUnique({ where: { email: PARTNER_EMAIL }, select: { id: true } });
+        if (PARTNER === null) {
+          throw new AppError('DUPLA_NO_ENCONTRADA', 'No encontramos una cuenta registrada con ese correo.', 404);
+        }
+        if (PARTNER.id === _userId) {
+          throw new AppError('DUPLA_INVALIDA', 'No puedes agregarte a ti mismo como dupla.', 400);
+        }
+        const PARTNER_SEARCH = await _tx.quickMatchSearch.findUnique({
+          where: { userId: PARTNER.id },
+          select: { id: true, status: true },
+        });
+        if (PARTNER_SEARCH !== null && ACTIVE_SEARCH_STATUSES.includes(PARTNER_SEARCH.status as 'SEARCHING')) {
+          throw new AppError('DUPLA_EN_COLA', 'Tu dupla ya tiene una búsqueda o propuesta activa.', 409);
+        }
+        partnerUserId = PARTNER.id;
+      }
+
       //? 1. Si estaba en un lobby, una invitación o un ready check sin partido,
       //? iniciar otra búsqueda equivale a salir de ese grupo (S5/S14)
       const CURRENT = await _tx.quickMatchSearch.findUnique({ where: { userId: _userId }, include: SEARCH_INCLUDE });
@@ -452,7 +473,52 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
         }
         await _tx.quickMatchProposal.deleteMany({ where: { searchId: CURRENT.id } });
       }
-      //? 2. Entra a la cola: `queuedAt` marca su posición (S6)
+
+      //? 2. Modo dupla: ambos entran juntos ocupando 2 cupos en el mismo equipo (2+2 o 2+1+1)
+      if (partnerUserId !== null) {
+        await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${scopeKeySV(_input)}))`;
+        const NOW = new Date();
+        const OWN_SEARCH = await _tx.quickMatchSearch.upsert({
+          where: { userId: _userId },
+          create: { userId: _userId, sportId: _input.sportId, categoryId: _input.categoryId, targetDate: _input.targetDate, slots: _input.slots, widenLevel: _input.widenLevel, zoneKm: _input.zoneKm, includeOpenMatches: false, dismissedMatchIds: [], noMatchYet: false },
+          update: { sportId: _input.sportId, categoryId: _input.categoryId, targetDate: _input.targetDate, slots: _input.slots, widenLevel: _input.widenLevel, zoneKm: _input.zoneKm, includeOpenMatches: false, status: 'SEARCHING', noMatchYet: false, dismissedMatchIds: [], queuedAt: NOW, invitedByAvailability: false },
+          select: { id: true, userId: true, targetDate: true },
+        });
+        const PARTNER_SEARCH_ROW = await _tx.quickMatchSearch.upsert({
+          where: { userId: partnerUserId },
+          create: { userId: partnerUserId, sportId: _input.sportId, categoryId: _input.categoryId, targetDate: _input.targetDate, slots: _input.slots, widenLevel: _input.widenLevel, zoneKm: _input.zoneKm, includeOpenMatches: false, dismissedMatchIds: [], noMatchYet: false },
+          update: { sportId: _input.sportId, categoryId: _input.categoryId, targetDate: _input.targetDate, slots: _input.slots, widenLevel: _input.widenLevel, zoneKm: _input.zoneKm, includeOpenMatches: false, status: 'SEARCHING', noMatchYet: false, dismissedMatchIds: [], queuedAt: NOW, invitedByAvailability: false },
+          select: { id: true, userId: true },
+        });
+
+        const EXISTING_GROUP_KEY = await this.openGroupKeySV(_tx, _input, 2);
+        const GROUP_KEY = EXISTING_GROUP_KEY ?? randomUUID();
+        await _tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${GROUP_KEY}))`;
+        const EXPIRES_AT = lobbyExpiresAtSV(OWN_SEARCH.targetDate);
+
+        if (EXISTING_GROUP_KEY !== null) {
+          const EXISTING_STATE = await this.groupStateSV(_tx, GROUP_KEY);
+          const PREV_ORDER = EXISTING_STATE.members[0]?.playerIds ?? [];
+          for (const MEMBER of [OWN_SEARCH, PARTNER_SEARCH_ROW]) {
+            const DATA = { type: 'NEW_GROUP' as const, status: 'LOBBY' as const, groupKey: GROUP_KEY, playerIds: [], venueOptions: [], expiresAt: EXPIRES_AT, matchId: null };
+            await _tx.quickMatchProposal.upsert({ where: { searchId: MEMBER.id }, create: { searchId: MEMBER.id, ...DATA }, update: DATA });
+          }
+          await this.syncPlayerIdsSV(_tx, GROUP_KEY, PREV_ORDER);
+          const UPDATED_STATE = await this.groupStateSV(_tx, GROUP_KEY);
+          if (UPDATED_STATE.phase === 'LOBBY' && UPDATED_STATE.members.length === GROUP_SIZE) {
+            await this.startReadyCheckSV(_tx, GROUP_KEY, new Date(Date.now() + QUICK_MATCH_HOLD_MS));
+          }
+        } else {
+          const PLAYER_IDS = [_userId, partnerUserId];
+          for (const MEMBER of [OWN_SEARCH, PARTNER_SEARCH_ROW]) {
+            const DATA = { type: 'NEW_GROUP' as const, status: 'LOBBY' as const, groupKey: GROUP_KEY, playerIds: PLAYER_IDS, venueOptions: [], expiresAt: EXPIRES_AT, matchId: null };
+            await _tx.quickMatchProposal.upsert({ where: { searchId: MEMBER.id }, create: { searchId: MEMBER.id, ...DATA }, update: DATA });
+          }
+        }
+        return _tx.quickMatchSearch.findUniqueOrThrow({ where: { id: OWN_SEARCH.id }, include: SEARCH_INCLUDE });
+      }
+
+      //? 3. Modo solo: entra a la cola (`queuedAt` marca su posición, S6)
       return _tx.quickMatchSearch.upsert({
         where: { userId: _userId }, include: SEARCH_INCLUDE,
         create: { userId: _userId, sportId: _input.sportId, categoryId: _input.categoryId, targetDate: _input.targetDate, slots: _input.slots, widenLevel: _input.widenLevel, zoneKm: _input.zoneKm, includeOpenMatches: _input.includeOpenMatches, dismissedMatchIds: [] },
@@ -571,7 +637,11 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
    * regla que aplica `refillGroupSV`. Primero un ready check con cupo (tiene el
    * reloj corriendo), después el lobby más antiguo con cupo (S1).
    */
-  private async openGroupKeySV(_client: PrismaTransactionClientSV, _search: Pick<QuickMatchSearchDTO, 'sportId' | 'categoryId' | 'targetDate' | 'slots'>): Promise<string | null> {
+  private async openGroupKeySV(
+    _client: PrismaTransactionClientSV,
+    _search: Pick<QuickMatchSearchDTO, 'sportId' | 'categoryId' | 'targetDate' | 'slots'>,
+    _minOpenSlots = 1,
+  ): Promise<string | null> {
     const ROWS = await _client.quickMatchProposal.findMany({
       where: { type: 'NEW_GROUP', groupKey: { not: null }, status: { in: ['LOBBY', 'PENDING', 'CONFIRMED'] }, matchId: null, search: { sportId: _search.sportId, categoryId: _search.categoryId, targetDate: _search.targetDate, slots: { hasSome: _search.slots }, invitedByAvailability: false } },
       orderBy: { createdAt: 'asc' }, take: 40, select: { groupKey: true },
@@ -601,7 +671,8 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       const READY = GROUP_ROWS.filter((_row) => _row.status !== 'LOBBY' && !_row.search.invitedByAvailability);
       const PHASE = LOBBY.length > 0 ? 'LOBBY' : READY.length > 0 ? 'READY_CHECK' : null;
       const MEMBERS = PHASE === 'LOBBY' ? LOBBY : READY;
-      if (PHASE === null || MEMBERS.length >= GROUP_SIZE) continue;
+      if (PHASE === null || GROUP_SIZE - MEMBERS.length < _minOpenSlots) continue;
+      if (_minOpenSlots > 1 && PHASE !== 'LOBBY') continue;
       if (!fitsAnchorSV(MEMBERS[0]!.search.slots, _search.slots)) continue;
       if (PHASE === 'READY_CHECK') return GROUP_KEY;
       openLobby ??= GROUP_KEY;

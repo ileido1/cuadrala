@@ -555,10 +555,18 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
   final Set<String> _slots = {'EVENING'};
   bool _widenLevel = false;
   bool _includeOpenMatches = true;
+  bool _withPartner = false;
+  final TextEditingController _partnerEmailController = TextEditingController();
   int _zoneKm = 10;
   bool _submitting = false;
   String? _error;
   late QuickMatchSportOption _selectedSport = widget.config.sports.first;
+
+  @override
+  void dispose() {
+    _partnerEmailController.dispose();
+    super.dispose();
+  }
 
   void _selectSport(String sportId) {
     final selected = widget.config.sports.firstWhere(
@@ -633,6 +641,35 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
                 onChanged: _selectSport,
                 options: _sportOptions(),
               ),
+              _SectionLabel(label: 'Modalidad'),
+              SegmentedControl<bool>(
+                value: _withPartner,
+                onChanged: (value) => setState(() {
+                  _withPartner = value;
+                  _error = null;
+                }),
+                options: const [
+                  SegmentedOption(value: false, label: 'Solo (1)'),
+                  SegmentedOption(value: true, label: 'Con dupla (2)'),
+                ],
+              ),
+              if (_withPartner) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('quick-match.config.partner-email'),
+                  controller: _partnerEmailController,
+                  // TextInputType.text evita validación nativa de correo en Flutter Web.
+                  keyboardType: TextInputType.text,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Correo de tu dupla',
+                    hintText: 'compañero@ejemplo.com',
+                    helperText:
+                        'Entran juntos en el mismo equipo y buscamos los otros 2 jugadores.',
+                  ),
+                ),
+              ],
               _SectionLabel(label: 'Día'),
               Wrap(
                 spacing: 8,
@@ -841,6 +878,16 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
 
   Future<void> _submit() async {
     HapticFeedback.lightImpact();
+    final partnerEmail = _partnerEmailController.text.trim();
+    if (_withPartner &&
+        (partnerEmail.isEmpty ||
+            !partnerEmail.contains('@') ||
+            !partnerEmail.contains('.'))) {
+      setState(() {
+        _error = 'Ingresa un correo válido para tu dupla.';
+      });
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -854,7 +901,8 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
       'slots': _slots.toList(),
       'widenLevel': _widenLevel,
       'zoneKm': _zoneKm,
-      'includeOpenMatches': _includeOpenMatches,
+      'includeOpenMatches': _withPartner ? false : _includeOpenMatches,
+      if (_withPartner) 'partnerEmail': partnerEmail,
     });
     if (!mounted) return;
     final state = cubit.state;
