@@ -75,7 +75,8 @@
 
     event.waitUntil(
       self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((clients) => {
-        const destination = new URL(route, self.location.origin).href;
+        // Flutter Web usa HashUrlStrategy por defecto (`/#/...`); sin `#`, GoRouter cae en `/home`.
+        const destination = new URL(`/#${route}`, self.location.origin).href;
         for (const client of clients) {
           if (client.url === destination && 'focus' in client) return client.focus();
         }

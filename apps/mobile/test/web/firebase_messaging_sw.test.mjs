@@ -75,7 +75,7 @@ test('should route an unknown or unsafe notification click to avisos', async () 
   await waitUntil;
 
   assert.equal(closed, true);
-  assert.deepEqual(worker.openedWindows, ['https://app.example/avisos']);
+  assert.deepEqual(worker.openedWindows, ['https://app.example/#/avisos']);
 });
 
 test('should send unknown event payloads to avisos', async () => {
@@ -113,7 +113,7 @@ test('should route native FCM_MSG QUICK_MATCH_PROPOSAL click to /quick-match', a
   await waitUntil;
 
   assert.equal(closed, true);
-  assert.deepEqual(worker.openedWindows, ['https://app.example/quick-match']);
+  assert.deepEqual(worker.openedWindows, ['https://app.example/#/quick-match']);
 });
 
 test('should route QUEUE_DEMAND FCM_MSG click to /quick-match with auto-join params', async () => {
@@ -142,6 +142,6 @@ test('should route QUEUE_DEMAND FCM_MSG click to /quick-match with auto-join par
   await waitUntil;
 
   assert.deepEqual(worker.openedWindows, [
-    'https://app.example/quick-match?join=1&sportId=sport_1&categoryId=cat_1&date=2026-12-29&slots=EVENING',
+    'https://app.example/#/quick-match?join=1&sportId=sport_1&categoryId=cat_1&date=2026-12-29&slots=EVENING',
   ]);
 });

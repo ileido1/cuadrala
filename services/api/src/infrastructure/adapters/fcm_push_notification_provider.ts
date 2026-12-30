@@ -61,7 +61,8 @@ function webPushLinkForDataSV(_data?: Record<string, string>): string | undefine
   } else if (MATCH_ID !== undefined && MATCH_ID.length > 0) {
     route = EVENT_TYPE === 'CHAT_MESSAGE' ? `/matches/${MATCH_ID}/chat` : `/matches/${MATCH_ID}`;
   }
-  return `${BASE}${route}`;
+  // Flutter Web usa HashUrlStrategy (`/#/...`); sin `#`, GoRouter ignora la ruta y abre `/home`.
+  return `${BASE}/#${route}`;
 }
 
 export class FcmPushNotificationProvider implements PushNotificationProvider {
