@@ -10,6 +10,7 @@ import {
   MATCH_QUICK_MATCH_UC,
   START_QUICK_MATCH_UC,
 } from '../composition/quick_match.composition.js';
+import { triggerImmediateNotificationsDispatchSV } from '../composition/notifications.composition.js';
 import { CONFIRM_QUICK_MATCH_PROPOSAL_BODY_SCHEMA, START_QUICK_MATCH_BODY_SCHEMA } from '../validation/quick_match.validation.js';
 
 function actorUserIdSV(_req: Request): string {
@@ -49,6 +50,7 @@ export async function postQuickMatchCON(_req: Request, _res: Response): Promise<
   const MATCHED = await MATCH_QUICK_MATCH_UC.executeSV(SEARCH, USER_ID);
   // Alerta abierta a los demás jugadores compatibles en la zona para invitarlos a entrar a la cola.
   await MATCH_QUICK_MATCH_UC.broadcastQueueDemandSV(MATCHED, USER_ID);
+  triggerImmediateNotificationsDispatchSV();
   _res.status(201).json({
     success: true,
     message: 'Búsqueda de partida iniciada correctamente.',
@@ -87,5 +89,6 @@ export async function postConfirmMyQuickMatchProposalCON(_req: Request, _res: Re
   const SEARCH = await CONFIRM_MY_QUICK_MATCH_PROPOSAL_UC.executeSV(USER_ID, VENUE_SELECTION);
   //? S12/S13/S2: un invitado que acepta entra al lobby; se avisa a los que ya estaban.
   await MATCH_QUICK_MATCH_UC.notifyAfterAcceptSV(SEARCH, USER_ID);
+  triggerImmediateNotificationsDispatchSV();
   _res.status(200).json({ success: true, message: 'Partida confirmada correctamente.', data: toClientSearchSV(SEARCH) });
 }

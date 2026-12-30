@@ -15,6 +15,7 @@ import { MarkMyInAppNotificationReadUseCase } from '../../application/use_cases/
 import { UpsertMyNotificationSubscriptionUseCase } from '../../application/use_cases/upsert_my_notification_subscription.use_case.js';
 import { PrismaMatchNotificationContextReadRepository } from '../../infrastructure/adapters/prisma_match_notification_context_read_repository.js';
 import { PrismaMatchParticipationRepository } from '../../infrastructure/adapters/prisma_match_participation_repository.js';
+import { PrismaDistributedLockRepository } from '../../infrastructure/adapters/prisma_distributed_lock_repository.js';
 import { PrismaDevicePushTokenRepository } from '../../infrastructure/adapters/prisma_device_push_token_repository.js';
 import { FcmPushNotificationProvider } from '../../infrastructure/adapters/fcm_push_notification_provider.js';
 import { NoopPushNotificationProvider } from '../../infrastructure/adapters/noop_push_notification_provider.js';
@@ -127,3 +128,25 @@ export const CREATE_MATCH_RESULT_REMINDER_NOTIFICATION_EVENT_UC =
     NOTIFICATION_DELIVERY_REPOSITORY,
     NOTIFICATION_SUBSCRIPTION_REPOSITORY,
   );
+
+const IMMEDIATE_DISPATCH_LOCK_REPOSITORY = new PrismaDistributedLockRepository();
+
+/**
+ * Dispara un despacho inmediato y no bloqueante de notificaciones pendientes
+ * usando el mismo lock transaccional que el worker periódico para evitar
+ * envíos duplicados y reducir el delay de push de 15s a ~1s.
+ */
+export function triggerImmediateNotificationsDispatchSV(): void {
+  if (ENV_CONST.NODE_ENV === 'test' || !ENV_CONST.NOTIFICATIONS_WORKER_ENABLED) {
+    return;
+  }
+  void IMMEDIATE_DISPATCH_LOCK_REPOSITORY.withLockSV(
+    'notifications_dispatch_worker',
+    async () => {
+      await DISPATCH_NOTIFICATIONS_UC.executeSV(25, 200, 500);
+    },
+    15_000,
+  ).catch(() => {
+    // El worker periódico reintenta automáticamente en el siguiente tick.
+  });
+}
