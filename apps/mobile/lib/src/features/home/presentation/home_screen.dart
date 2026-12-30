@@ -167,6 +167,9 @@ final class _MatchCardFor extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheduled = match.scheduledAt;
     final currency = openMatchDisplayCurrency(match);
+    final perPlayerMinor = match.maxParticipants > 0
+        ? (match.pricePerPlayerCents / match.maxParticipants).round()
+        : match.pricePerPlayerCents;
     final dateIso = scheduled != null
         ? localCalendarDateIsoSV(scheduled)
         : localCalendarDateIsoSV(DateTime.now());
@@ -185,9 +188,9 @@ final class _MatchCardFor extends StatelessWidget {
           .toList(),
       participantCount: match.participantCount,
       maxParticipants: match.maxParticipants,
-      primaryPriceLabel: formatMoneyLabel(match.pricePerPlayerCents, currency),
+      primaryPriceLabel: formatMoneyLabel(perPlayerMinor, currency),
       secondaryPriceLabel: secondaryBsLabelSV(
-        primaryMinor: match.pricePerPlayerCents,
+        primaryMinor: perPlayerMinor,
         primaryCurrency: currency,
         rates: exchangeRates,
         effectiveDateIso: dateIso,

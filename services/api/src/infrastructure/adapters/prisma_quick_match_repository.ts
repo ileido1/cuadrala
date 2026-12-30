@@ -786,7 +786,9 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
         status: 'SCHEDULED',
         scheduledAt: SCHEDULED_AT,
         ...(OPTION === undefined ? {} : { courtId: OPTION.courtId }),
-        pricePerPlayerCents: OPTION?.pricePerPlayerCents ?? 0,
+        // Match.pricePerPlayerCents almacena el total del bloque (igual que createMatch y obligaciones);
+        // las vistas y el cálculo de obligación dividen entre maxParticipants (4) para mostrar p/p.
+        pricePerPlayerCents: (OPTION?.pricePerPlayerCents ?? 0) * GROUP_SIZE,
         maxParticipants: GROUP_SIZE,
         affectsElo: true,
         participants: { create: PLAYER_IDS.map((_playerId) => ({ userId: _playerId })) },
