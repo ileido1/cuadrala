@@ -158,22 +158,88 @@ type QuickMatchVenueOption = {
   courtName: string;
   scheduledAt: string;
   pricePerPlayerCents: number;
+  voted?: boolean;
 };
+
+/** Marca en `venueOptions` la opción votada por este jugador al confirmar. */
+function markVotedOptionSV(
+  _rawOptions: unknown,
+  _selection?: QuickMatchVenueSelectionDTO,
+): QuickMatchVenueOption[] {
+  const OPTIONS = Array.isArray(_rawOptions) ? (_rawOptions as QuickMatchVenueOption[]) : [];
+  if (_selection === undefined || OPTIONS.length === 0) return OPTIONS;
+  const TARGET_TIME = _selection.scheduledAt.getTime();
+  return OPTIONS.map((_opt) => ({
+    ..._opt,
+    voted:
+      _opt.venueId === _selection.venueId &&
+      _opt.courtId === _selection.courtId &&
+      new Date(_opt.scheduledAt).getTime() === TARGET_TIME,
+  }));
+}
+
+/**
+ * Ordena las opciones de sede por cantidad de votos acumulados entre los 4
+ * miembros (desempate por el orden original de cercanía).
+ */
+function orderOptionsByVotesSV(
+  _members: Array<{ venueOptions: unknown }>,
+  _baseOptions: QuickMatchVenueOption[],
+): QuickMatchVenueOption[] {
+  const VOTES = new Map<string, number>();
+  for (const MEMBER of _members) {
+    if (!Array.isArray(MEMBER.venueOptions)) continue;
+    for (const OPT of MEMBER.venueOptions as QuickMatchVenueOption[]) {
+      if (OPT.voted === true) {
+        VOTES.set(OPT.id, (VOTES.get(OPT.id) ?? 0) + 1);
+      }
+    }
+  }
+  return _baseOptions
+    .map((_opt, _index) => ({ opt: _opt, index: _index, votes: VOTES.get(_opt.id) ?? 0 }))
+    .sort((_a, _b) => (_b.votes !== _a.votes ? _b.votes - _a.votes : _a.index - _b.index))
+    .map((_entry) => _entry.opt);
+}
 
 export class PrismaQuickMatchRepository implements QuickMatchRepository {
   private async listVenueOptionsSV(
     _client: PrismaTransactionClientSV,
     _search: Pick<QuickMatchScope, 'sportId' | 'targetDate' | 'slots'>,
+    _anchorUserId?: string,
   ): Promise<QuickMatchVenueOption[]> {
     const SPORT = await _client.sport.findUnique({ where: { id: _search.sportId }, select: { code: true } });
     if (SPORT === null) return [];
-    const COURTS = await _client.court.findMany({
-      where: { status: 'ACTIVE', sportType: SPORT.code as 'PADEL' | 'TENNIS' | 'PICKLEBALL' | 'BEACH_TENNIS' },
-      select: { id: true, name: true, pricePerHourCents: true, venueId: true, venue: { select: { name: true } } },
-      orderBy: [{ venueId: 'asc' }, { createdAt: 'asc' }],
-      take: 30,
-    });
+    const [ANCHOR_LOCATION, COURTS] = await Promise.all([
+      _anchorUserId === undefined
+        ? Promise.resolve(null)
+        : _client.userLocation.findUnique({ where: { userId: _anchorUserId }, select: { latitude: true, longitude: true } }),
+      _client.court.findMany({
+        where: { status: 'ACTIVE', sportType: SPORT.code as 'PADEL' | 'TENNIS' | 'PICKLEBALL' | 'BEACH_TENNIS' },
+        select: {
+          id: true,
+          name: true,
+          pricePerHourCents: true,
+          venueId: true,
+          venue: { select: { name: true, latitude: true, longitude: true } },
+        },
+        orderBy: [{ venueId: 'asc' }, { createdAt: 'asc' }],
+        take: 80,
+      }),
+    ]);
     if (COURTS.length === 0) return [];
+
+    // Prioriza las sedes más cercanas al miembro ancla cuando tiene ubicación.
+    const SORTED_COURTS = ANCHOR_LOCATION === null
+      ? COURTS
+      : [...COURTS].sort((_a, _b) => {
+          const DIST_A = _a.venue.latitude !== null && _a.venue.longitude !== null
+            ? haversineDistanceKmSV(Number(ANCHOR_LOCATION.latitude), Number(ANCHOR_LOCATION.longitude), Number(_a.venue.latitude), Number(_a.venue.longitude))
+            : Number.POSITIVE_INFINITY;
+          const DIST_B = _b.venue.latitude !== null && _b.venue.longitude !== null
+            ? haversineDistanceKmSV(Number(ANCHOR_LOCATION.latitude), Number(ANCHOR_LOCATION.longitude), Number(_b.venue.latitude), Number(_b.venue.longitude))
+            : Number.POSITIVE_INFINITY;
+          return DIST_A - DIST_B;
+        });
 
     const WALL_NOW_MS = wallClockNowSV(new Date()).getTime();
     const CANDIDATE_SLOTS = _search.slots
@@ -181,10 +247,10 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       .filter((_entry) => _entry.scheduledAt.getTime() > WALL_NOW_MS);
     if (CANDIDATE_SLOTS.length === 0) return [];
 
-    const COURT_IDS = COURTS.map((_c) => _c.id);
+    const COURT_IDS = SORTED_COURTS.map((_c) => _c.id);
     const SCHEDULED_DATES = CANDIDATE_SLOTS.map((_entry) => _entry.scheduledAt);
 
-    // Carga en lote reservas y partidos ocupados dentro de la misma transacción (2 queries en vez de hasta 180).
+    // Carga en lote reservas y partidos ocupados dentro de la misma transacción.
     const [OCCUPIED_RESERVATIONS, OCCUPIED_MATCHES] = await Promise.all([
       _client.reservation.findMany({
         where: {
@@ -214,10 +280,14 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       }
     }
 
+    // Hasta 4 sedes distintas (1 cancha libre por club) para la votación del ready check.
     const OPTIONS: QuickMatchVenueOption[] = [];
-    for (const COURT of COURTS) {
+    const SEEN_VENUES = new Set<string>();
+    for (const COURT of SORTED_COURTS) {
+      if (SEEN_VENUES.has(COURT.venueId)) continue;
       for (const ENTRY of CANDIDATE_SLOTS) {
         if (BUSY_KEYS.has(`${COURT.id}:${ENTRY.scheduledAt.getTime()}`)) continue;
+        SEEN_VENUES.add(COURT.venueId);
         OPTIONS.push({
           id: `${COURT.id}:${ENTRY.scheduledAt.toISOString()}`,
           venueId: COURT.venueId,
@@ -227,8 +297,9 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
           scheduledAt: ENTRY.scheduledAt.toISOString(),
           pricePerPlayerCents: Math.ceil((COURT.pricePerHourCents ?? 0) / 4),
         });
-        if (OPTIONS.length >= 6) return OPTIONS;
+        break;
       }
+      if (OPTIONS.length >= 4) return OPTIONS;
     }
     return OPTIONS;
   }
@@ -321,7 +392,7 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
   private async startReadyCheckSV(_tx: PrismaTransactionClientSV, _groupKey: string, _expiresAt: Date): Promise<void> {
     const STATE = await this.groupStateSV(_tx, _groupKey);
     if (STATE.phase !== 'LOBBY' || STATE.members.length !== GROUP_SIZE) return;
-    const VENUE_OPTIONS = await this.listVenueOptionsSV(_tx, STATE.members[0]!.search);
+    const VENUE_OPTIONS = await this.listVenueOptionsSV(_tx, STATE.members[0]!.search, STATE.members[0]!.search.userId);
     await _tx.quickMatchProposal.updateMany({ where: { id: { in: STATE.members.map((_member) => _member.id) } }, data: { status: 'PENDING', expiresAt: _expiresAt, venueOptions: VENUE_OPTIONS } });
     await _tx.quickMatchSearch.updateMany({ where: { id: { in: STATE.members.map((_member) => _member.searchId) } }, data: { status: 'PROPOSAL', noMatchYet: false } });
     await this.withdrawInvitationsSV(_tx, _groupKey);
@@ -698,9 +769,13 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
     if (new Set(PLAYER_IDS).size !== GROUP_SIZE) {
       throw new AppError('PROPUESTA_INVALIDA', 'La propuesta grupal no tiene cuatro jugadores válidos.', 409);
     }
-    //? 2. Cancha automática (S4); sin opción libre el partido queda sin cancha
-    const OPTIONS = STATE.members.map((_member) => _member.venueOptions).find((_options) => Array.isArray(_options) && _options.length > 0) as QuickMatchVenueOption[] | undefined ?? [];
-    const OPTION = await this.pickVenueOptionSV(_tx, OPTIONS, _venueSelection);
+    //? 2. Sede ganadora por votación de los 4 miembros (desempate por cercanía); sin opción libre el partido queda sin cancha
+    const BASE_OPTIONS = STATE.members.map((_member) => _member.venueOptions).find((_options) => Array.isArray(_options) && _options.length > 0) as QuickMatchVenueOption[] | undefined ?? [];
+    const VOTED_OPTIONS = orderOptionsByVotesSV(STATE.members, BASE_OPTIONS);
+    const HAS_ANY_VOTE = STATE.members.some(
+      (_m) => Array.isArray(_m.venueOptions) && (_m.venueOptions as QuickMatchVenueOption[]).some((_o) => _o.voted === true),
+    );
+    const OPTION = await this.pickVenueOptionSV(_tx, VOTED_OPTIONS, HAS_ANY_VOTE ? undefined : _venueSelection);
     const SCHEDULED_AT = OPTION === undefined ? null : new Date(OPTION.scheduledAt);
     const MATCH = await _tx.match.create({
       data: {
@@ -773,8 +848,9 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
       if (STATE.members.length + 1 === GROUP_SIZE) await this.startReadyCheckSV(_tx, _groupKey, new Date(Date.now() + QUICK_MATCH_HOLD_MS));
       return;
     }
-    //? 2b. Ready check con cupo: entra ya aceptado y, si son 4 aceptados, se crea el partido
-    await _tx.quickMatchProposal.update({ where: { id: _current.proposal.id }, data: { status: 'CONFIRMED', venueOptions: STATE.members[0]!.venueOptions ?? [] } });
+    //? 2b. Ready check con cupo: entra ya aceptado con su voto de sede y, si son 4 aceptados, se crea el partido
+    const VOTED_INVITE_OPTIONS = markVotedOptionSV(STATE.members[0]!.venueOptions ?? [], _venueSelection);
+    await _tx.quickMatchProposal.update({ where: { id: _current.proposal.id }, data: { status: 'CONFIRMED', venueOptions: VOTED_INVITE_OPTIONS } });
     await _tx.quickMatchSearch.update({ where: { id: _current.id }, data: { status: 'CONFIRMED', noMatchYet: false, invitedByAvailability: false } });
     await this.syncPlayerIdsSV(_tx, _groupKey, PREVIOUS_ORDER);
     if (STATE.members.length + 1 === GROUP_SIZE) await this.withdrawInvitationsSV(_tx, _groupKey);
@@ -804,8 +880,12 @@ export class PrismaQuickMatchRepository implements QuickMatchRepository {
         const OWN = await _tx.quickMatchProposal.findUnique({ where: { id: CURRENT.proposal.id }, select: { status: true } });
         if (OWN?.status !== 'PENDING') throw new AppError('PROPUESTA_NO_DISPONIBLE', 'No hay una propuesta activa para confirmar.', 409);
       }
-      //? 2. Solo este jugador acepta (S3)
-      await _tx.quickMatchProposal.update({ where: { id: CURRENT.proposal.id }, data: { status: 'CONFIRMED' } });
+      //? 2. Solo este jugador acepta (S3) y guarda su voto de sede si eligió una
+      const VOTED_OPTIONS = markVotedOptionSV(CURRENT.proposal.venueOptions, _venueSelection);
+      await _tx.quickMatchProposal.update({
+        where: { id: CURRENT.proposal.id },
+        data: { status: 'CONFIRMED', ...(VOTED_OPTIONS.length > 0 ? { venueOptions: VOTED_OPTIONS } : {}) },
+      });
       //? 3. ¿Aceptaron los 4? Recién ahí se crea el partido (S4)
       if (GROUP_KEY !== null) await this.finalizeIfAllConfirmedSV(_tx, GROUP_KEY, CURRENT, CURRENT.proposal.playerIds, _venueSelection);
       //? 4. Quien aceptó queda CONFIRMED esperando al resto (matchId null hasta el 4º)

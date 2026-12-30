@@ -1657,11 +1657,10 @@ final class _ProposalFooter extends StatelessWidget {
 }
 
 /// Ready check NEW_GROUP, como la cola de League of Legends: los 4 jugadores
-/// reciben la propuesta a la vez y la partida se arma solo si aceptan todos.
-/// No hay selector de sede: al aceptar el 4º, la API reserva la cancha (S4).
-/// El conteo sale de `acceptedCount`; antes el texto decía que "tres
-/// jugadores quieren jugar" aunque nadie hubiera aceptado.
-final class _ReadyCheck extends StatelessWidget {
+/// Ready check NEW_GROUP: los 4 reciben la propuesta a la vez, pueden votar su
+/// sede preferida entre las opciones disponibles y la partida se arma en la
+/// sede más votada al aceptar todos.
+final class _ReadyCheck extends StatefulWidget {
   const _ReadyCheck({
     required this.proposal,
     required this.acceptedCount,
@@ -1675,8 +1674,21 @@ final class _ReadyCheck extends StatelessWidget {
   final Future<void> Function() onDecline;
 
   @override
+  State<_ReadyCheck> createState() => _ReadyCheckState();
+}
+
+final class _ReadyCheckState extends State<_ReadyCheck> {
+  int _selectedIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final options = widget.proposal.venueOptions.take(4).toList();
+    final safeIndex = options.isEmpty
+        ? -1
+        : _selectedIndex.clamp(0, options.length - 1);
+    final selectedOption = safeIndex >= 0 ? options[safeIndex] : null;
+
     return Column(
       children: [
         Expanded(
@@ -1697,11 +1709,98 @@ final class _ReadyCheck extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               _ProposalHold(
-                expiresAt: proposal.expiresAt,
+                expiresAt: widget.proposal.expiresAt,
                 label: 'Tiempo para aceptar',
               ),
               const SizedBox(height: 14),
-              _AcceptedProgress(acceptedCount: acceptedCount),
+              _AcceptedProgress(acceptedCount: widget.acceptedCount),
+              if (options.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'Vota tu sede preferida',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Se elegirá la sede más votada por los $_groupSize jugadores.',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12.5,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (var i = 0; i < options.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      key: Key('quick-match.ready-check.venue.$i'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: widget.actionBusy
+                          ? null
+                          : () => setState(() => _selectedIndex = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: i == safeIndex
+                              ? scheme.primary.withValues(alpha: 0.12)
+                              : scheme.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: i == safeIndex
+                                ? scheme.primary
+                                : scheme.outlineVariant,
+                            width: i == safeIndex ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              i == safeIndex
+                                  ? AppIcons.checkCircle
+                                  : AppIcons.pending,
+                              size: 20,
+                              color: i == safeIndex
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    options[i].venueName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${options[i].courtName} · ${formatMoneyCents(options[i].pricePerPlayerCents)}/jugador',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSurfaceVariant,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1724,9 +1823,11 @@ final class _ReadyCheck extends StatelessWidget {
           ),
         ),
         _ReadyCheckFooter(
-          busy: actionBusy,
-          onAccept: () => context.read<QuickMatchCubit>().confirmProposal(),
-          onDecline: onDecline,
+          busy: widget.actionBusy,
+          onAccept: () => context.read<QuickMatchCubit>().confirmProposal(
+            option: selectedOption,
+          ),
+          onDecline: widget.onDecline,
         ),
       ],
     );

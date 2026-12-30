@@ -774,7 +774,7 @@ void main() {
   // ── S10: ready check NEW_GROUP ───────────────────────────────────────────
 
   testWidgets(
-    'should show the ready check with the real accepted count and no venue picker',
+    'should show the ready check with the real accepted count and venue vote options',
     (tester) async {
       when(
         () => repository.current(),
@@ -787,10 +787,8 @@ void main() {
       expect(find.text('1 de 4 aceptaron'), findsOneWidget);
       expect(find.text('Aceptar'), findsOneWidget);
       expect(find.text('Rechazar'), findsOneWidget);
-      expect(find.text('¡Encontramos jugadores!'), findsNothing);
-      expect(find.textContaining('quieren jugar'), findsNothing);
-      expect(find.text('Elegí sede y horario'), findsNothing);
-      expect(find.text('Club Las Mercedes'), findsNothing);
+      expect(find.text('Vota tu sede preferida'), findsOneWidget);
+      expect(find.text('Club Las Mercedes'), findsOneWidget);
     },
   );
 
@@ -813,13 +811,13 @@ void main() {
     });
   });
 
-  testWidgets('should accept without a venue and then wait for the others', (
+  testWidgets('should accept with the selected venue vote and then wait for the others', (
     tester,
   ) async {
-    when(
-      () => repository.current(),
-    ).thenAnswer((_) async => _readyCheck(acceptedCount: 1));
-    when(() => repository.confirmProposal()).thenAnswer(
+    final proposal = _readyCheck(acceptedCount: 1);
+    final selectedVenue = proposal.proposal!.venueOptions.first;
+    when(() => repository.current()).thenAnswer((_) async => proposal);
+    when(() => repository.confirmProposal(option: selectedVenue)).thenAnswer(
       (_) async => _readyCheck(
         status: 'CONFIRMED',
         proposalStatus: 'CONFIRMED',
@@ -832,7 +830,7 @@ void main() {
     await tester.tap(find.text('Aceptar'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.confirmProposal()).called(1);
+    verify(() => repository.confirmProposal(option: selectedVenue)).called(1);
     expect(find.text('Esperando a los demás jugadores'), findsOneWidget);
     expect(find.text('2 de 4 aceptaron'), findsOneWidget);
   });
