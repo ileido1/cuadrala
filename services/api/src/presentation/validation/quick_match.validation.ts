@@ -13,6 +13,7 @@ export const START_QUICK_MATCH_BODY_SCHEMA = z
     zoneKm: z.coerce.number().int().min(1).max(100).default(10),
     includeOpenMatches: z.boolean().default(true),
     partnerEmail: z.string().trim().email('Ingresa un correo valido para tu dupla.').optional(),
+    fromInvite: z.boolean().optional(),
   })
   .strict()
   .superRefine((_data, _ctx) => {

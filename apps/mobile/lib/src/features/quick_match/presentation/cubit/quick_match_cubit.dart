@@ -94,6 +94,7 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
           'widenLevel': false,
           'zoneKm': 15,
           'includeOpenMatches': true,
+          'fromInvite': true,
         });
         return;
       }

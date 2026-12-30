@@ -50,9 +50,13 @@ String? authRedirectForLocation(SessionState session, String location) {
           if (isProtected || isAuthRoute) return Routes.onboarding;
           return null;
         }
-        // Onboarding completo: si había un link pendiente de invitación, volver a él.
+        // Onboarding completo: si había un link pendiente de invitación, volver a él
+        // incluso cuando Login/Register/Onboarding navegaron explícitamente a `/home`.
         if ((isOnboardingRoute && !isOnboardingEdit) || isAuthRoute) {
           return _consumePendingPostAuthRoute() ?? Routes.home;
+        }
+        if (location == Routes.home && _pendingPostAuthRoute != null) {
+          return _consumePendingPostAuthRoute();
         }
         return null;
       }(),

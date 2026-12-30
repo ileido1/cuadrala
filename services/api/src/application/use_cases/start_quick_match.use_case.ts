@@ -38,8 +38,9 @@ export class StartQuickMatchUseCase {
     zoneKm: number;
     includeOpenMatches: boolean;
     partnerEmail?: string | undefined;
+    fromInvite?: boolean | undefined;
   }): Promise<QuickMatchSearchDTO> {
-    if (this._userCategoryRepository !== null) {
+    if (this._userCategoryRepository !== null && _input.fromInvite !== true) {
       const HAS_CATEGORY = await this._userCategoryRepository.userHasCategoryForSportSV(
         _userId,
         _input.sportId,
