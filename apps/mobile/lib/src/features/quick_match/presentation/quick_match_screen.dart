@@ -60,6 +60,23 @@ Future<void> _leaveQueue(BuildContext context) async {
   if (context.mounted && cubit.state is QuickMatchIdle) context.go(Routes.home);
 }
 
+/// Construye el enlace universal (Hash URL para Flutter Web) para invitar a
+/// una dupla o amigo a unirse directamente a la misma cola de Partida Rápida.
+String buildQuickMatchInviteLink({
+  required String sportId,
+  required String categoryId,
+  required String dateIso,
+  required List<String> slots,
+}) {
+  final encodedSlots = slots.join(',');
+  return 'https://www.cuadrala.app/#/quick-match'
+      '?join=1'
+      '&sportId=${Uri.encodeQueryComponent(sportId)}'
+      '&categoryId=${Uri.encodeQueryComponent(categoryId)}'
+      '&date=${Uri.encodeQueryComponent(dateIso)}'
+      '&slots=${Uri.encodeQueryComponent(encodedSlots)}';
+}
+
 /// Tamaño fijo del grupo NEW_GROUP: la API solo lo crea con 4 jugadores.
 const _groupSize = 4;
 
@@ -666,8 +683,15 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
                     labelText: 'Correo de tu dupla',
                     hintText: 'compañero@ejemplo.com',
                     helperText:
-                        'Entran juntos en el mismo equipo y buscamos los otros 2 jugadores.',
+                        'Si ya tiene cuenta entra contigo; si no, envíale el link abajo.',
                   ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  key: const Key('quick-match.config.invite-link'),
+                  onPressed: _submitting ? null : _startAndShareInviteLink,
+                  icon: const Icon(AppIcons.share, size: 18),
+                  label: const Text('¿No tiene cuenta? Copiar link para WhatsApp'),
                 ),
               ],
               _SectionLabel(label: 'Día'),
@@ -873,6 +897,72 @@ final class _ConfigurationSheetState extends State<_ConfigurationSheet> {
       } else {
         _slots.add(slot);
       }
+    });
+  }
+
+  String _resolvedDateIso() {
+    if (_day == 'CUSTOM') return _customDate;
+    final now = clock.now();
+    final target = _day == 'TOMORROW'
+        ? now.add(const Duration(days: 1))
+        : now;
+    final y = target.year.toString().padLeft(4, '0');
+    final m = target.month.toString().padLeft(2, '0');
+    final d = target.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  Future<void> _startAndShareInviteLink() async {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final sportId = _selectedSport.sport.id;
+    final categoryId = _selectedSport.categories.first.id;
+    final slots = _slots.toList();
+    final dateIso = _resolvedDateIso();
+    final inviteUrl = buildQuickMatchInviteLink(
+      sportId: sportId,
+      categoryId: categoryId,
+      dateIso: dateIso,
+      slots: slots,
+    );
+    final shareText =
+        '¡Vamos a jugar ${_selectedSport.sport.name}! Crea tu cuenta o entra aquí para sumarte conmigo en Cuádrala:\n$inviteUrl';
+
+    final cubit = context.read<QuickMatchCubit>();
+    await cubit.start({
+      'sportId': sportId,
+      'categoryId': categoryId,
+      'day': _day,
+      if (_day == 'CUSTOM') 'date': _customDate,
+      'slots': slots,
+      'widenLevel': _widenLevel,
+      'zoneKm': _zoneKm,
+      'includeOpenMatches': false,
+    });
+    if (!mounted) return;
+    final state = cubit.state;
+    if (state is QuickMatchActive) {
+      await Clipboard.setData(ClipboardData(text: shareText));
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      Navigator.pop(context, true);
+      messenger?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Link copiado. Envíalo por WhatsApp a tu dupla para que se una a tu cola.',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _error = state is QuickMatchFailure
+          ? state.message
+          : 'No pudimos iniciar la búsqueda.';
     });
   }
 

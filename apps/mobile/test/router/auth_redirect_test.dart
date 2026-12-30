@@ -62,6 +62,34 @@ void main() {
 
         expect(redirect, Routes.welcome);
       });
+
+      test('conserva link de invitación quick-match tras registro y onboarding', () {
+        const inviteLocation =
+            '/quick-match?join=1&sportId=sp1&categoryId=cat1&date=2026-12-30&slots=EVENING';
+
+        expect(
+          authRedirectForLocation(
+            const SessionState.unauthenticated(),
+            inviteLocation,
+          ),
+          Routes.welcome,
+        );
+        expect(
+          authRedirectForLocation(
+            const SessionState.authenticated(onboardingComplete: true),
+            Routes.onboarding,
+          ),
+          inviteLocation,
+        );
+        // Una vez consumido, el siguiente paso vuelve a /home.
+        expect(
+          authRedirectForLocation(
+            const SessionState.authenticated(onboardingComplete: true),
+            Routes.onboarding,
+          ),
+          Routes.home,
+        );
+      });
     });
   });
 }

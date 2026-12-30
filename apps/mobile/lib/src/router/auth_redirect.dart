@@ -3,6 +3,16 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/presentation/cubit/session_state.dart';
 import 'routes.dart';
 
+/// Destino pendiente (ej. link de invitación a cola de Partida Rápida) que se
+/// conserva mientras un jugador nuevo se registra y completa el onboarding.
+String? _pendingPostAuthRoute;
+
+String? _consumePendingPostAuthRoute() {
+  final route = _pendingPostAuthRoute;
+  _pendingPostAuthRoute = null;
+  return route;
+}
+
 String? authRedirect(SessionState session, GoRouterState state) {
   return authRedirectForLocation(session, state.uri.toString());
 }
@@ -24,7 +34,8 @@ String? authRedirectForLocation(SessionState session, String location) {
       location.startsWith(Routes.torneos) ||
       location.startsWith(Routes.matches) ||
       location.startsWith(Routes.tournaments) ||
-      location.startsWith(Routes.notifications);
+      location.startsWith(Routes.notifications) ||
+      location.startsWith(Routes.quickMatch);
 
   return switch (session) {
     SessionLoading() => null,
@@ -39,14 +50,16 @@ String? authRedirectForLocation(SessionState session, String location) {
           if (isProtected || isAuthRoute) return Routes.onboarding;
           return null;
         }
-        // Onboarding completo: si va a auth/onboarding, lo mandamos a home,
-        // salvo cuando el usuario abrió explícitamente "Editar perfil" (?edit=1).
+        // Onboarding completo: si había un link pendiente de invitación, volver a él.
         if ((isOnboardingRoute && !isOnboardingEdit) || isAuthRoute) {
-          return Routes.home;
+          return _consumePendingPostAuthRoute() ?? Routes.home;
         }
         return null;
       }(),
     SessionUnauthenticated() => () {
+        if (location.startsWith('${Routes.quickMatch}?join=1')) {
+          _pendingPostAuthRoute = location;
+        }
         if (isOnboardingRoute) return Routes.welcome;
         // Si toca una ruta protegida sin sesión, lo mandamos al gateway de bienvenida.
         if (isProtected) return Routes.welcome;
