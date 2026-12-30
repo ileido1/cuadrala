@@ -80,7 +80,11 @@ final class QuickMatchCubit extends Cubit<QuickMatchState> {
       final search = results[0] as QuickMatchSearchDto?;
       final rates = results[1] as List<ExchangeRateRow>;
       if (rates.isNotEmpty) _cachedExchangeRates = rates;
-      if (search == null && autoJoin != null) {
+      final hasActiveSearch =
+          search != null &&
+          search.status != 'EXPIRED' &&
+          search.status != 'CANCELLED';
+      if (!hasActiveSearch && autoJoin != null) {
         await start({
           'sportId': autoJoin.sportId,
           'categoryId': autoJoin.categoryId,

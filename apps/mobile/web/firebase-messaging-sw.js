@@ -129,9 +129,14 @@
   firebase.initializeApp(firebaseConfig);
   firebase.messaging().onBackgroundMessage((payload) => {
     const notification = payload.notification || {};
+    const data = payload.data || {};
+    const tag = data.eventType
+      ? `${data.eventType}:${data.matchId || data.tournamentId || data.categoryId || 'default'}`
+      : undefined;
     return self.registration.showNotification(notification.title || 'Cuádrala', {
-      body: notification.body || 'Tenés una nueva notificación',
-      data: {url: routeForPayload(payload.data)},
+      body: notification.body || 'Tienes una nueva notificación',
+      ...(tag ? {tag} : {}),
+      data: {url: routeForPayload(data)},
     });
   });
 })();

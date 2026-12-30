@@ -135,6 +135,14 @@ final class _QuickMatchScreenState extends State<QuickMatchScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant QuickMatchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.autoJoin != null && widget.autoJoin != oldWidget.autoJoin) {
+      context.read<QuickMatchCubit>().load(autoJoin: widget.autoJoin);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       toolbarHeight: 58,

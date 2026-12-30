@@ -118,14 +118,34 @@ export class FcmPushNotificationProvider implements PushNotificationProvider {
     }
 
     const WEB_LINK = webPushLinkForDataSV(_message.data);
+    const EVENT_TYPE = _message.data?.eventType;
+    const DEDUP_TAG =
+      EVENT_TYPE !== undefined && EVENT_TYPE.length > 0
+        ? `${EVENT_TYPE}:${_message.data?.matchId ?? _message.data?.tournamentId ?? _message.data?.categoryId ?? 'default'}`
+        : undefined;
     const RES = await this._messaging.sendEachForMulticast(
       {
         tokens: _deviceTokens,
         notification: { title: _message.title, body: _message.body },
         data: _message.data,
-        android: { priority: 'high' },
-        apns: { headers: { 'apns-priority': '10' } },
-        ...(WEB_LINK === undefined ? {} : { webpush: { fcmOptions: { link: WEB_LINK } } }),
+        android: {
+          priority: 'high',
+          ...(DEDUP_TAG === undefined ? {} : { notification: { tag: DEDUP_TAG } }),
+        },
+        apns: {
+          headers: {
+            'apns-priority': '10',
+            ...(DEDUP_TAG === undefined ? {} : { 'apns-collapse-id': DEDUP_TAG.slice(0, 64) }),
+          },
+        },
+        ...(WEB_LINK === undefined && DEDUP_TAG === undefined
+          ? {}
+          : {
+              webpush: {
+                ...(WEB_LINK === undefined ? {} : { fcmOptions: { link: WEB_LINK } }),
+                ...(DEDUP_TAG === undefined ? {} : { notification: { tag: DEDUP_TAG } }),
+              },
+            }),
         fcmOptions: { analyticsLabel: 'dispatch' },
       },
       this._dryRun,
